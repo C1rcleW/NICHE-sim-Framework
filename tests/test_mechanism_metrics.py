@@ -7,6 +7,9 @@
 """
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -16,6 +19,8 @@ from experiments.mechanism_validation import (
     e3_dose_response,
 )
 from family_abm.family.influence import ERIKSON_STAGES
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_e1_covers_all_seven_stages() -> None:
@@ -54,6 +59,28 @@ def test_e2_uses_seed_paired_ratios() -> None:
         assert "ratio_of_ensemble_means" in row
 
     assert e2["ratios"] == [row["observed_ratio"] for row in e2["per_stage"]]
+
+
+def test_e2_derived_table_labels_constant_and_ratio() -> None:
+    """派生表必须把 0.50（恒定易感性）与 1.445（易感性之比）分列，并展示 SD。"""
+    from tools import export_experiment_tables as tables
+
+    data = json.loads(
+        (REPO_ROOT / "experiments/results/mechanism_validation.json").read_text(encoding="utf-8")
+    )
+    text = tables.mechanism_section(data)
+    e2_text = text.split("### E2", 1)[1].split("### E3", 1)[0]
+    header = next(line for line in e2_text.splitlines() if line.startswith("| 阶段 | 阶段化易感性"))
+    assert "恒定易感性" in header
+    assert "易感性之比" in header
+    assert "效力比 SD" in header
+
+    first = data["e2"]["per_stage"][0]
+    row = next(line for line in e2_text.splitlines() if line.startswith(f"| {first['stage']} |"))
+    cells = [cell.strip() for cell in row.strip("|").split("|")]
+    assert cells[2] == f"{first['constant_openness']:.4f}"
+    assert cells[3] == f"{first['openness_ratio']:.4f}"
+    assert cells[5] == f"{first['observed_ratio_sd']:.3f}"
 
 
 def test_e3_separates_saturation_from_clamping() -> None:

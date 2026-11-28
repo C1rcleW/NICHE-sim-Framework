@@ -43,7 +43,7 @@ def _fmt(value: float, digits: int = 4) -> str:
     return f"{value:.{digits}f}"
 
 
-def _e2_rows(e2: dict) -> list[tuple[str, float, float, float, float | None]]:
+def _e2_rows(e2: dict) -> list[tuple[str, float, float, float, float, float, float | None]]:
     """把 E2 的 per_stage 与 amplification 按阶段连接起来。
 
     两者在结果 JSON 中是并列的两个列表（`per_stage` 与 `amplification`），
@@ -56,8 +56,10 @@ def _e2_rows(e2: dict) -> list[tuple[str, float, float, float, float | None]]:
         rows.append((
             stage["stage"],
             stage["staged_openness"],
+            stage["constant_openness"],
             stage["openness_ratio"],
             stage["observed_ratio"],
+            stage.get("observed_ratio_sd", 0.0),
             amp if isinstance(amp, (int, float)) else None,
         ))
     return rows
@@ -86,15 +88,18 @@ def mechanism_section(data: dict) -> str:
 
     # E2
     lines.append("### E2 效力随发展阶段递减\n")
-    lines.append("| 阶段 | 阶段化易感性 | 恒定易感性 | 效力比 | 易感性比/效力比 |")
-    lines.append("|---|---|---|---|---|")
-    for stage, staged, constant, ratio, amp in _e2_rows(e2):
+    lines.append("| 阶段 | 阶段化易感性 | 恒定易感性 | 易感性之比 | 效力比 | 效力比 SD | 易感性比/效力比 |")
+    lines.append("|---|---|---|---|---|---|---|")
+    for stage, staged, constant, openness_ratio, ratio, ratio_sd, amp in _e2_rows(e2):
         amp_text = _fmt(amp, 2) if amp is not None else "—"
         lines.append(
-            f"| {stage} | {_fmt(staged)} | {_fmt(constant)} | **{_fmt(ratio, 3)}** | {amp_text} |"
+            f"| {stage} | {_fmt(staged)} | {_fmt(constant)} | {_fmt(openness_ratio)} "
+            f"| **{_fmt(ratio, 3)}** | {_fmt(ratio_sd, 3)} | {amp_text} |"
         )
     lines.append("")
-    lines.append("- 末列 = 易感性比 / 效力比：<1 表示实测效力高于系数比，>1 表示低于。")
+    lines.append("- 效力比为每个 seed 内先求阶段比值、再对 seed 求均值；"
+                 "SD 为 seed 间标准差。")
+    lines.append("- 末列 = 易感性之比 / 效力比：<1 表示实测效力高于系数比，>1 表示低于。")
     ratios = " → ".join(_fmt(r, 3) for r in e2["ratios"])
     if e2.get("n_seeds"):
         lines.append(f"- 估计口径：每个 seed 内先求阶段比值再平均（n={e2['n_seeds']}）")

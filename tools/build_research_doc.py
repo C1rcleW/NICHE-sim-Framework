@@ -341,8 +341,9 @@ def build() -> Document:
          '随发展阶段单调递减；且在易感性低于恒定基准的阶段，影响确实更弱。')
     body(document,
          '**方法**：同一批随机种子下运行两种情况（阶段易感性与恒定易感性），'
-         '比较子代实际承受的影响量。采用**配对比较**——在同一随机种子内比较两种设定，'
-         '再对差值取系综均值，以消除种子间的固有差异。')
+         '比较子代实际承受的影响量。采用**配对比值**——在同一随机种子内先求两种设定'
+         '的阶段平均影响量之比，再对 seed 求均值，以消除种子间的固有差异。'
+         '旧「先平均再相除」口径保留在结果 JSON 中作对照，不再作为结论依据。')
 
     document.add_heading("5.3 检验 E3：剂量-反应关系", level=2)
     body(document, '**预期**：影响强度提升应单调放大子代轨迹偏离基线的幅度，并最终饱和。')
@@ -374,7 +375,8 @@ def build() -> Document:
     body(document,
          f"单调性违例 **{e1['monotone_violations']} 次**；阶段边界的最大跳变为 "
          f"**{fmt(e1['max_boundary_jump'], 8)}**（数值上可视为连续）；"
-         "各阶段内部的取值与理论设定完全一致。该结果不依赖随机性。")
+         "7 个阶段在检验点上的取值与理论设定一致（婴儿期按阶段起点检验，"
+         "因为 0–1 岁完全落在边界过渡带内）。该结果不依赖随机性。")
 
     document.add_heading("6.2 E2：效力随阶段单调递减", level=2)
     # amplification 与 per_stage 在结果 JSON 中是并列列表，按 stage 名连接
@@ -390,13 +392,14 @@ def build() -> Document:
             fmt(stage["staged_openness"]),
             fmt(stage["openness_ratio"]),
             fmt(stage["observed_ratio"], 3),
+            fmt(stage.get("observed_ratio_sd", 0.0), 3),
             fmt(amp, 2) if isinstance(amp, (int, float)) else "—",
         ])
     table(document,
-          ["阶段", "易感性", "易感性之比", "实测效力比", "放大倍数"],
+          ["阶段", "阶段化易感性", "易感性之比", "效力比", "效力比 SD", "易感性比/效力比"],
           stage_rows,
-          widths=[90, 80, 90, 90, 80])
-    caption(document, "表 1  阶段易感性的实际效力（相对恒定易感性设定的比值）")
+          widths=[55, 80, 80, 80, 70, 90])
+    caption(document, "表 1  阶段易感性的实际效力（恒定易感性为 0.50；配对比值；SD 为 seed 间标准差）")
     ratio_chain = " → ".join(fmt(r, 3) for r in e2["ratios"])
     body(document,
          f"**结论**：效力比随发展阶段单调递减（{ratio_chain}），"
@@ -405,13 +408,14 @@ def build() -> Document:
          "**解读限定**：成年早期一行需要谨慎处理。成员跨过成年阈值后不再接收影响，"
          "该行可能主要反映阶段边界帧，而不是成年早期的持续效力。该口径列入 "
          "R0 研究决策记录，未在本版本修改。")
-    amp_peak = max(
-        (v for v in amp_by_stage.values() if isinstance(v, (int, float))),
-        default=None,
-    )
-    if amp_peak is not None:
+    amp_values = [v for v in amp_by_stage.values() if isinstance(v, (int, float))]
+    if amp_values:
+        first_stage = e2["per_stage"][0]
         body(document,
-             f"**一个需要解释的现象**：实测效力比远小于易感性之比（最大放大 {fmt(amp_peak, 1)} 倍）。"
+             f"**一个需要解释的现象**：效力比与易感性之比并不成比例。"
+             f"学前期实测效力为 {fmt(first_stage['observed_ratio'], 3)}，"
+             f"易感性之比为 {fmt(first_stage['openness_ratio'], 3)}；"
+             f"从学龄期起实测效力显著低于系数比（最大比值差距 {fmt(max(amp_values), 1)} 倍）。"
              "原因是影响存在**负反馈**——影响越强，子代幸福越向父母靠拢，"
              "亲子差距缩小又反过来压低单位影响量。这说明「易感性下降」对结果的实际影响"
              "比单纯的系数变化更剧烈。")
@@ -512,10 +516,11 @@ def build() -> Document:
                  for code, got, total in imperfect
              )
              + "。机制的存在与否不因参数而改变，但**效力递减的单调性**在部分参数取值下"
-             "会被噪声抹平。报告时应给出具体组合数，而不是笼统声称「全部成立」。")
+             "不成立（表现为早期阶段的系统性反转，而非随机噪声）。"
+             "报告时应给出具体组合数，而不是笼统声称「全部成立」。")
     body(document,
          "**核心发现**：扰动参数不改变机制是否存在，但会改变**适用边界的数值位置**，"
-         "并在部分组合中抹平效力递减的单调性。"
+         "并在部分组合中改变效力递减的单调性。"
          + (f"可信强度上限在参数空间中于 **{upper[0]:g} 至 {upper[-1]:g}** 之间移动——"
             if len(upper) >= 2 else "")
          + "易感性缩放越高、阶段越推迟，系统越早进入钳位区。")
@@ -563,8 +568,8 @@ def build() -> Document:
     bullet(document, '**缺乏实证数据校验。** 模型的行为未与任何家庭追踪数据比对，'
                      '因此模型输出的绝对水平没有经验意义，只有结构性对比有意义。')
     bullet(document, '**参数部分来自理论解读。** 易感性的阶段取值、阶段年龄边界、影响强度'
-                     '均非实证测量值。敏感性分析显示 P1/P4/P5 在所测组合中成立，'
-                     'P2/P3 存在失效组合；因此结论应限定在结构性与适用边界层面，'
+                     '均非实证测量值。敏感性分析显示 P1/P3/P4/P5 在所测组合中成立，'
+                     'P2 存在失效组合；因此结论应限定在结构性与适用边界层面，'
                      '定量门槛依赖参数。')
     document.add_heading("9.2 模型层面的局限", level=2)
     bullet(document, '**影响是单向下行的。** 目前只实现「年长成员影响年幼成员」。'
