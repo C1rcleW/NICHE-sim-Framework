@@ -72,6 +72,10 @@ STAGE_EN: dict[str, str] = {
 
 STATE_COLUMNS = ["state_happiness", "state_stress", "state_health"]
 
+# 边界钳位判定阈值：钳位帧占比达到该值即视为进入钳位区间，
+# 该区间内的剂量-反应由截断主导，不能再当作机制性质解读。
+CLAMP_LIMIT = 0.01
+
 # 配对比较：同一 seed 下"有影响 vs 无影响"，消除种子间差异
 # （跨种子比较会把种子间方差误当作噪声，人为压低信噪比）
 
@@ -109,19 +113,26 @@ def e1_susceptibility_staircase() -> dict:
     # 单调性
     violations = int(np.sum(np.diff(curve) > 1e-12))
 
-    # 各阶段内部平台值：取阶段中点
+    # 各阶段内部平台值：宽阶段取中点；窄阶段（婴儿期 0–1）完全落在边界
+    # 过渡带内，标称值只在阶段起点成立，因此取起点并标注 probe_kind。
     plateaus = []
     for start, end, expected, source, label in ERIKSON_STAGES:
-        if end > 45:
-            end = 45
-        if end - start < 2:
-            continue
-        middle = start + (end - start) / 2
+        end = min(end, 45.0)
+        width = end - start
+        if width < 2:
+            probe_age = start
+            probe_kind = "entry"
+        else:
+            probe_age = start + width / 2
+            probe_kind = "midpoint"
         plateaus.append({
             "stage": label,
-            "age_mid": float(middle),
+            "age_range": [float(start), float(end)],
+            "age_mid": float(start + width / 2),
+            "probe_age": float(probe_age),
+            "probe_kind": probe_kind,
             "expected": float(expected),
-            "actual": float(susceptibility(float(middle))),
+            "actual": float(susceptibility(float(probe_age))),
             "source": source,
         })
 
@@ -208,6 +219,12 @@ def e2_stage_profile(seeds: list[int], strength: float, extra_params: dict | Non
     正确的可证伪判据是两条：
       1. 比值随发展阶段**单调下降**（效力真的在衰减）
       2. 在易感性低于 0.50 的阶段，比值**小于 1**（阶段设定确实削弱了影响）
+
+    估计口径
+    --------
+    同一 seed 内先计算两种条件的阶段平均 ``|received|`` 之比，再对 seed 求均值
+    （paired ratio）。``ratio_of_ensemble_means`` 保留"先平均再相除"的旧口径
+    仅供对照，不再作为 ``ratios`` 的来源。
     """
     ensembles = {}
     for label, flag in (("constant", 0.0), ("staged", 1.0)):
@@ -219,30 +236,64 @@ def e2_stage_profile(seeds: list[int], strength: float, extra_params: dict | Non
         }, steps=steps)
 
     staged = ensembles["staged"]
+    constant = ensembles["constant"]
     ages = stack_mean(staged["child_age"])
-
-    staged_magnitude = np.abs(stack_mean(staged["child_received"]))
-    constant_magnitude = np.abs(stack_mean(ensembles["constant"]["child_received"]))
-    openness = stack_mean(staged["child_susceptibility"])
+    length = min(
+        len(ages),
+        *(len(series) for series in staged["child_received"]),
+        *(len(series) for series in constant["child_received"]),
+    )
+    ages = ages[:length]
+    openness = stack_mean(staged["child_susceptibility"])[:length]
+    # 旧口径对照：先对种子求带符号均值、取绝对值，再按阶段求比。
+    staged_ensemble = np.abs(stack_mean(staged["child_received"]))[:length]
+    constant_ensemble = np.abs(stack_mean(constant["child_received"]))[:length]
 
     per_stage = []
     for start, end, _expected, _source, label in ERIKSON_STAGES:
         mask = (ages >= start) & (ages < end)
         if not np.any(mask):
             continue
-        staged_mean = float(staged_magnitude[mask].mean())
-        constant_mean = float(constant_magnitude[mask].mean())
+        staged_seed_means = [
+            float(np.abs(np.asarray(series[:length])[mask]).mean())
+            for series in staged["child_received"]
+        ]
+        constant_seed_means = [
+            float(np.abs(np.asarray(series[:length])[mask]).mean())
+            for series in constant["child_received"]
+        ]
+        per_seed_ratios = [
+            staged_value / max(constant_value, 1e-12)
+            for staged_value, constant_value in zip(
+                staged_seed_means, constant_seed_means, strict=True,
+            )
+        ]
+        staged_ensemble_mean = float(staged_ensemble[mask].mean())
+        constant_ensemble_mean = float(constant_ensemble[mask].mean())
+        observed_ratio = float(np.mean(per_seed_ratios))
+        observed_ratio_sd = (
+            float(np.std(per_seed_ratios, ddof=1)) if len(per_seed_ratios) > 1 else 0.0
+        )
         stage_openness = float(openness[mask].mean())
         per_stage.append({
             "stage": label,
             "age_range": [float(start), float(end)],
             "n_steps": int(mask.sum()),
+            "n_seeds": len(per_seed_ratios),
             "staged_openness": stage_openness,
             "constant_openness": 0.50,
             "openness_ratio": stage_openness / 0.50,
-            "observed_ratio": staged_mean / constant_mean if constant_mean > 1e-12 else 0.0,
-            "staged_mean_influence": staged_mean,
-            "constant_mean_influence": constant_mean,
+            "observed_ratio": observed_ratio,
+            "observed_ratio_sd": observed_ratio_sd,
+            "ratio_of_ensemble_means": (
+                staged_ensemble_mean / constant_ensemble_mean
+                if constant_ensemble_mean > 1e-12 else 0.0
+            ),
+            "per_seed_ratios": per_seed_ratios,
+            "per_seed_staged_mean": staged_seed_means,
+            "per_seed_constant_mean": constant_seed_means,
+            "staged_mean_influence": staged_ensemble_mean,
+            "constant_mean_influence": constant_ensemble_mean,
         })
 
     ratios = [row["observed_ratio"] for row in per_stage]
@@ -250,6 +301,11 @@ def e2_stage_profile(seeds: list[int], strength: float, extra_params: dict | Non
     return {
         "per_stage": per_stage,
         "ratios": ratios,
+        "n_seeds": len(staged["child_received"]),
+        "estimator": (
+            "within-seed ratio of stage mean |received| (staged / constant), "
+            "averaged over seeds"
+        ),
         # 判据 1：效力随发展阶段单调下降
         "ratio_decreasing": all(b <= a * 1.05 + 1e-9 for a, b in itertools.pairwise(ratios)),
         # 判据 2：易感性低于 0.50 的阶段，影响确实弱于恒定设定
@@ -273,6 +329,10 @@ def e2_stage_profile(seeds: list[int], strength: float, extra_params: dict | Non
 def e3_dose_response(seeds: list[int], strengths: list[float],
                      extra_params: dict | None = None, steps: int = STEPS) -> dict:
     """影响强度 → 轨迹偏离：应单调增大，并呈现饱和。
+
+    输出把**机制饱和**（剂量-反应趋于平缓）与**边界钳位**（状态量被
+    [0, 1] 取值边界截断）分开：``saturation_observed`` 只在无钳位区间内
+    检测；``clamping_observed`` / ``first_clamped_strength`` 单独报告。
 
     **配对设计**：同一 seed 下比较"有影响"与"无影响"的子代轨迹，再对差值取
     系综均值。跨种子直接比较会把种子间方差（本模型约 0.03）当作噪声，
@@ -322,21 +382,31 @@ def e3_dose_response(seeds: list[int], strengths: list[float],
             "clamped_fraction": float(clamped / total) if total else 0.0,
         })
 
-    deviations = [p["mean_abs_deviation"] for p in points]
-    # 只在"未发生明显钳位"的区间判定单调性——钳位区间的变化由截断主导，
-    # 不是机制本身的性质。
-    clean = [p for p in points if p["clamped_fraction"] < 0.01]
+    # 只在"未发生明显钳位"的区间判定单调性与饱和——钳位区间的变化由截断
+    # 主导，不是机制本身的性质。
+    clean = [p for p in points if p["clamped_fraction"] < CLAMP_LIMIT]
+    clamped = [p for p in points if p["clamped_fraction"] >= CLAMP_LIMIT]
     clean_deviations = [p["mean_abs_deviation"] for p in clean]
     monotone_clean = all(b >= a - 1e-9 for a, b in itertools.pairwise(clean_deviations))
+    saturation_strength = next(
+        (clean[i]["strength"] for i in range(1, len(clean))
+         if clean[i]["strength"] > 0
+         and clean_deviations[i] > 0
+         and (clean_deviations[i] - clean_deviations[i - 1])
+             / max(clean_deviations[i], 1e-12) < 0.05),
+        None,
+    )
     return {
         "points": points,
         "monotone": bool(monotone_clean),
         "clean_upper_bound": max((p["strength"] for p in clean), default=None),
-        "saturation_strength": next(
-            (points[i]["strength"] for i in range(1, len(points))
-             if deviations[i] > 0 and
-             (deviations[i] - deviations[i - 1]) / max(deviations[i], 1e-12) < 0.05),
-            None),
+        # 机制饱和与边界钳位是两件事：前者是剂量-反应趋于平缓，
+        # 后者是状态量被取值边界截断；这里分开报告。
+        "saturation_observed": saturation_strength is not None,
+        "saturation_strength": saturation_strength,
+        "clamping_observed": bool(clamped),
+        "first_clamped_strength": clamped[0]["strength"] if clamped else None,
+        "clamp_limit": CLAMP_LIMIT,
     }
 
 
@@ -459,6 +529,13 @@ def main(argv=None) -> int:
               f"{point['snr']:>9.2f}{point['clamped_fraction'] * 100:>10.2f}%")
     print(f"  无钳位区间内的单调递增: {e3['monotone']}"
           f"   可信强度上限: {e3['clean_upper_bound']}")
+    saturation = e3["saturation_strength"]
+    print(f"  机制饱和是否观测到: {e3['saturation_observed']}"
+          + (f"（饱和强度 {saturation:g}）" if saturation is not None else ""))
+    first_clamped = e3["first_clamped_strength"]
+    print(f"  边界钳位是否出现: {e3['clamping_observed']}"
+          + (f"（首个钳位强度 {first_clamped:g}，阈值 {e3['clamp_limit']:.2f}）"
+             if first_clamped is not None else ""))
 
     print()
     print("=" * 78)

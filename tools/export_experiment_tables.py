@@ -73,15 +73,20 @@ def mechanism_section(data: dict) -> str:
     lines.append("### E1 易感性阶段结构\n")
     lines.append(f"- 单调性违例：**{e1['monotone_violations']}** 次")
     lines.append(f"- 阶段边界最大跳变：**{_fmt(e1['max_boundary_jump'], 8)}**（远小于阶段内变化，曲线连续）\n")
-    lines.append("| 阶段 | 年龄中点 | 期望易感性 | 实际易感性 |")
-    lines.append("|---|---|---|---|")
+    lines.append("| 阶段 | 检验年龄 | 检验点 | 期望易感性 | 实际易感性 |")
+    lines.append("|---|---|---|---|---|")
     for p in e1["plateaus"]:
-        lines.append(f"| {p['stage']} | {p['age_mid']:.1f} | {_fmt(p['expected'])} | {_fmt(p['actual'])} |")
+        probe_age = p.get("probe_age", p["age_mid"])
+        probe_kind = "起点" if p.get("probe_kind") == "entry" else "中点"
+        lines.append(
+            f"| {p['stage']} | {probe_age:.1f} | {probe_kind} | "
+            f"{_fmt(p['expected'])} | {_fmt(p['actual'])} |"
+        )
     lines.append("")
 
     # E2
     lines.append("### E2 效力随发展阶段递减\n")
-    lines.append("| 阶段 | 阶段化易感性 | 恒定易感性 | 效力比 | 放大倍数 |")
+    lines.append("| 阶段 | 阶段化易感性 | 恒定易感性 | 效力比 | 易感性比/效力比 |")
     lines.append("|---|---|---|---|---|")
     for stage, staged, constant, ratio, amp in _e2_rows(e2):
         amp_text = _fmt(amp, 2) if amp is not None else "—"
@@ -89,7 +94,10 @@ def mechanism_section(data: dict) -> str:
             f"| {stage} | {_fmt(staged)} | {_fmt(constant)} | **{_fmt(ratio, 3)}** | {amp_text} |"
         )
     lines.append("")
+    lines.append("- 末列 = 易感性比 / 效力比：<1 表示实测效力高于系数比，>1 表示低于。")
     ratios = " → ".join(_fmt(r, 3) for r in e2["ratios"])
+    if e2.get("n_seeds"):
+        lines.append(f"- 估计口径：每个 seed 内先求阶段比值再平均（n={e2['n_seeds']}）")
     lines.append(f"- 效力比序列：**{ratios}**")
     lines.append(f"- 单调递减：{e2['ratio_decreasing']}；易感性低于基准的阶段影响更弱："
                  f"{e2['weaker_when_openness_below_half']}")
@@ -107,6 +115,17 @@ def mechanism_section(data: dict) -> str:
         )
     lines.append("")
     lines.append(f"- 无钳位区间内单调：{e3['monotone']}")
+    saturation = e3.get("saturation_strength")
+    lines.append(
+        f"- 机制饱和：{'观测到' if e3.get('saturation_observed') else '未观测到'}"
+        + (f"（饱和强度 {saturation:g}）" if saturation is not None else "")
+    )
+    first_clamped = e3.get("first_clamped_strength")
+    lines.append(
+        f"- 边界钳位：{'出现' if e3.get('clamping_observed') else '未出现'}"
+        + (f"（首个钳位强度 {first_clamped:g}，阈值 {e3.get('clamp_limit', 0.01):.2f}）"
+           if first_clamped is not None else "")
+    )
     lines.append(f"- **可信强度上限：{e3['clean_upper_bound']}**（超过后状态大量触及取值边界，"
                  f"剂量—反应不再可信）\n")
 
