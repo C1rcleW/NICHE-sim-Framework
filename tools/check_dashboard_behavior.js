@@ -550,6 +550,43 @@ async function scenarioNonPositiveR2DoesNotLookLikePass() {
   check(!goodKpis.includes('result-kpi muted'), 'R² 为正时不出现降级样式');
 }
 
+async function scenarioNicheFallsBackWhenSocialMissing() {
+  console.log('\n== 场景 S6：social 缺失时生境图仍可绘制 ==');
+  const niche = {
+    niches: [
+      {
+        id: 'a', name: 'A', role: 'parent',
+        position: { economic: 0.2, cultural: 0.4, social: null, emotional: 0.6 },
+        missing_dimensions: ['social'], clipped_dimensions: [],
+      },
+      {
+        id: 'b', name: 'B', role: 'child',
+        position: { economic: 0.3, cultural: 0.5, social: null, emotional: 0.7 },
+        missing_dimensions: ['social'], clipped_dimensions: [],
+      },
+    ],
+  };
+  const { sandbox, get, plots } = loadDashboard((url) => (
+    String(url).includes('/api/niche') ? niche : undefined
+  ));
+  await sandbox.buildNicheChart();
+  const plot = plots.filter((p) => p.id === 'chartNiche').pop();
+  check(!!plot, '生境图已绘制');
+  if (!plot) return;
+  check(plot.traces[0].x.join(',') === '0.2,0.3', 'X 使用 economic', JSON.stringify(plot.traces[0].x));
+  check(plot.traces[0].y.join(',') === '0.6,0.7', 'Y 回退到 emotional', JSON.stringify(plot.traces[0].y));
+  check(
+    plot.layout.xaxis.title === 'Economic' && plot.layout.yaxis.title === 'Emotional',
+    '轴标题反映回退维度',
+    `${plot.layout.xaxis.title}/${plot.layout.yaxis.title}`,
+  );
+  check(
+    String(get('nicheWarning').textContent).includes('Axes'),
+    '回退时给出可见说明',
+    String(get('nicheWarning').textContent),
+  );
+}
+
 async function scenarioFitContextIsInvalidated() {
   console.log('\n== 场景 S5b：切换成员/模型或运行中不得复用旧拟合 ==');
   const { sandbox, context, get, requests } = loadDashboard((url) => (
@@ -665,6 +702,7 @@ async function scenarioFitChartUsesOnlyMappedStates() {
   await scenarioAutoMappingIsVisible();
   await scenarioNonPositiveR2DoesNotLookLikePass();
   await scenarioAgentNamesAreRenderedAsText();
+  await scenarioNicheFallsBackWhenSocialMissing();
   await scenarioFitContextIsInvalidated();
   await scenarioFitChartUsesOnlyMappedStates();
   console.log('');

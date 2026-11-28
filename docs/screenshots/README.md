@@ -19,7 +19,8 @@ PLAYWRIGHT_CHANNEL=chrome python tools/capture_dashboard_screenshots.py
 ```
 
 截图使用默认 2 户 5 人、120 步配置，视口宽度 1600px。
-当前成员的 `social_capital` 缺失，生境图会如实显示“缺失维度”，不会伪造散点。
+当前成员的 `social_capital` 缺失，生境图会自动回退到 `economic × emotional`
+并显示缺失维度提示，不会伪造 social 坐标。
 
 Web Network 页由 Plotly 绘制，不需要 `networkx`；`networkx` 只用于 matplotlib
 静态图 `plot_family_network()`。截图随仓库版本化，避免外链失效。

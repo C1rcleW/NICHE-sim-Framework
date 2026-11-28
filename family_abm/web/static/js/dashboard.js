@@ -48,6 +48,7 @@ const I18N = {
     'charts.niche': '生境空间',
     'charts.niche_no_points': '没有可绘制的生境点：经济或社会维度缺失。',
     'charts.niche_missing_dims': '缺失维度：{0}；缺少坐标的成员不会被绘制。',
+    'charts.niche_axes_fallback': '当前坐标轴：{0} × {1}；默认的“经济 × 社会”组合缺少有效点。',
     'charts.niche_clipped_dims': '以下原始值被截断到 [0,1]：{0}；原始值见 /api/niche。',
     'charts.plotly_failed': 'Plotly 本地资源未能加载，图表不可用；请检查安装完整性（web/static/vendor）。',
     'network.failed': '家庭关系网络加载失败。',
@@ -92,9 +93,11 @@ const I18N = {
     'chart.agent_series': '智能体状态时间序列',
     'chart.time': '时间',
     'chart.value': '数值',
-    'chart.niche_title': '社会生境空间',
+    'chart.niche_title': '生境空间',
     'chart.economic': '经济',
     'chart.social': '社会',
+    'chart.cultural': '文化',
+    'chart.emotional': '情感',
     'chart.fit_title': 'ABM数据 vs ODE拟合',
   },
   en: {
@@ -145,6 +148,7 @@ const I18N = {
     'charts.niche': 'Niche Space',
     'charts.niche_no_points': 'No niche points to plot: the economic or social dimension is missing.',
     'charts.niche_missing_dims': 'Missing dimensions: {0}; members without a coordinate are not plotted.',
+    'charts.niche_axes_fallback': 'Axes: {0} × {1}; the default economic × social pair has no complete points.',
     'charts.niche_clipped_dims': 'Raw values clipped to [0,1]: {0}; see /api/niche for raw values.',
     'charts.plotly_failed': 'Plotly failed to load; charts are unavailable. Check the network or use local assets.',
     'network.failed': 'Could not load family networks.',
@@ -190,9 +194,11 @@ const I18N = {
     'chart.agent_series': 'Agent State Time Series',
     'chart.time': 'Time',
     'chart.value': 'Value',
-    'chart.niche_title': 'Social Niche Space',
+    'chart.niche_title': 'Niche Space',
     'chart.economic': 'Economic',
     'chart.social': 'Social',
+    'chart.cultural': 'Cultural',
+    'chart.emotional': 'Emotional',
     'chart.fit_title': 'ABM Data vs ODE Fit',
   },
 };
@@ -841,6 +847,27 @@ function buildTimeSeries() {
   }, { responsive: true });
 }
 
+const NICHE_AXIS_PAIRS = [
+  ['economic', 'social'],
+  ['economic', 'emotional'],
+  ['economic', 'cultural'],
+  ['cultural', 'emotional'],
+];
+
+function selectNicheAxes(niches) {
+  let best = null;
+  for (const [x, y] of NICHE_AXIS_PAIRS) {
+    const count = niches.filter(n =>
+      n.position && Number.isFinite(n.position[x]) && Number.isFinite(n.position[y])
+    ).length;
+    const preferred = x === 'economic' && y === 'social';
+    if (count > 0 && (!best || count > best.count || (count === best.count && preferred))) {
+      best = { x, y, count };
+    }
+  }
+  return best;
+}
+
 async function buildNicheChart() {
   const warningEl = document.getElementById('nicheWarning');
   const chartEl = document.getElementById('chartNiche');
@@ -861,18 +888,26 @@ async function buildNicheChart() {
     return;
   }
 
-  const valid = res.niches.filter(n =>
-    n.position && Number.isFinite(n.position.economic) && Number.isFinite(n.position.social)
-  );
+  const axes = selectNicheAxes(res.niches);
+  const valid = axes ? res.niches.filter(n =>
+    n.position && Number.isFinite(n.position[axes.x]) && Number.isFinite(n.position[axes.y])
+  ) : [];
   const missing = [...new Set(res.niches.flatMap(n => n.missing_dimensions || []))];
   const clipped = [...new Set(res.niches.flatMap(n => n.clipped_dimensions || []))];
   const warnings = [];
   if (missing.length) warnings.push(t('charts.niche_missing_dims', missing.join(', ')));
   if (clipped.length) warnings.push(t('charts.niche_clipped_dims', clipped.join(', ')));
+  if (axes && !(axes.x === 'economic' && axes.y === 'social')) {
+    warnings.push(t(
+      'charts.niche_axes_fallback',
+      t('chart.' + axes.x),
+      t('chart.' + axes.y),
+    ));
+  }
   warningEl.textContent = warnings.join(' ');
   warningEl.style.display = warnings.length ? 'block' : 'none';
 
-  if (!valid.length) {
+  if (!axes || !valid.length) {
     Plotly.purge('chartNiche');
     chartEl.innerHTML = `<div class="loading">${t('charts.niche_no_points')}</div>`;
     return;
@@ -880,15 +915,16 @@ async function buildNicheChart() {
 
   const roleColors = { parent: '#e74c3c', child: '#3498db', adult: '#f39c12', elder: '#2ecc71' };
   const traces = [{
-    x: valid.map(n => n.position.economic),
-    y: valid.map(n => n.position.social),
+    x: valid.map(n => n.position[axes.x]),
+    y: valid.map(n => n.position[axes.y]),
     text: valid.map(n => n.name),
     type: 'scatter', mode: 'markers+text', textposition: 'top center',
     marker: { size: 14, color: valid.map(n => roleColors[n.role] || '#95a5a6'), line: { width: 1, color: '#fff' } },
   }];
   Plotly.newPlot('chartNiche', traces, {
     ...CHART_THEME, title: t('chart.niche_title'),
-    xaxis: { title: t('chart.economic'), range: [0, 1] }, yaxis: { title: t('chart.social'), range: [0, 1] },
+    xaxis: { title: t('chart.' + axes.x), range: [0, 1] },
+    yaxis: { title: t('chart.' + axes.y), range: [0, 1] },
   }, { responsive: true });
 }
 

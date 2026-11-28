@@ -157,7 +157,7 @@ python -m family_abm.web
 | 标签页 | 功能 |
 |--------|------|
 | **Setup（设置）** | 配置家庭与成员、仿真步数、随机种子、以及 27 个动力学参数。点击 *Run Simulation* 运行。 |
-| **Charts（图表）** | 交互式时间序列图 + 社会生境空间散点图。 |
+| **Charts（图表）** | 交互式时间序列图 + 生境空间散点图；默认 `social` 缺失时自动回退到可用维度并提示。 |
 | **Fitting（拟合）** | 选择 ODE 模型，拟合仿真数据，查看 R² 与参数估计值。 |
 | **Network（网络）** | 家庭关系网络图（情感、信任、冲突可视化）。|
 
@@ -169,8 +169,8 @@ python -m family_abm.web
 
 ![家庭关系网络](docs/screenshots/network.png)
 
-> 截图由 `tools/capture_dashboard_screenshots.py` 从当前版本生成；生境图因
-> `social_capital` 当前只有家庭层拥有而显示“缺失维度”提示。
+> 截图由 `tools/capture_dashboard_screenshots.py` 从当前版本生成；成员层没有
+> `social_capital`，生境图会自动改用 `economic × emotional` 并显示缺失维度提示。
 
 拟合页的几点说明：
 
