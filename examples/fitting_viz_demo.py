@@ -84,28 +84,46 @@ def demo_basic_plots(df: pd.DataFrame):
 def demo_niche_plots(env: Environment, df: pd.DataFrame):
     print("[2/5] Niche space visualization ...")
 
+    # 成员宽表也会带上 Household 专属列（如 state_social_capital），成员行是 NaN；
+    # 只写入真实存在的有限状态，缺失维度保留 MicroNiche 的初始值。
+    state_columns = {
+        "income": "state_income",
+        "education": "state_education",
+        "social_capital": "state_social_capital",
+        "happiness": "state_happiness",
+    }
     niches: dict[str, MicroNiche] = {}
+    missing_social = False
     for agent in env.get_agents():
         if isinstance(agent, FamilyMember):
+            rows = df[df["agent_id"] == agent.id]
+            if rows.empty:
+                continue
+            rec = rows.iloc[-1]
+            agent_state: dict[str, float] = {}
+            for key, column in state_columns.items():
+                if column not in rec.index:
+                    continue
+                value = rec[column]
+                if pd.notna(value) and np.isfinite(float(value)):
+                    agent_state[key] = float(value)
+            if "social_capital" not in agent_state:
+                missing_social = True
             n = MicroNiche(niche_id=agent.id,
                            dimensions=["economic", "cultural", "social", "emotional"])
-            # Grab final state from the last record
-            rec = df[df["agent_id"] == agent.id].iloc[-1]
-            agent_state = {
-                "income": rec.get("state_income", 0),
-                "education": rec.get("state_education", 0.5),
-                "social_capital": rec.get("state_social_capital", 0.5),
-                "happiness": rec.get("state_happiness", 0.5),
-            }
             n.update_from_agent_state(agent_state)
             niches[agent.id] = n
+
+    if missing_social:
+        print("  social dimension unavailable for members; "
+              "using economic x cultural x emotional")
 
     labels = {}
     for agent in env.get_agents():
         if isinstance(agent, FamilyMember):
             labels[agent.id] = agent.get_attribute("name")
 
-    fig = plot_niche_space(niches, dims=["economic", "cultural", "social"],
+    fig = plot_niche_space(niches, dims=["economic", "cultural", "emotional"],
                            labels=labels, title="Social Micro-Niche Positions")
     fig.savefig(str(OUTPUT_DIR / "05_niche_3d.png"), dpi=150)
     plt_close(fig)
@@ -124,7 +142,12 @@ def demo_network_plot(env: Environment):
 
     for agent in env.get_agents():
         if isinstance(agent, Household):
-            fig = plot_family_network(agent, title=f"{agent.get_attribute('name')} Network")
+            try:
+                fig = plot_family_network(agent, title=f"{agent.get_attribute('name')} Network")
+            except ImportError as exc:
+                print(f"  [skip] network plot requires networkx: {exc}")
+                print('  install with: pip install "family_abm[viz]"')
+                return
             fig.savefig(str(OUTPUT_DIR / "07_network.png"), dpi=150)
             plt_close(fig)
             break
