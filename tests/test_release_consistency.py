@@ -41,3 +41,7 @@ def test_release_version_is_consistent_everywhere() -> None:
     r0 = REPO / "docs" / "R0-研究决策记录.md"
     assert r0.is_file(), "缺少 R0 研究决策记录"
     assert "docs/R0-研究决策记录.md" in readme, "README 未链接 R0 决策记录"
+    r0_text = r0.read_text(encoding="utf-8")
+    assert "0.1.x 冻结（CLOSED）" in r0_text, "R0 未标记为已冻结"
+    assert "C1rcleW" in r0_text, "R0 缺少决策负责人"
+    assert "待定" not in r0_text.split("## 5. 签署", 1)[0], "R0 正文仍含未决表述"

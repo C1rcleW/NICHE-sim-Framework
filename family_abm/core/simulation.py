@@ -215,11 +215,11 @@ class Simulation:
             self.step()
 
     def reset(self) -> None:
-        """清空记录并回到 t=0。
+        """仅清空记录器，不是完整重跑。
 
-        注意：本方法当前 **不重置 Scheduler 的内部时钟**，也不回滚智能体状态
-        （`environment.time = 0` 之后下一次 `scheduler.step()` 会把 time 覆盖为
-        `scheduler.time + 1`）。真正的重跑语义在 P2-3 中统一修正。
+        R0 D5（0.1.x）：本方法 **不重置 Scheduler 时钟、不回滚智能体状态**，
+        只清空记录历史并将环境时间置零。需要从初始状态重新运行时，请新建
+        :class:`Simulation` 与智能体，而不是调用 reset。
         """
         self.environment.time = 0
         self.current_step = 0

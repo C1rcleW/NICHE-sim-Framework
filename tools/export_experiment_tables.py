@@ -92,7 +92,9 @@ def mechanism_section(data: dict) -> str:
     ratios = " → ".join(_fmt(r, 3) for r in e2["ratios"])
     lines.append(f"- 效力比序列：**{ratios}**")
     lines.append(f"- 单调递减：{e2['ratio_decreasing']}；易感性低于基准的阶段影响更弱："
-                 f"{e2['weaker_when_openness_below_half']}\n")
+                 f"{e2['weaker_when_openness_below_half']}")
+    lines.append("- 解读限定：成年早期行可能主要反映阶段边界帧，不代表持续成年期效力；"
+                 "见 R0 D4。\n")
 
     # E3
     lines.append("### E3 剂量—反应与适用边界\n")

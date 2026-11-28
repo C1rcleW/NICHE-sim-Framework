@@ -53,7 +53,7 @@ def dashboard_url():
             if process.poll() is not None:
                 pytest.fail(f"dashboard server exited with {process.returncode}")
             try:
-                if httpx.get(url, timeout=0.5).status_code == 200:
+                if httpx.get(url, timeout=0.5, trust_env=False).status_code == 200:
                     break
             except httpx.HTTPError:
                 time.sleep(0.1)

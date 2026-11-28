@@ -48,7 +48,7 @@ def _start_server(port: int) -> subprocess.Popen:
         if process.poll() is not None:
             raise RuntimeError(f"dashboard server exited with {process.returncode}")
         try:
-            if httpx.get(url, timeout=0.5).status_code == 200:
+            if httpx.get(url, timeout=0.5, trust_env=False).status_code == 200:
                 return process
         except httpx.HTTPError:
             time.sleep(0.1)
