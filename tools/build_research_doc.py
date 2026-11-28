@@ -185,7 +185,8 @@ def build() -> Document:
     bullet(document, '机制确实产生了理论预期的现象；结构性结论在多数参数组合下成立，'
                      '但部分单调性结论并非在所有组合下成立；')
     bullet(document, '机制仅在中等强度区间稳定，超过该区间会因状态触界而失效——而适用边界本身随参数移动；')
-    bullet(document, '家庭聚合动力学**无法**用单一常系数微分方程刻画，这构成对「宏观可约性」的一个限定。')
+    bullet(document, '家庭聚合动力学的「可约性」不是一个无条件结论：它依赖拟合设置'
+                     '（起点、固定参数、种子数）与观测窗口，必须按条件报告。')
     body(document,
          '本文是**方法性探索**，不是政策效果评估。模型参数部分来自理论解读而非实证测量，'
          '所有政策含义均为待检验假设。')
@@ -528,33 +529,55 @@ def build() -> Document:
          "这个结果的政策解读是双向的：一方面，机制的结构性结论可以谨慎陈述；"
          "另一方面，**任何具体的定量门槛都必须附带参数条件**，不能作为普遍结论。")
 
-    document.add_heading("八、一个否定的结果：家庭动力学不能被单一方程概括", level=1)
+    document.add_heading("八、可约性的条件性结果", level=1)
     red = load_result("life_stage_reducibility")
+    red_seeds = red.get("seeds") or [red.get("seed")]
+    fit_settings = red.get("fit_settings", {})
+    fixed_income = fit_settings.get("fixed_params", {}).get("income")
+    n_starts = fit_settings.get("n_starts")
     full_r2 = {code: cond["reducibility"]["full"]["r_squared"]
                for code, cond in red["conditions"].items()}
-    body(document,
-         "研究最初的设计是用「低维常系数微分方程的拟合优度」来检验机制，"
-         "预期是「机制越复杂，方程拟合越差」。实测否定了这个设计，而且否定得很有信息量。")
-    body(document,
-         "首先排除工具问题：用一个微分方程模型生成数据、再用同一模型去拟合，"
-         "在 30 / 72 / 144 / 241 步四种窗口下拟合优度均为 **1.00000**，"
-         "说明拟合工具本身没有问题。")
-    body(document,
-         "但当同一个模型去拟合智能体仿真的家庭聚合轨迹时，拟合优度只有 "
-         f"**{fmt(min(full_r2.values()), 2)} ~ {fmt(max(full_r2.values()), 2)}**"
-         f"（四种条件下分别为 " + "、".join(f"{v:.3f}" for v in full_r2.values()) + "）。"
-         "这说明：**差距来自模型结构与家庭动力学之间的不匹配，而不是机制效应。**")
-    body(document,
-         "随后发现更根本的问题：这个指标本身不适合用来检验机制。"
-         "因为结构错配的贡献远大于机制效应（机制带来的轨迹偏离约 "
-         f"{fmt(max(cond['deviation']['mean_abs'] for cond in red['conditions'].values()), 3)}，"
-         "而结构误差主导了拟合优度），机制效应被完全淹没。"
-         "这就是本研究改用「机制直接产生的可观测量」（E1–E4）的原因。")
+
+    def _r2(value):
+        return fmt(value, 3) if isinstance(value, (int, float)) else "—"
 
     body(document,
-         '这个否定结果本身是一个结论：**含有时变影响系数的家庭动力学，'
-         '不能被单一常系数微分方程刻画。** 任何试图用几个固定系数概括家庭过程的建模，'
-         '都在这个意义上设定了自己的适用范围。')
+         "研究最初的设计是用「低维常系数微分方程的拟合优度」来检验机制，"
+         "预期是「机制越复杂，方程拟合越差」。但单 seed、单起点的 R² 会被优化器初值主导，"
+         "不能直接支撑这个结论；因此本节报告多起点、多种子的分布，并预先写定判定规则。")
+    settings = f"{len(red_seeds)} 个种子"
+    deterministic = fit_settings.get("deterministic_starts")
+    if deterministic:
+        settings += f"、确定性起点 {deterministic}"
+    if n_starts is not None:
+        settings += f"、fit_robust {n_starts} 个随机起点"
+    if fixed_income is not None:
+        settings += f"、固定 income={fixed_income:g}"
+    body(document,
+         f"在 {settings} 的设置下，全窗口中位 R² 分别为 "
+         + "、".join(f"{code}={_r2(value)}" for code, value in full_r2.items())
+         + "。")
+    for verdict in red.get("verdicts", []):
+        body(document,
+             f"预先写定的检验「{verdict.get('claim', '')}」："
+             f"{'成立' if verdict.get('passed') else '不成立'}。")
+    weak = red.get("weak_fit_windows") or []
+    if weak:
+        body(document, "描述性弱拟合窗口（中位 R² < 0.5）：" + "；".join(
+            f"{item['condition']} {item['window']}={_r2(item['r_squared'])}"
+            for item in weak
+        ) + "。")
+    conclusions = {
+        "supported": "在给定设置下，C2/C3 的全窗口可约性低于 C1，且分段拟合能恢复；原不可约假设得到支持。",
+        "partial_full_window_only": "只有全窗口差异得到支持，分段未恢复；结论只能限于全窗口。",
+        "partial_stage_only": "全窗口差异未得到支持，但分段拟合有恢复；结论只能限于窗口层面。",
+        "not_supported": "在给定设置下未观测到 C2/C3 相对 C1 的一致劣化；不能把「常系数 ODE 无法刻画」作为无条件结论。",
+    }
+    body(document, "**结论**：" + conclusions.get(
+        red.get("conclusion"), "结果见上表；不对可约性作无条件陈述。"))
+    body(document,
+         "因此，可约性必须和**拟合设置**（起点数、固定参数、seed 数）与**窗口**一起报告；"
+         "单点 R² 不足以支持「可约/不可约」的二元判断。")
     body(document,
          '附带的方法论提示：**度量选择比模型选择更容易出错。** '
          '本研究在度量上犯过三次错误（跨种子比较、把影响量等同于易感性、'
@@ -634,7 +657,7 @@ def build() -> Document:
         "python -m family_abm.web                       # 启动交互式仪表板",
         "python experiments/mechanism_validation.py     # 四项机制检验（E1–E4）",
         "python experiments/sensitivity_analysis.py     # 参数敏感性分析",
-        "python experiments/life_stage_reducibility.py  # 可约性实验（否定结果）",
+        "python experiments/life_stage_reducibility.py --seeds 3 --n-starts 8  # 可约性实验（多起点/多种子）",
         "python -m pytest tests/                        # 全部自动化检验",
     ]:
         paragraph = document.add_paragraph(style="No Spacing")
@@ -655,7 +678,7 @@ def build() -> Document:
           widths=[110, 330])
     body(document,
          '其中「已知缺陷」一栏需要特别说明：本研究把未解决的问题与已解决的问题并列记录，'
-         '包括本报告第八节那个否定结果和 R0 中冻结的公式/归一化口径。'
+         '包括本报告第八节的可约性条件性结果和 R0 中冻结的公式/归一化口径。'
          '这既是可复核性的要求，也避免把探索性结论呈现为确定性发现。')
 
     return document

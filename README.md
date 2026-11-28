@@ -63,6 +63,9 @@ python examples/fitting_viz_demo.py     # 拟合 + 可视化
 > 结果基线：机制验证与敏感性分析均为 **6 个种子**（1000–1005）、300 步。
 > 种子数是结论的一部分——`paired_noise` 用系综内标准差估计，小 n 会低估噪声、
 > 放大信噪比。**换用不同种子数时结论会变**，详见 `docs/experiments.md`。
+>
+> 可约性实验为 **3 个种子**（42–44）、240 步，固定 `income=1.0`，
+> 使用确定性起点 + 8 个随机起点的多起点拟合。
 
 复现结果文件：
 
@@ -73,7 +76,7 @@ python experiments/mechanism_validation.py --seeds 6 --steps 300 \
 python experiments/sensitivity_analysis.py --seeds 6 --steps 300 \
   --json experiments/results/sensitivity_analysis.json \
   --plot experiments/results/sensitivity_analysis.png
-python experiments/life_stage_reducibility.py --steps 240 \
+python experiments/life_stage_reducibility.py --steps 240 --seeds 3 --n-starts 8 \
   --json experiments/results/life_stage_reducibility.json \
   --plot experiments/results/life_stage_reducibility.png
 ```
@@ -108,13 +111,16 @@ P3 在 25/25 个组合下成立。扰动参数不改变机制的存在与否，�
 （可信强度上限在 2.0–8.0 之间移动）。报告结论时应给出这一范围，
 而不是声称"全部成立"。
 
-**一个否定的结果**（`experiments/life_stage_reducibility.py`）
+**可约性的条件性结果**（`experiments/life_stage_reducibility.py`）
 
 ![可约性检验](experiments/results/life_stage_reducibility.png)
 
-常系数 ODE 无法刻画家庭聚合动力学：拟合工具本身没问题（对自生成数据 R²=1.00000），
-但对 ABM 数据只有 **0.38–0.90**（成年后窗口低至 0.08），
-差距来自模型结构与动力学的错配而非机制效应。
+在 3 个种子、确定性起点 + `fit_robust` 8 个随机起点、固定 `income=1.0` 的设置下，
+全窗口中位 R² 为 **C0=0.755、C1=0.670、C2=0.860、C3=0.897**。
+预先写定的 H1（C2/C3 全窗口低于 C1）与 H2（分段恢复）均不成立；
+成年后窗口 B 对 C1（0.023）与 C2（0.025）仍是弱拟合，C3 恢复到 0.607，C0 为 0.696。
+因此**不能把“常系数 ODE 无法刻画家庭聚合动力学”写成无条件结论**：
+可约性依赖拟合设置与观测窗口；当前证据只支持“成年窗口对部分消融条件仍难拟合”。
 
 ---
 
