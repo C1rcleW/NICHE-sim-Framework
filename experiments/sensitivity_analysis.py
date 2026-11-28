@@ -25,7 +25,7 @@
 用法
 ----
     python experiments/sensitivity_analysis.py
-    python experiments/sensitivity_analysis.py --seeds 3 --json out.json --plot fig.png
+    python experiments/sensitivity_analysis.py --seeds 6 --json out.json --plot fig.png
 """
 from __future__ import annotations
 
@@ -137,7 +137,7 @@ def p5_lagged(seeds: list[int], shift: float, scale: float, strength: float,
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="机制验证结论的敏感性分析")
-    parser.add_argument("--seeds", type=int, default=3, help="每个参数组合的种子数")
+    parser.add_argument("--seeds", type=int, default=6, help="每个参数组合的种子数")
     parser.add_argument("--steps", type=int, default=STEPS)
     parser.add_argument("--json", type=Path)
     parser.add_argument("--plot", type=Path)
