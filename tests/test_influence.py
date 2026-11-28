@@ -13,9 +13,11 @@ import itertools
 import pytest
 
 from family_abm import Environment, FamilyMember, Household, Scheduler, Simulation, StateRecorder
+from family_abm.family.family_member import PERSONALITY_DIMENSIONS
 from family_abm.family.influence import (
     ADULTHOOD_AGE,
     ERIKSON_STAGES,
+    FAMILY_RELATION_TYPES,
     INITIAL_INFLUENCE,
     initial_influence_stock,
     is_influencing,
@@ -131,7 +133,7 @@ def test_is_influencing_switches_at_adulthood() -> None:
 # ── 影响传导 ──────────────────────────────────────────────────────────────
 
 
-def build_household(seed=42, ages=(40, 38, 6), params=None):
+def build_household(seed=42, ages=(40, 38, 6), params=None, relation_to_head="member"):
     env = Environment()
     sim = Simulation(env, scheduler=Scheduler("sequential"), seed=seed)
     if params:
@@ -142,7 +144,7 @@ def build_household(seed=42, ages=(40, 38, 6), params=None):
     for index, age in enumerate(ages):
         member = FamilyMember(name=f"M{index}", age=age, role_name="parent" if age >= 18 else "child",
                               agent_id=f"m{index}", environment=env)
-        hh.add_member(member)
+        hh.add_member(member, relation_to_head=relation_to_head)
         members.append(member)
     return env, sim, hh, members
 
@@ -173,6 +175,61 @@ def test_source_weight_reflects_relationship_quality() -> None:
     relationship.trust, relationship.conflict = 0.1, 0.5
     weak = source_weight(child, father, hh)
     assert strong > weak, "关系质量未影响影响权重"
+
+
+@pytest.mark.parametrize("relation_type", FAMILY_RELATION_TYPES)
+def test_relation_types_participate_in_influence(relation_type: str) -> None:
+    """家庭角色词表必须参与影响，不能在 source_weight 里静默归零。"""
+    _env, sim, _hh, members = build_household(
+        params={"influence_strength": 1.0}, relation_to_head=relation_type,
+    )
+    recorder = StateRecorder(record_agents=True)
+    sim.add_recorder(recorder)
+    sim.run(20)
+
+    child = members[-1]
+    rows = recorder.to_dataframe()
+    received = rows[rows["agent_id"] == child.id]["state_influence_received"].abs().max()
+    assert received > 0.0, f"关系类型 {relation_type!r} 的影响被静默归零"
+
+
+def test_unknown_relation_type_is_rejected_before_mutation() -> None:
+    """未知关系类型必须在修改家庭成员之前抛错，并列出可用类型。"""
+    env, _sim, hh, _members = build_household()
+    newcomer = FamilyMember(name="Cousin", age=20, agent_id="cousin", environment=env)
+
+    with pytest.raises(ValueError, match="未知的关系类型") as excinfo:
+        hh.add_member(newcomer, relation_to_head="cousin")
+
+    assert newcomer.id not in hh.members, "校验失败后不应把成员加入家庭"
+    assert "parent" in str(excinfo.value), "错误信息应列出可用的关系类型"
+
+
+def _influence_stocks(role_switch: float) -> dict[str, float]:
+    _env, sim, hh, _members = build_household(
+        ages=(68, 40, 38, 12),
+        params={"influence_strength": 4.0, "role_switch": role_switch},
+    )
+    sim.run(120)
+    return {
+        member.get_attribute("name"): float(member.get_state_value("influence"))
+        for member in hh.members.values()
+    }
+
+
+def test_adult_influence_stock_decays_regardless_of_role_switch() -> None:
+    """存量衰减与"是否接收影响"解耦：role_switch 不改变成年成员的存量轨迹。"""
+    with_switch = _influence_stocks(1.0)
+    without_switch = _influence_stocks(0.0)
+
+    for name in ("M0", "M1", "M2"):
+        assert with_switch[name] == pytest.approx(without_switch[name], abs=1e-12), (
+            f"{name} 的存量随 role_switch 改变，说明衰减仍与接收方向耦合"
+        )
+        assert with_switch[name] < INITIAL_INFLUENCE - 1e-6, f"{name} 的成年存量未衰减"
+
+    assert with_switch["M3"] > 0.1, "跨过成年阈值的子代应获得养育存量"
+    assert with_switch["M3"] == pytest.approx(without_switch["M3"], abs=1e-12)
 
 
 def test_influence_effect_grows_with_strength() -> None:
@@ -220,15 +277,20 @@ def test_child_gains_influence_capacity_at_adulthood() -> None:
     assert child.get_state_value("influence") > 0.1, "成年后未获得养育存量"
 
 
-def test_siblings_share_influence_rather_than_amplify_it() -> None:
+@pytest.mark.parametrize("role_switch", [0.0, 1.0])
+def test_siblings_share_influence_rather_than_amplify_it(role_switch: float) -> None:
     """兄弟多不该让每个孩子得到更强影响，只应被分摊。
 
     两个孩子的家庭中，每个孩子受到的"份"应约为独生子女的一半左右
-    （因为影响按受影响的未成年成员数分摊）。
+    （因为影响按未成年成员数分摊）。``role_switch=0`` 时成年人也接收影响，
+    但分摊分母仍只数未成年成员。
     """
     def first_child_received(num_children: int) -> float:
         ages = (40, 38, *tuple(6 for _ in range(num_children)))
-        _env, sim, _hh, members = build_household(ages=ages, params={"influence_strength": 1.0})
+        _env, sim, _hh, members = build_household(
+            ages=ages,
+            params={"influence_strength": 1.0, "role_switch": role_switch},
+        )
         children = [m for m in members if m.get_attribute("age") < 18]
         child = children[0]
         # 用记录的第一批非零影响量比较（避免步数差异影响）
@@ -242,7 +304,10 @@ def test_siblings_share_influence_rather_than_amplify_it() -> None:
     one = first_child_received(1)
     two = first_child_received(2)
     assert one > 0 and two > 0, "该配置下应能观测到影响量"
-    assert two < one, f"两个孩子时每人受到的影响未减少：1孩={one:.6f} 2孩={two:.6f}"
+    assert two < one * 0.6, (
+        f"两个孩子时每人受到的影响未按未成年人数分摊："
+        f"1孩={one:.6f} 2孩={two:.6f}（role_switch={role_switch}）"
+    )
 
 
 def test_influence_disabled_leaves_members_uncoupled() -> None:
@@ -306,6 +371,30 @@ def test_young_members_are_more_sensitive_to_economic_pressure() -> None:
         member.set_state_value("income", 0.0)
     sim.run(60)
     assert hh.get_state_value("economic_pressure") > 0.5, "该配置应产生明显经济压力"
+
+
+def test_child_stress_responds_more_to_same_economic_pressure() -> None:
+    """相同经济压力冲击下，年幼成员的压力增量应更大（年龄敏感度）。"""
+    env = Environment()
+    Simulation(env, seed=7)
+    env.params = {"randomness": 0.0, "stress_pressure_gain": 0.04}
+    personality = dict.fromkeys(PERSONALITY_DIMENSIONS, 0.5)
+    child = FamilyMember(name="Child", age=8, role_name="child", agent_id="c",
+                         environment=env, personality=personality)
+    adult = FamilyMember(name="Adult", age=45, role_name="adult", agent_id="a",
+                         environment=env, personality=personality)
+
+    deltas = {}
+    for member in (child, adult):
+        member.set_state_value("stress", 0.2)
+        member.set_state_value("economic_pressure", 1.0)
+        before = float(member.get_state_value("stress"))
+        member.step()
+        deltas[member.id] = float(member.get_state_value("stress")) - before
+
+    assert deltas["c"] > deltas["a"] + 1e-6, (
+        f"儿童压力增量未高于成人：child={deltas['c']:.6f} adult={deltas['a']:.6f}"
+    )
 
 
 # ── 机制整体 ──────────────────────────────────────────────────────────────

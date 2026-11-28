@@ -4,6 +4,7 @@ from typing import Any
 
 from ..core.agent import Agent
 from .family_member import FamilyMember
+from .influence import FAMILY_RELATION_TYPES
 from .relationships import Relationship
 
 
@@ -55,6 +56,11 @@ class Household(Agent):
     def add_member(self, member: FamilyMember, relation_to_head: str = "member") -> None:
         """加入成员并建立与既有成员的关系。
 
+        ``relation_to_head`` 必须是 :data:`FAMILY_RELATION_TYPES` 中的家庭关系
+        类型（``parent`` / ``child`` / ``adult`` / ``elder`` / ``member`` /
+        ``generic``）；未知类型在修改家庭成员之前抛 ``ValueError``，避免
+        ``source_weight()`` 静默把影响归零。
+
         注册时机不限：家庭尚未接入环境时，成员会由
         ``Environment.add_agent()`` 在家庭注册时**收养**（见其 docstring），
         因此 "先 add_member 后 add_agent" 与反过来的顺序等价。
@@ -63,6 +69,9 @@ class Household(Agent):
         environment（成员构造时常已传入 ``environment=env``），避免关系初值
         退回全局 ``random`` 而破坏可复现性。
         """
+        if relation_to_head not in FAMILY_RELATION_TYPES:
+            allowed = ", ".join(FAMILY_RELATION_TYPES)
+            raise ValueError(f"未知的关系类型 {relation_to_head!r}；可用类型：{allowed}")
         self.members[member.id] = member
         if member.id not in self._member_seq:
             self._member_seq[member.id] = self._next_member_seq

@@ -55,8 +55,9 @@ ADULTHOOD_AGE = 18.0
 # 成年成员的初始养育能力存量
 INITIAL_INFLUENCE = 0.80
 
-# 参与代际影响的人际关系类型
-INFLUENCE_RELATION_TYPES = ("member", "generic")
+# 家庭关系中参与代际影响的类型：家庭角色词表 + 两个兼容标签。
+# 未知类型必须在 Household.add_member() 被明确拒绝，不能静默归零。
+FAMILY_RELATION_TYPES = ("parent", "child", "adult", "elder", "member", "generic")
 
 
 def stage_for_age(age: float) -> tuple[float, float, float, str, str]:
@@ -150,13 +151,17 @@ def select_sources(member: Any, household: Any, role_switch: bool = True) -> lis
 def source_weight(member: Any, source: Any, household: Any) -> float:
     """来源的相对权重：关系越亲密、越受信任，影响越强。
 
+    只接受 :data:`FAMILY_RELATION_TYPES` 中的家庭关系类型；其它类型返回 0。
+    ``Household.add_member()`` 会在建立关系前拒绝未知类型，避免自然写法
+    （如 ``relation_to_head="parent"``）静默变成零影响。
+
     复用 `Relationship.influence_weight()` —— 该方法此前从未被任何仿真逻辑调用，
     这里第一次把它接进动力学。
     """
     relationship = household.get_relationship(source.id, member.id)
     if relationship is None:
         return 0.0
-    if getattr(relationship, "relation_type", "") not in INFLUENCE_RELATION_TYPES:
+    if getattr(relationship, "relation_type", "") not in FAMILY_RELATION_TYPES:
         return 0.0
     base = relationship.influence_weight(source.id)
     # 关系中的冲突削弱影响
@@ -187,6 +192,8 @@ def apply_influence(
     - **来源养育能力** = 来源的 influence 存量（成年人初始 0.80，随持续投入衰减）
     - **来源健康**参与来源间的相对加权；单一来源时其绝对值不改变影响量
     - 方向是把受力者拉向来源的加权目标
+    - ``share`` 的分母始终是未成年成员数，与 ``role_switch`` 无关
+    - 成年成员的存量衰减与"是否接收影响"解耦：每步对每个家庭成员调用一次
     - R0 已将当前归一化口径冻结为 0.1.x 研究定义; 早期乘积式留待 0.2.0 评估，
       见 docs/R0-研究决策记录.md
 
@@ -195,7 +202,8 @@ def apply_influence(
     ``use_life_stage_susceptibility``
         1 = 易感性随埃里克森阶段变化；0 = 恒定 0.50（消融对照）。
     ``role_switch``
-        1 = 跨过成年阈值后由"接受影响"转为"施加影响"；0 = 关闭（消融对照）。
+        1 = 成年成员跨过阈值后由"接受影响"转为"施加影响"；0 = 关闭（消融对照）。
+        该开关只改变接收方向：成年成员的存量衰减与 ``share`` 分母不随它变化。
 
     参数与状态读取一律 ``float(x.get(k, default))``，**不加 ``or`` 兜底**：
     ``0 or 1.0 == 1.0``——``or`` 会把用户显式设为 0 的参数（如把
@@ -207,12 +215,14 @@ def apply_influence(
     strength = float(params.get("influence_strength", 0.0))
     role_switch = float(params.get("role_switch", 1.0)) >= 0.5
     age = member.get_attribute("age")
-    adult_side = is_influencing(age, role_switch)
 
-    if household is None or strength <= 0.0 or adult_side:
+    # 存量演化与"是否接收影响"解耦：每个家庭成员每步恰好调用一次。
+    # 未成年成员归零；成年成员按年龄规则初始化/衰减，role_switch 不参与。
+    if household is not None:
+        _decay_own_stock(member)
+
+    if household is None or strength <= 0.0 or is_influencing(age, role_switch):
         # 无家庭、影响被关闭、或本人处于"施加影响"一方：不接收影响
-        if household is not None:
-            _decay_own_stock(member)
         return 0.0
 
     use_stages = float(params.get("use_life_stage_susceptibility", 1.0)) >= 0.5
@@ -229,7 +239,6 @@ def apply_influence(
 
     sources = select_sources(member, household, role_switch)
     if not sources:
-        _decay_own_stock(member)
         return 0.0
 
     total_weight = 0.0
@@ -245,15 +254,15 @@ def apply_influence(
         weighted_target += effective * float(source.get_state_value("happiness", 0.0))
 
     if total_weight <= 0.0:
-        _decay_own_stock(member)
         return 0.0
 
-    # 每个养育者的影响由受其影响的未成年成员分摊（兄弟多不会让影响变强）
-    recipients = sum(
+    # 分摊始终以未成年成员数为分母：role_switch 只改变接收方向，
+    # 不应同时改变"每个孩子分到多少"的口径。
+    minor_recipients = sum(
         1 for other in household.members.values()
-        if not is_influencing(other.get_attribute("age"), role_switch)
+        if other.get_attribute("age") < ADULTHOOD_AGE
     )
-    share = 1.0 / max(1, recipients)
+    share = 1.0 / max(1, minor_recipients)
 
     target = weighted_target / total_weight
     gap = target - float(member.get_state_value("happiness", 0.0))
@@ -278,9 +287,10 @@ def _decay_own_stock(member: Any) -> None:
     衰减率是独立常量、**不乘以 strength**：strength 衡量影响传导的强弱，
     不是存量的消耗速度；混在一起会让 strength 较大时衰减因子越界（曾经的实际 bug）。
 
-    注意：这里按**年龄**判断是否成年，不使用 ``role_switch``。后者控制的是
-    "成年人是否仍会被影响"这一方向性设定；若把它也用在这里，关闭角色切换时
-    成年人的养育存量会被清零，导致没有任何影响来源（消融实验会退化成全零）。
+    注意：这里按**年龄**判断是否成年，不使用 ``role_switch``。后者只控制
+    "成年成员是否仍会被影响"这一方向性设定；存量衰减与接收方向解耦，
+    因此 ``role_switch=0`` 时成年成员的存量仍按同一规则演化。
+    本函数由 :func:`apply_influence` 在每个时间步对每个家庭成员调用一次。
     """
     if member.get_attribute("age") < ADULTHOOD_AGE:
         member.set_state_value("influence", 0.0)
