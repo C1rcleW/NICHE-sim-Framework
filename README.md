@@ -506,6 +506,9 @@ CI 在 Python 3.10 / 3.12 / 3.13（Ubuntu）与 3.12（Windows）上运行测试
 1. 任何影响默认行为的改动都要重跑 `tools/baseline.py --check`，并在提交信息里说明差异。
 2. 新增机制请附可证伪的检验（参照 `experiments/mechanism_validation.py` 的形式）。
 
+完整的贡献流程（Issue → 分支 → 按影响验证 → PR → Review → 合并）、R0 冻结边界和发布约束见
+[`CONTRIBUTING.md`](CONTRIBUTING.md)。
+
 ---
 
 ## 引用
