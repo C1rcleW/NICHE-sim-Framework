@@ -1,6 +1,28 @@
 {
   "steps": 240,
-  "seed": 42,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "fit_settings": {
+    "model": "wellbeing",
+    "state_mapping": {
+      "happiness": "happiness",
+      "stress": "stress"
+    },
+    "fixed_params": {
+      "income": 1.0
+    },
+    "method": "deterministic_starts + fit_robust",
+    "deterministic_starts": [
+      0.05,
+      0.5,
+      2.0
+    ],
+    "n_starts": 8,
+    "start_seed": 42
+  },
   "conditions": {
     "C0": {
       "label": "无影响（基线）",
@@ -8,11 +30,90 @@
         "influence_strength": 0.0
       },
       "deviation": {
+        "per_seed": [
+          {
+            "mean_abs": 0.0,
+            "max_abs": 0.0,
+            "normalized": 0.0,
+            "seed": 42
+          },
+          {
+            "mean_abs": 0.0,
+            "max_abs": 0.0,
+            "normalized": 0.0,
+            "seed": 43
+          },
+          {
+            "mean_abs": 0.0,
+            "max_abs": 0.0,
+            "normalized": 0.0,
+            "seed": 44
+          }
+        ],
         "mean_abs": 0.0,
         "max_abs": 0.0,
-        "normalized": 0.0
+        "normalized": 0.0,
+        "mean_abs_min": 0.0,
+        "mean_abs_max": 0.0,
+        "n_seeds": 3
       },
       "influence": {
+        "per_seed": [
+          {
+            "seed": 42,
+            "overall": {
+              "mean_openness": 0.26937500000000003,
+              "std_openness": 0.21418806982490676,
+              "mean_received": 0.0
+            },
+            "window_a": {
+              "mean_openness": 0.269375,
+              "std_openness": 0.2142720614015324,
+              "mean_received": 0.0
+            },
+            "window_b": {
+              "mean_openness": 0.26937500000000003,
+              "std_openness": 0.21422551593309977,
+              "mean_received": 0.0
+            }
+          },
+          {
+            "seed": 43,
+            "overall": {
+              "mean_openness": 0.26937500000000003,
+              "std_openness": 0.21418806982490676,
+              "mean_received": 0.0
+            },
+            "window_a": {
+              "mean_openness": 0.269375,
+              "std_openness": 0.2142720614015324,
+              "mean_received": 0.0
+            },
+            "window_b": {
+              "mean_openness": 0.26937500000000003,
+              "std_openness": 0.21422551593309977,
+              "mean_received": 0.0
+            }
+          },
+          {
+            "seed": 44,
+            "overall": {
+              "mean_openness": 0.26937500000000003,
+              "std_openness": 0.21418806982490676,
+              "mean_received": 0.0
+            },
+            "window_a": {
+              "mean_openness": 0.269375,
+              "std_openness": 0.2142720614015324,
+              "mean_received": 0.0
+            },
+            "window_b": {
+              "mean_openness": 0.26937500000000003,
+              "std_openness": 0.21422551593309977,
+              "mean_received": 0.0
+            }
+          }
+        ],
         "overall": {
           "mean_openness": 0.26937500000000003,
           "std_openness": 0.21418806982490676,
@@ -31,37 +132,196 @@
       },
       "reducibility": {
         "full": {
-          "r_squared": 0.768115,
-          "converged": true,
-          "n": 241
+          "r_squared": 0.754634,
+          "r_squared_min": 0.715365,
+          "r_squared_max": 0.768115,
+          "r_squared_samples": [
+            {
+              "seed": 42,
+              "method": "p0=0.5",
+              "r_squared": 0.768115,
+              "converged": true,
+              "params": {
+                "p": 0.024243,
+                "q": 0.105751,
+                "r": 0.078858,
+                "s": 0.028544
+              },
+              "params_at_bounds": [],
+              "error": null
+            },
+            {
+              "seed": 43,
+              "method": "p0=0.5",
+              "r_squared": 0.715365,
+              "converged": true,
+              "params": {
+                "p": 0.024848,
+                "q": 0.107334,
+                "r": 0.082315,
+                "s": 0.034104
+              },
+              "params_at_bounds": [],
+              "error": null
+            },
+            {
+              "seed": 44,
+              "method": "p0=0.5",
+              "r_squared": 0.754634,
+              "converged": true,
+              "params": {
+                "p": 0.014146,
+                "q": 0.060515,
+                "r": 0.082742,
+                "s": 0.033713
+              },
+              "params_at_bounds": [],
+              "error": null
+            }
+          ],
+          "converged_count": 3,
+          "n_seeds": 3,
+          "n": 241,
+          "n_starts": 8,
+          "income": 1.0
         },
         "stages": {
           "A 青春期(12-20岁)": {
-            "r_squared": 0.906425,
-            "converged": true,
-            "n": 96
+            "r_squared": 0.924336,
+            "r_squared_min": 0.905639,
+            "r_squared_max": 0.942244,
+            "r_squared_samples": [
+              {
+                "seed": 42,
+                "method": "p0=0.5",
+                "r_squared": 0.905639,
+                "converged": true,
+                "params": {
+                  "p": 0.0001,
+                  "q": 0.006968,
+                  "r": 0.06318,
+                  "s": 0.020968
+                },
+                "params_at_bounds": [
+                  "p"
+                ],
+                "error": null
+              },
+              {
+                "seed": 43,
+                "method": "p0=2",
+                "r_squared": 0.924336,
+                "converged": true,
+                "params": {
+                  "p": 0.0001,
+                  "q": 0.005849,
+                  "r": 0.065681,
+                  "s": 0.024371
+                },
+                "params_at_bounds": [
+                  "p"
+                ],
+                "error": null
+              },
+              {
+                "seed": 44,
+                "method": "p0=0.5",
+                "r_squared": 0.942244,
+                "converged": true,
+                "params": {
+                  "p": 0.0001,
+                  "q": 0.004739,
+                  "r": 0.065501,
+                  "s": 0.024032
+                },
+                "params_at_bounds": [
+                  "p"
+                ],
+                "error": null
+              }
+            ],
+            "converged_count": 3,
+            "n_seeds": 3,
+            "n": 96,
+            "n_starts": 8,
+            "income": 1.0
           },
           "B 成年后(20-32岁)": {
-            "r_squared": 0.783832,
-            "converged": true,
-            "n": 144
+            "r_squared": 0.696181,
+            "r_squared_min": 0.054618,
+            "r_squared_max": 0.81203,
+            "r_squared_samples": [
+              {
+                "seed": 42,
+                "method": "p0=0.5",
+                "r_squared": 0.054618,
+                "converged": true,
+                "params": {
+                  "p": 0.596969,
+                  "q": 2.584133,
+                  "r": 0.849371,
+                  "s": 0.313056
+                },
+                "params_at_bounds": [],
+                "error": null
+              },
+              {
+                "seed": 43,
+                "method": "p0=0.5",
+                "r_squared": 0.696181,
+                "converged": true,
+                "params": {
+                  "p": 0.12952,
+                  "q": 0.556308,
+                  "r": 0.014836,
+                  "s": 0.007075
+                },
+                "params_at_bounds": [],
+                "error": null
+              },
+              {
+                "seed": 44,
+                "method": "p0=0.5",
+                "r_squared": 0.81203,
+                "converged": true,
+                "params": {
+                  "p": 0.004391,
+                  "q": 0.017817,
+                  "r": 0.009996,
+                  "s": 0.00479
+                },
+                "params_at_bounds": [],
+                "error": null
+              }
+            ],
+            "converged_count": 3,
+            "n_seeds": 3,
+            "n": 144,
+            "n_starts": 8,
+            "income": 1.0
           }
         }
       },
       "dispersion": [
         {
           "state": "state_happiness",
-          "first": 0.16533437442389107,
-          "last": 0.09889315963808126,
-          "slope": -0.0002002623170860579,
-          "direction": "converging"
+          "first": 0.17830471508794749,
+          "last": 0.10607598219513482,
+          "slope": -0.0002546103217949773,
+          "slope_min": -0.00027882825832084763,
+          "slope_max": -0.0002002623170860579,
+          "direction": "converging",
+          "n_seeds": 3
         },
         {
           "state": "state_stress",
-          "first": 0.354014721644688,
-          "last": 0.09965638272879085,
-          "slope": -0.0005585427772312542,
-          "direction": "converging"
+          "first": 0.26728615353973934,
+          "last": 0.09919931963986471,
+          "slope": -0.0005285589474436855,
+          "slope_min": -0.0005585427772312542,
+          "slope_max": -0.00047880532794017746,
+          "direction": "converging",
+          "n_seeds": 3
         }
       ]
     },
@@ -73,60 +333,302 @@
         "role_switch": 0.0
       },
       "deviation": {
-        "mean_abs": 0.025931660280232277,
-        "max_abs": 0.07574016390694938,
-        "normalized": 0.058897308297036356
+        "per_seed": [
+          {
+            "mean_abs": 0.036935070660945424,
+            "max_abs": 0.11949589548385309,
+            "normalized": 0.08388881468375613,
+            "seed": 42
+          },
+          {
+            "mean_abs": 0.02242483890403298,
+            "max_abs": 0.0832354366866358,
+            "normalized": 0.04902920977278956,
+            "seed": 43
+          },
+          {
+            "mean_abs": 0.02291429762957905,
+            "max_abs": 0.09808672129117663,
+            "normalized": 0.0497478301269122,
+            "seed": 44
+          }
+        ],
+        "mean_abs": 0.02291429762957905,
+        "max_abs": 0.11949589548385309,
+        "normalized": 0.0497478301269122,
+        "mean_abs_min": 0.02242483890403298,
+        "mean_abs_max": 0.036935070660945424,
+        "n_seeds": 3
       },
       "influence": {
+        "per_seed": [
+          {
+            "seed": 42,
+            "overall": {
+              "mean_openness": 0.4990430497925311,
+              "std_openness": 0.0202547274443255,
+              "mean_received": 0.6582084161349274
+            },
+            "window_a": {
+              "mean_openness": 0.49759765624999996,
+              "std_openness": 0.03205057679648353,
+              "mean_received": 0.3661831197811812
+            },
+            "window_b": {
+              "mean_openness": 0.5,
+              "std_openness": 0.0,
+              "mean_received": 0.8516726272286298
+            }
+          },
+          {
+            "seed": 43,
+            "overall": {
+              "mean_openness": 0.4990430497925311,
+              "std_openness": 0.0202547274443255,
+              "mean_received": 0.6510010240647285
+            },
+            "window_a": {
+              "mean_openness": 0.49759765624999996,
+              "std_openness": 0.03205057679648353,
+              "mean_received": 0.3299472120527633
+            },
+            "window_b": {
+              "mean_openness": 0.5,
+              "std_openness": 0.0,
+              "mean_received": 0.8635074442314372
+            }
+          },
+          {
+            "seed": 44,
+            "overall": {
+              "mean_openness": 0.4990430497925311,
+              "std_openness": 0.0202547274443255,
+              "mean_received": 0.6744820384604031
+            },
+            "window_a": {
+              "mean_openness": 0.49759765624999996,
+              "std_openness": 0.03205057679648353,
+              "mean_received": 0.34290017981878207
+            },
+            "window_b": {
+              "mean_openness": 0.5,
+              "std_openness": 0.0,
+              "mean_received": 0.8938743912390448
+            }
+          }
+        ],
         "overall": {
           "mean_openness": 0.4990430497925311,
           "std_openness": 0.0202547274443255,
-          "mean_received": 0.005699151777956886
+          "mean_received": 0.6582084161349274
         },
         "window_a": {
           "mean_openness": 0.49759765624999996,
           "std_openness": 0.03205057679648353,
-          "mean_received": 0.006303322866681567
+          "mean_received": 0.34290017981878207
         },
         "window_b": {
           "mean_openness": 0.5,
           "std_openness": 0.0,
-          "mean_received": 0.005298765302845391
+          "mean_received": 0.8635074442314372
         }
       },
       "reducibility": {
         "full": {
-          "r_squared": 0.51452,
-          "converged": true,
-          "n": 241
+          "r_squared": 0.669632,
+          "r_squared_min": 0.543825,
+          "r_squared_max": 0.716131,
+          "r_squared_samples": [
+            {
+              "seed": 42,
+              "method": "p0=0.5",
+              "r_squared": 0.716131,
+              "converged": true,
+              "params": {
+                "p": 0.03686,
+                "q": 0.149167,
+                "r": 0.070184,
+                "s": 0.026961
+              },
+              "params_at_bounds": [],
+              "error": null
+            },
+            {
+              "seed": 43,
+              "method": "p0=0.5",
+              "r_squared": 0.543825,
+              "converged": true,
+              "params": {
+                "p": 0.021775,
+                "q": 0.093312,
+                "r": 0.081055,
+                "s": 0.033872
+              },
+              "params_at_bounds": [],
+              "error": null
+            },
+            {
+              "seed": 44,
+              "method": "fit_robust",
+              "r_squared": 0.669632,
+              "converged": true,
+              "params": {
+                "p": 0.0001,
+                "q": 0.001666,
+                "r": 0.079373,
+                "s": 0.033776
+              },
+              "params_at_bounds": [
+                "p"
+              ],
+              "error": null
+            }
+          ],
+          "converged_count": 3,
+          "n_seeds": 3,
+          "n": 241,
+          "n_starts": 8,
+          "income": 1.0
         },
         "stages": {
           "A 青春期(12-20岁)": {
-            "r_squared": 0.925291,
-            "converged": true,
-            "n": 96
+            "r_squared": 0.830789,
+            "r_squared_min": 0.756801,
+            "r_squared_max": 0.848558,
+            "r_squared_samples": [
+              {
+                "seed": 42,
+                "method": "p0=0.05",
+                "r_squared": 0.848558,
+                "converged": true,
+                "params": {
+                  "p": 0.041829,
+                  "q": 0.166461,
+                  "r": 0.069157,
+                  "s": 0.025746
+                },
+                "params_at_bounds": [],
+                "error": null
+              },
+              {
+                "seed": 43,
+                "method": "p0=0.5",
+                "r_squared": 0.756801,
+                "converged": true,
+                "params": {
+                  "p": 0.020671,
+                  "q": 0.089533,
+                  "r": 0.070885,
+                  "s": 0.027208
+                },
+                "params_at_bounds": [],
+                "error": null
+              },
+              {
+                "seed": 44,
+                "method": "p0=0.5",
+                "r_squared": 0.830789,
+                "converged": true,
+                "params": {
+                  "p": 0.0001,
+                  "q": 0.003367,
+                  "r": 0.067554,
+                  "s": 0.025776
+                },
+                "params_at_bounds": [
+                  "p"
+                ],
+                "error": null
+              }
+            ],
+            "converged_count": 3,
+            "n_seeds": 3,
+            "n": 96,
+            "n_starts": 8,
+            "income": 1.0
           },
           "B 成年后(20-32岁)": {
-            "r_squared": 0.181971,
-            "converged": true,
-            "n": 144
+            "r_squared": 0.023414,
+            "r_squared_min": 0.017482,
+            "r_squared_max": 0.0358,
+            "r_squared_samples": [
+              {
+                "seed": 42,
+                "method": "p0=0.5",
+                "r_squared": 0.0358,
+                "converged": true,
+                "params": {
+                  "p": 0.486962,
+                  "q": 1.992961,
+                  "r": 0.62847,
+                  "s": 0.245159
+                },
+                "params_at_bounds": [],
+                "error": null
+              },
+              {
+                "seed": 43,
+                "method": "fit_robust",
+                "r_squared": 0.017482,
+                "converged": true,
+                "params": {
+                  "p": 1.167033,
+                  "q": 5.0,
+                  "r": 5.0,
+                  "s": 2.167335
+                },
+                "params_at_bounds": [
+                  "q",
+                  "r"
+                ],
+                "error": null
+              },
+              {
+                "seed": 44,
+                "method": "fit_robust",
+                "r_squared": 0.023414,
+                "converged": true,
+                "params": {
+                  "p": 1.236863,
+                  "q": 5.0,
+                  "r": 5.0,
+                  "s": 2.172535
+                },
+                "params_at_bounds": [
+                  "q",
+                  "r"
+                ],
+                "error": null
+              }
+            ],
+            "converged_count": 3,
+            "n_seeds": 3,
+            "n": 144,
+            "n_starts": 8,
+            "income": 1.0
           }
         }
       },
       "dispersion": [
         {
           "state": "state_happiness",
-          "first": 0.16533437442389107,
-          "last": 0.03212272999535287,
-          "slope": 3.367188994956335e-05,
-          "direction": "diverging"
+          "first": 0.17830471508794749,
+          "last": 0.9807895308061694,
+          "slope": 0.0027672937991555474,
+          "slope_min": 0.0026902239944138445,
+          "slope_max": 0.0028068434944185914,
+          "direction": "diverging",
+          "n_seeds": 3
         },
         {
           "state": "state_stress",
-          "first": 0.354014721644688,
-          "last": 0.09965638272879085,
-          "slope": -0.0005585427772312542,
-          "direction": "converging"
+          "first": 0.26728615353973934,
+          "last": 0.09919931963986471,
+          "slope": -0.0005285589474436855,
+          "slope_min": -0.0005585427772312542,
+          "slope_max": -0.00047880532794017746,
+          "direction": "converging",
+          "n_seeds": 3
         }
       ]
     },
@@ -138,60 +640,294 @@
         "role_switch": 0.0
       },
       "deviation": {
-        "mean_abs": 0.02043322162182635,
-        "max_abs": 0.052920616708646784,
-        "normalized": 0.046408974217504124
+        "per_seed": [
+          {
+            "mean_abs": 0.02809999937912402,
+            "max_abs": 0.07788113541188257,
+            "normalized": 0.06382215055626099,
+            "seed": 42
+          },
+          {
+            "mean_abs": 0.022283907066327317,
+            "max_abs": 0.05670297790148571,
+            "normalized": 0.04872107928123482,
+            "seed": 43
+          },
+          {
+            "mean_abs": 0.017758834955393772,
+            "max_abs": 0.039427741915213255,
+            "normalized": 0.03855512042718586,
+            "seed": 44
+          }
+        ],
+        "mean_abs": 0.022283907066327317,
+        "max_abs": 0.07788113541188257,
+        "normalized": 0.04872107928123482,
+        "mean_abs_min": 0.017758834955393772,
+        "mean_abs_max": 0.02809999937912402,
+        "n_seeds": 3
       },
       "influence": {
+        "per_seed": [
+          {
+            "seed": 42,
+            "overall": {
+              "mean_openness": 0.15804330912863063,
+              "std_openness": 0.11211801926451459,
+              "mean_received": 0.006712960782409726
+            },
+            "window_a": {
+              "mean_openness": 0.20386501736111096,
+              "std_openness": 0.15675495870157105,
+              "mean_received": 0.008459803368960364
+            },
+            "window_b": {
+              "mean_openness": 0.12776837384259254,
+              "std_openness": 0.04835251898573576,
+              "mean_received": 0.005559623223105686
+            }
+          },
+          {
+            "seed": 43,
+            "overall": {
+              "mean_openness": 0.15804330912863063,
+              "std_openness": 0.11211801926451459,
+              "mean_received": 0.006375149654291512
+            },
+            "window_a": {
+              "mean_openness": 0.20386501736111096,
+              "std_openness": 0.15675495870157105,
+              "mean_received": 0.00730240610776017
+            },
+            "window_b": {
+              "mean_openness": 0.12776837384259254,
+              "std_openness": 0.04835251898573576,
+              "mean_received": 0.005755659146844537
+            }
+          },
+          {
+            "seed": 44,
+            "overall": {
+              "mean_openness": 0.15804330912863063,
+              "std_openness": 0.11211801926451459,
+              "mean_received": 0.007932766972813546
+            },
+            "window_a": {
+              "mean_openness": 0.20386501736111096,
+              "std_openness": 0.15675495870157105,
+              "mean_received": 0.011465244678085374
+            },
+            "window_b": {
+              "mean_openness": 0.12776837384259254,
+              "std_openness": 0.04835251898573576,
+              "mean_received": 0.005592416911207458
+            }
+          }
+        ],
         "overall": {
           "mean_openness": 0.15804330912863063,
           "std_openness": 0.11211801926451459,
-          "mean_received": 0.0032255575466193934
+          "mean_received": 0.006712960782409726
         },
         "window_a": {
           "mean_openness": 0.20386501736111096,
           "std_openness": 0.15675495870157105,
-          "mean_received": 0.00415246669604443
+          "mean_received": 0.008459803368960364
         },
         "window_b": {
           "mean_openness": 0.12776837384259254,
           "std_openness": 0.04835251898573576,
-          "mean_received": 0.0026120457623916423
+          "mean_received": 0.005592416911207458
         }
       },
       "reducibility": {
         "full": {
-          "r_squared": 0.383031,
-          "converged": true,
-          "n": 241
+          "r_squared": 0.859721,
+          "r_squared_min": 0.831866,
+          "r_squared_max": 0.907497,
+          "r_squared_samples": [
+            {
+              "seed": 42,
+              "method": "p0=0.5",
+              "r_squared": 0.907497,
+              "converged": true,
+              "params": {
+                "p": 0.004298,
+                "q": 0.020579,
+                "r": 0.065492,
+                "s": 0.023681
+              },
+              "params_at_bounds": [],
+              "error": null
+            },
+            {
+              "seed": 43,
+              "method": "p0=2",
+              "r_squared": 0.831866,
+              "converged": true,
+              "params": {
+                "p": 0.010536,
+                "q": 0.048771,
+                "r": 0.071049,
+                "s": 0.028009
+              },
+              "params_at_bounds": [],
+              "error": null
+            },
+            {
+              "seed": 44,
+              "method": "p0=0.5",
+              "r_squared": 0.859721,
+              "converged": true,
+              "params": {
+                "p": 0.002121,
+                "q": 0.010655,
+                "r": 0.074875,
+                "s": 0.030343
+              },
+              "params_at_bounds": [],
+              "error": null
+            }
+          ],
+          "converged_count": 3,
+          "n_seeds": 3,
+          "n": 241,
+          "n_starts": 8,
+          "income": 1.0
         },
         "stages": {
           "A 青春期(12-20岁)": {
-            "r_squared": 0.941531,
-            "converged": true,
-            "n": 96
+            "r_squared": 0.927186,
+            "r_squared_min": 0.920156,
+            "r_squared_max": 0.949156,
+            "r_squared_samples": [
+              {
+                "seed": 42,
+                "method": "p0=0.5",
+                "r_squared": 0.920156,
+                "converged": true,
+                "params": {
+                  "p": 0.032336,
+                  "q": 0.129846,
+                  "r": 0.066845,
+                  "s": 0.02462
+                },
+                "params_at_bounds": [],
+                "error": null
+              },
+              {
+                "seed": 43,
+                "method": "p0=0.5",
+                "r_squared": 0.949156,
+                "converged": true,
+                "params": {
+                  "p": 0.023186,
+                  "q": 0.101168,
+                  "r": 0.065763,
+                  "s": 0.024621
+                },
+                "params_at_bounds": [],
+                "error": null
+              },
+              {
+                "seed": 44,
+                "method": "p0=0.5",
+                "r_squared": 0.927186,
+                "converged": true,
+                "params": {
+                  "p": 0.0001,
+                  "q": 0.003773,
+                  "r": 0.066636,
+                  "s": 0.025102
+                },
+                "params_at_bounds": [
+                  "p"
+                ],
+                "error": null
+              }
+            ],
+            "converged_count": 3,
+            "n_seeds": 3,
+            "n": 96,
+            "n_starts": 8,
+            "income": 1.0
           },
           "B 成年后(20-32岁)": {
-            "r_squared": 0.300057,
-            "converged": true,
-            "n": 144
+            "r_squared": 0.025094,
+            "r_squared_min": 0.018284,
+            "r_squared_max": 0.045958,
+            "r_squared_samples": [
+              {
+                "seed": 42,
+                "method": "p0=2",
+                "r_squared": 0.045958,
+                "converged": true,
+                "params": {
+                  "p": 0.643304,
+                  "q": 2.874277,
+                  "r": 2.671773,
+                  "s": 0.952861
+                },
+                "params_at_bounds": [],
+                "error": null
+              },
+              {
+                "seed": 43,
+                "method": "p0=0.5",
+                "r_squared": 0.025094,
+                "converged": true,
+                "params": {
+                  "p": 0.532679,
+                  "q": 2.466161,
+                  "r": 0.773988,
+                  "s": 0.310701
+                },
+                "params_at_bounds": [],
+                "error": null
+              },
+              {
+                "seed": 44,
+                "method": "p0=0.5",
+                "r_squared": 0.018284,
+                "converged": true,
+                "params": {
+                  "p": 0.467103,
+                  "q": 2.014173,
+                  "r": 0.634751,
+                  "s": 0.258737
+                },
+                "params_at_bounds": [],
+                "error": null
+              }
+            ],
+            "converged_count": 3,
+            "n_seeds": 3,
+            "n": 144,
+            "n_starts": 8,
+            "income": 1.0
           }
         }
       },
       "dispersion": [
         {
           "state": "state_happiness",
-          "first": 0.16533437442389107,
-          "last": 0.05432495520548133,
-          "slope": 6.652443579007855e-05,
-          "direction": "diverging"
+          "first": 0.17830471508794749,
+          "last": 0.032493477460233254,
+          "slope": -5.025704564700131e-05,
+          "slope_min": -0.0001007336310286098,
+          "slope_max": 5.131022658721244e-05,
+          "direction": "converging",
+          "n_seeds": 3
         },
         {
           "state": "state_stress",
-          "first": 0.354014721644688,
-          "last": 0.09965638272879085,
-          "slope": -0.0005585427772312542,
-          "direction": "converging"
+          "first": 0.26728615353973934,
+          "last": 0.09919931963986471,
+          "slope": -0.0005285589474436855,
+          "slope_min": -0.0005585427772312542,
+          "slope_max": -0.00047880532794017746,
+          "direction": "converging",
+          "n_seeds": 3
         }
       ]
     },
@@ -203,11 +939,90 @@
         "role_switch": 1.0
       },
       "deviation": {
+        "per_seed": [
+          {
+            "mean_abs": 0.017345823543478592,
+            "max_abs": 0.046613073019922235,
+            "normalized": 0.039396718369206524,
+            "seed": 42
+          },
+          {
+            "mean_abs": 0.015278532790204732,
+            "max_abs": 0.05173263752972107,
+            "normalized": 0.03340467204233388,
+            "seed": 43
+          },
+          {
+            "mean_abs": 0.01822688628873106,
+            "max_abs": 0.055463474590445594,
+            "normalized": 0.03957127805060266,
+            "seed": 44
+          }
+        ],
         "mean_abs": 0.017345823543478592,
-        "max_abs": 0.046613073019922235,
-        "normalized": 0.039396718369206524
+        "max_abs": 0.055463474590445594,
+        "normalized": 0.039396718369206524,
+        "mean_abs_min": 0.015278532790204732,
+        "mean_abs_max": 0.01822688628873106,
+        "n_seeds": 3
       },
       "influence": {
+        "per_seed": [
+          {
+            "seed": 42,
+            "overall": {
+              "mean_openness": 0.18524766597510364,
+              "std_openness": 0.10816293367086983,
+              "mean_received": 0.002622825692264642
+            },
+            "window_a": {
+              "mean_openness": 0.21591796875,
+              "std_openness": 0.151269037200992,
+              "mean_received": 0.005165071065587228
+            },
+            "window_b": {
+              "mean_openness": 0.16497070312499987,
+              "std_openness": 0.0572556096612771,
+              "mean_received": 0.0009462095106903119
+            }
+          },
+          {
+            "seed": 43,
+            "overall": {
+              "mean_openness": 0.18524766597510364,
+              "std_openness": 0.10816293367086983,
+              "mean_received": 0.002434927443288905
+            },
+            "window_a": {
+              "mean_openness": 0.21591796875,
+              "std_openness": 0.151269037200992,
+              "mean_received": 0.004829932956206554
+            },
+            "window_b": {
+              "mean_openness": 0.16497070312499987,
+              "std_openness": 0.0572556096612771,
+              "mean_received": 0.0008551663196999783
+            }
+          },
+          {
+            "seed": 44,
+            "overall": {
+              "mean_openness": 0.18524766597510364,
+              "std_openness": 0.10816293367086983,
+              "mean_received": 0.004016609203188562
+            },
+            "window_a": {
+              "mean_openness": 0.21591796875,
+              "std_openness": 0.151269037200992,
+              "mean_received": 0.008884397552575219
+            },
+            "window_b": {
+              "mean_openness": 0.16497070312499987,
+              "std_openness": 0.0572556096612771,
+              "mean_received": 0.0007993100897307122
+            }
+          }
+        ],
         "overall": {
           "mean_openness": 0.18524766597510364,
           "std_openness": 0.10816293367086983,
@@ -221,44 +1036,289 @@
         "window_b": {
           "mean_openness": 0.16497070312499987,
           "std_openness": 0.0572556096612771,
-          "mean_received": 0.0009462095106903119
+          "mean_received": 0.0008551663196999783
         }
       },
       "reducibility": {
         "full": {
           "r_squared": 0.897136,
-          "converged": true,
-          "n": 241
+          "r_squared_min": 0.847594,
+          "r_squared_max": 0.904776,
+          "r_squared_samples": [
+            {
+              "seed": 42,
+              "method": "p0=0.5",
+              "r_squared": 0.897136,
+              "converged": true,
+              "params": {
+                "p": 0.006371,
+                "q": 0.028116,
+                "r": 0.070501,
+                "s": 0.026371
+              },
+              "params_at_bounds": [],
+              "error": null
+            },
+            {
+              "seed": 43,
+              "method": "p0=0.5",
+              "r_squared": 0.847594,
+              "converged": true,
+              "params": {
+                "p": 0.010627,
+                "q": 0.045177,
+                "r": 0.074116,
+                "s": 0.031506
+              },
+              "params_at_bounds": [],
+              "error": null
+            },
+            {
+              "seed": 44,
+              "method": "p0=0.5",
+              "r_squared": 0.904776,
+              "converged": true,
+              "params": {
+                "p": 0.004441,
+                "q": 0.019165,
+                "r": 0.073695,
+                "s": 0.030868
+              },
+              "params_at_bounds": [],
+              "error": null
+            }
+          ],
+          "converged_count": 3,
+          "n_seeds": 3,
+          "n": 241,
+          "n_starts": 8,
+          "income": 1.0
         },
         "stages": {
           "A 青春期(12-20岁)": {
-            "r_squared": 0.676601,
-            "converged": true,
-            "n": 96
+            "r_squared": 0.968215,
+            "r_squared_min": 0.954097,
+            "r_squared_max": 0.9744,
+            "r_squared_samples": [
+              {
+                "seed": 42,
+                "method": "p0=0.05",
+                "r_squared": 0.968215,
+                "converged": true,
+                "params": {
+                  "p": 0.0001,
+                  "q": 0.004605,
+                  "r": 0.065363,
+                  "s": 0.023161
+                },
+                "params_at_bounds": [
+                  "p"
+                ],
+                "error": null
+              },
+              {
+                "seed": 43,
+                "method": "p0=2",
+                "r_squared": 0.9744,
+                "converged": true,
+                "params": {
+                  "p": 0.009604,
+                  "q": 0.041435,
+                  "r": 0.065991,
+                  "s": 0.026037
+                },
+                "params_at_bounds": [],
+                "error": null
+              },
+              {
+                "seed": 44,
+                "method": "p0=2",
+                "r_squared": 0.954097,
+                "converged": true,
+                "params": {
+                  "p": 0.001441,
+                  "q": 0.007634,
+                  "r": 0.06802,
+                  "s": 0.026797
+                },
+                "params_at_bounds": [],
+                "error": null
+              }
+            ],
+            "converged_count": 3,
+            "n_seeds": 3,
+            "n": 96,
+            "n_starts": 8,
+            "income": 1.0
           },
           "B 成年后(20-32岁)": {
-            "r_squared": 0.079074,
-            "converged": true,
-            "n": 144
+            "r_squared": 0.60706,
+            "r_squared_min": 0.484071,
+            "r_squared_max": 0.748763,
+            "r_squared_samples": [
+              {
+                "seed": 42,
+                "method": "p0=0.5",
+                "r_squared": 0.748763,
+                "converged": true,
+                "params": {
+                  "p": 0.004492,
+                  "q": 0.019445,
+                  "r": 0.022197,
+                  "s": 0.009157
+                },
+                "params_at_bounds": [],
+                "error": null
+              },
+              {
+                "seed": 43,
+                "method": "p0=0.5",
+                "r_squared": 0.484071,
+                "converged": true,
+                "params": {
+                  "p": 0.024876,
+                  "q": 0.105199,
+                  "r": 0.028472,
+                  "s": 0.012906
+                },
+                "params_at_bounds": [],
+                "error": null
+              },
+              {
+                "seed": 44,
+                "method": "p0=0.5",
+                "r_squared": 0.60706,
+                "converged": true,
+                "params": {
+                  "p": 0.011461,
+                  "q": 0.047022,
+                  "r": 0.014512,
+                  "s": 0.006616
+                },
+                "params_at_bounds": [],
+                "error": null
+              }
+            ],
+            "converged_count": 3,
+            "n_seeds": 3,
+            "n": 144,
+            "n_starts": 8,
+            "income": 1.0
           }
         }
       },
       "dispersion": [
         {
           "state": "state_happiness",
-          "first": 0.16533437442389107,
-          "last": 0.09886070725343173,
-          "slope": 0.00022534686675231843,
-          "direction": "diverging"
+          "first": 0.17830471508794749,
+          "last": 0.1060620118760157,
+          "slope": 0.00010147628259417591,
+          "slope_min": 4.1802281379889966e-05,
+          "slope_max": 0.00022534686675231843,
+          "direction": "diverging",
+          "n_seeds": 3
         },
         {
           "state": "state_stress",
-          "first": 0.354014721644688,
-          "last": 0.09965638272879085,
-          "slope": -0.0005585427772312542,
-          "direction": "converging"
+          "first": 0.26728615353973934,
+          "last": 0.09919931963986471,
+          "slope": -0.0005285589474436855,
+          "slope_min": -0.0005585427772312542,
+          "slope_max": -0.00047880532794017746,
+          "direction": "converging",
+          "n_seeds": 3
         }
       ]
     }
-  }
+  },
+  "verdicts": [
+    {
+      "claim": "C2/C3 的全窗口中位 R² 均比 C1 低至少 0.05",
+      "passed": false,
+      "effect": {
+        "C1": 0.669632,
+        "C2": 0.859721,
+        "C3": 0.897136,
+        "gap_C2_vs_C1": 0.19008899999999995,
+        "gap_C3_vs_C1": 0.22750400000000004
+      }
+    },
+    {
+      "claim": "C2/C3 的分段中位 R² 均比各自全窗口高至少 0.05",
+      "passed": false,
+      "effect": {
+        "C2": {
+          "full": 0.859721,
+          "stage_median": 0.47613999999999995,
+          "delta": -0.383581,
+          "per_window": {
+            "A 青春期(12-20岁)": 0.067465,
+            "B 成年后(20-32岁)": -0.834627
+          }
+        },
+        "C3": {
+          "full": 0.897136,
+          "stage_median": 0.7876375,
+          "delta": -0.10949850000000005,
+          "per_window": {
+            "A 青春期(12-20岁)": 0.071079,
+            "B 成年后(20-32岁)": -0.290076
+          }
+        }
+      }
+    }
+  ],
+  "conclusion": "not_supported",
+  "window_medians": [
+    {
+      "condition": "C0",
+      "full": 0.754634,
+      "stages": {
+        "A 青春期(12-20岁)": 0.924336,
+        "B 成年后(20-32岁)": 0.696181
+      }
+    },
+    {
+      "condition": "C1",
+      "full": 0.669632,
+      "stages": {
+        "A 青春期(12-20岁)": 0.830789,
+        "B 成年后(20-32岁)": 0.023414
+      }
+    },
+    {
+      "condition": "C2",
+      "full": 0.859721,
+      "stages": {
+        "A 青春期(12-20岁)": 0.927186,
+        "B 成年后(20-32岁)": 0.025094
+      }
+    },
+    {
+      "condition": "C3",
+      "full": 0.897136,
+      "stages": {
+        "A 青春期(12-20岁)": 0.968215,
+        "B 成年后(20-32岁)": 0.60706
+      }
+    }
+  ],
+  "weak_fit_windows": [
+    {
+      "condition": "C1",
+      "window": "B 成年后(20-32岁)",
+      "r_squared": 0.023414
+    },
+    {
+      "condition": "C2",
+      "window": "B 成年后(20-32岁)",
+      "r_squared": 0.025094
+    }
+  ],
+  "caveats": [
+    "in-sample fit on the same trajectory used for fitting; no held-out segment",
+    "best-of-n_starts R² is optimistic; conditions are compared with the same settings",
+    "one simulated trajectory per seed; the distribution is across seeds, not within-seed uncertainty",
+    "income is fixed at 1.0 because p and income enter the model only as a product"
+  ]
 }

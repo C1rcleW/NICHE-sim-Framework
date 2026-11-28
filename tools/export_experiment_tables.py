@@ -179,27 +179,61 @@ def sensitivity_section(data: dict) -> str:
     return "\n".join(lines)
 
 
+def _r2_cell(fit: dict) -> str:
+    value = fit.get("r_squared")
+    if not isinstance(value, (int, float)):
+        return "—"
+    low, high = fit.get("r_squared_min"), fit.get("r_squared_max")
+    if isinstance(low, (int, float)) and isinstance(high, (int, float)):
+        return f"{_fmt(value)} [{_fmt(low)}, {_fmt(high)}]"
+    return _fmt(value)
+
+
 def reducibility_section(data: dict) -> str:
     lines: list[str] = []
-    lines.append(f"结果基线：seed={data['seed']}、steps={data['steps']}。\n")
+    seeds = data.get("seeds") or ([data["seed"]] if "seed" in data else [])
+    fit = data.get("fit_settings", {})
+    if seeds:
+        deterministic = fit.get("deterministic_starts")
+        deterministic_text = (
+            f"，确定性起点={deterministic}" if deterministic else ""
+        )
+        lines.append(
+            f"结果基线：seeds={len(seeds)}（{seeds[0]}–{seeds[-1]}）、steps={data['steps']}；"
+            f"{fit.get('method', 'fit')} n_starts={fit.get('n_starts', '—')}，"
+            f"income={fit.get('fixed_params', {}).get('income', '—')}{deterministic_text}。\n"
+        )
+    else:
+        lines.append(f"结果基线：steps={data['steps']}。\n")
     # 取分阶段窗口名（各条件一致）
     any_cond = next(iter(data["conditions"].values()))
     stage_names = list(any_cond["reducibility"]["stages"].keys())
 
-    header = "| 条件 | 说明 | 全窗口 R² | " + " | ".join(stage_names) + " |"
+    header = "| 条件 | 说明 | 全窗口 R²（中位 [min,max]） | " + " | ".join(stage_names) + " |"
     lines.append(header)
     lines.append("|---|---|---|" + "---|" * len(stage_names))
     for code, cond in data["conditions"].items():
         red = cond["reducibility"]
-        cells = []
-        for stage in stage_names:
-            value = red["stages"].get(stage, {}).get("r_squared")
-            cells.append(_fmt(value) if isinstance(value, (int, float)) else "—")
-        full = red["full"].get("r_squared")
+        cells = [_r2_cell(red["stages"].get(stage, {})) for stage in stage_names]
         lines.append(
-            f"| {code} | {cond['label']} | {_fmt(full) if isinstance(full, (int, float)) else '—'} "
+            f"| {code} | {cond['label']} | {_r2_cell(red['full'])} "
             f"| " + " | ".join(cells) + " |"
         )
+    lines.append("")
+    lines.append("表中 R² 为各 seed 的中位数，方括号为 min–max；"
+                 "每个窗口使用固定 income 的多起点拟合。")
+    if data.get("verdicts"):
+        lines.append("")
+        lines.append("判定：")
+        for verdict in data["verdicts"]:
+            state = "成立" if verdict.get("passed") else "不成立"
+            lines.append(f"- [{state}] {verdict.get('claim', '')}")
+        lines.append(f"- 结论标签：{data.get('conclusion', '—')}")
+    weak = data.get("weak_fit_windows") or []
+    if weak:
+        lines.append("- 描述性弱拟合窗口（中位 R² < 0.5）：" + "；".join(
+            f"{item['condition']} {item['window']}={_fmt(item['r_squared'])}" for item in weak
+        ))
     lines.append("")
     return "\n".join(lines)
 
