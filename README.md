@@ -218,6 +218,38 @@ plot_fit_diagnostics(df, fitter)
 `FeatureExtractor.extract_features()` **不填 0**：它按完整案例过滤，X 与 y 用同一
 掩码对齐。填 0 会把"该 agent 没有这个状态"伪造成真实观测——这正是宽表保留 NaN 的原因。
 
+### 微观干预工程层（Phase 1）
+
+干预是显式、可调度、可审计的对象；没有干预时默认动力学与基线不变。
+Phase 1 只提供编排层，不内置具体干预类型或家庭生命周期事件。
+
+```python
+from family_abm import Intervention, InterventionRegistry, Simulation
+
+registry = InterventionRegistry()
+
+def record_marker(intervention, env, step):
+    # handler 可读取 env、按 target/params 作用于家庭或成员
+    return {"step": step, "dose": intervention.dose}
+
+registry.register("marker", record_marker)
+sim = Simulation(
+    env, seed=42,
+    intervention_registry=registry,
+    interventions=[Intervention(
+        id="marker-1", kind="marker", start_step=10, end_step=20, dose=1.0,
+    )],
+)
+# sim.step() 的固定阶段：
+# pre_step → pre_interventions → apply → post_interventions
+# → pre_influence → influence → post_influence
+# → pre_agent_step → agent step → post_agent_step → record → post_step
+```
+
+审计记录通过 `recorder.get_data()["interventions"]` 读取，也可用
+`recorder.to_interventions_dataframe()` 或 `to_csv(level="interventions")` 导出。
+干预审计不改变 agent 状态宽表的列契约。
+
 ---
 
 ## 项目结构

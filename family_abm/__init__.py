@@ -7,6 +7,7 @@ __version__ = "0.1.2.1"
 
 from .core.agent import Agent
 from .core.environment import Environment
+from .core.interventions import Intervention, InterventionAudit, InterventionRegistry
 from .core.scheduler import Scheduler
 from .core.simulation import Simulation
 from .family.family_member import FamilyMember
@@ -63,6 +64,9 @@ __all__ = [
     "FeatureExtractor",
     "Household",
     "InfluenceRelation",
+    "Intervention",
+    "InterventionAudit",
+    "InterventionRegistry",
     "MicroNiche",
     "ParentRole",
     "Relationship",

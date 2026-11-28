@@ -5,10 +5,23 @@ from collections.abc import Callable
 from typing import Any
 
 from .environment import Environment
+from .interventions import Intervention, InterventionAudit, InterventionRegistry
 from .scheduler import Scheduler
 
 # 未显式指定 seed 时使用的默认值：保证"不传 seed"也可复现
 DEFAULT_SEED = 42
+
+# 固定阶段 hooks：顺序由 Simulation.step 决定，不允许调用方重排。
+HOOK_STAGES: tuple[str, ...] = (
+    "pre_step",
+    "pre_interventions",
+    "post_interventions",
+    "pre_influence",
+    "post_influence",
+    "pre_agent_step",
+    "post_agent_step",
+    "post_step",
+)
 
 
 class Simulation:
@@ -18,6 +31,8 @@ class Simulation:
         scheduler: Scheduler | None = None,
         record_initial: bool = True,
         seed: int | None = None,
+        interventions: list[Intervention] | None = None,
+        intervention_registry: InterventionRegistry | None = None,
     ):
         """
         Parameters
@@ -32,6 +47,12 @@ class Simulation:
             ABM 输出缺基线时，拟合器会取 ``y_true[0]`` 当作初值（那其实是"走完
             第一步之后"的状态），导致整条轨迹相差一步。开启后时间轴为 ``[0..n]``，
             ``recorder`` 的第一行即可直接作为 ODE 的初值。
+        interventions : list[Intervention], optional
+            按 ``start_step``/``end_step`` 调度的干预列表。为空时默认路径、
+            RNG 消耗与基线完全不变。
+        intervention_registry : InterventionRegistry, optional
+            ``kind`` → handler 的注册表；handler 接收
+            ``(intervention, environment, step)`` 并可返回可序列化的结果字典。
         seed : int, optional
             随机种子。默认 ``42``（见 :data:`DEFAULT_SEED`），因此**不传 seed 也可复现**。
             仿真始终创建独立的 ``random.Random(seed)`` 并注入 ``environment.rng``，
@@ -55,8 +76,12 @@ class Simulation:
         self.scheduler = scheduler or Scheduler()
         self.record_initial = bool(record_initial)
         self.recorders: list[Any] = []
-        self.hooks: dict[str, list[Callable]] = {"pre_step": [], "post_step": []}
+        self.hooks: dict[str, list[Callable]] = {stage: [] for stage in HOOK_STAGES}
         self.current_step = 0
+        self.interventions: list[Intervention] = []
+        self.intervention_registry = intervention_registry or InterventionRegistry()
+        for intervention in interventions or []:
+            self.add_intervention(intervention)
 
         # 随机数上下文：始终建立独立随机流。
         # 未显式给出 seed 时使用 DEFAULT_SEED，使"不传 seed"也得到可复现结果——
@@ -75,9 +100,59 @@ class Simulation:
     def add_recorder(self, recorder: Any) -> None:
         self.recorders.append(recorder)
 
+    def add_intervention(self, intervention: Intervention) -> None:
+        """Schedule an intervention, keeping a deterministic application order."""
+        if not isinstance(intervention, Intervention):
+            raise TypeError("intervention 必须是 Intervention 实例")
+        if any(existing.id == intervention.id for existing in self.interventions):
+            raise ValueError(f"重复的 intervention id: {intervention.id!r}")
+        self.interventions.append(intervention)
+        self.interventions.sort(key=lambda item: (item.start_step, item.id))
+
     def _record_all(self) -> None:
         for recorder in self.recorders:
             recorder.record(self.environment)
+
+    def _record_intervention(self, audit: InterventionAudit) -> None:
+        payload = audit.to_dict()
+        for recorder in self.recorders:
+            record = getattr(recorder, "record_intervention", None)
+            if callable(record):
+                record(payload)
+
+    def _apply_interventions(self) -> None:
+        if not self.interventions:
+            return
+        for intervention in self.interventions:
+            if not intervention.is_active(self.current_step):
+                continue
+            try:
+                result = self.intervention_registry.apply(
+                    intervention, self.environment, self.current_step,
+                )
+            except Exception as exc:
+                self._record_intervention(InterventionAudit(
+                    step=self.current_step,
+                    intervention_id=intervention.id,
+                    kind=intervention.kind,
+                    target=intervention.target,
+                    dose=intervention.dose,
+                    params=dict(intervention.params),
+                    status="error",
+                    result=None,
+                    error=f"{type(exc).__name__}: {exc}",
+                ))
+                raise
+            self._record_intervention(InterventionAudit(
+                step=self.current_step,
+                intervention_id=intervention.id,
+                kind=intervention.kind,
+                target=intervention.target,
+                dose=intervention.dose,
+                params=dict(intervention.params),
+                status="applied",
+                result=result,
+            ))
 
     def add_hook(self, stage: str, func: Callable) -> None:
         if stage in self.hooks:
@@ -116,8 +191,15 @@ class Simulation:
             self._needs_initial_recording = False
             self._record_all()
         self._run_hooks("pre_step")
+        self._run_hooks("pre_interventions")
+        self._apply_interventions()
+        self._run_hooks("post_interventions")
+        self._run_hooks("pre_influence")
         self._prepare_influence()
+        self._run_hooks("post_influence")
+        self._run_hooks("pre_agent_step")
         self.scheduler.step(self.environment)
+        self._run_hooks("post_agent_step")
         self._record_all()
         self._run_hooks("post_step")
         self.current_step += 1

@@ -8,11 +8,19 @@ from ..core.environment import Environment
 
 
 class StateRecorder:
-    def __init__(self, record_agents: bool = True, record_environment: bool = True):
+    def __init__(
+        self,
+        record_agents: bool = True,
+        record_environment: bool = True,
+        record_interventions: bool = True,
+    ):
         self.record_agents = record_agents
         self.record_environment = record_environment
+        self.record_interventions = record_interventions
         self.history: list[dict[str, Any]] = []
         self.agent_history: list[dict[str, Any]] = []
+        # 干预审计独立于 agent 状态宽表：默认没有干预时不会增加任何状态列。
+        self.intervention_history: list[dict[str, Any]] = []
 
     def record(self, env: Environment) -> None:
         step_data: dict[str, Any] = {
@@ -40,8 +48,17 @@ class StateRecorder:
                         record[f"state_{state_key}"] = state_val
                 self.agent_history.append(record)
 
+    def record_intervention(self, event: dict[str, Any]) -> None:
+        """Append one intervention audit record (no state-column change)."""
+        if self.record_interventions:
+            self.intervention_history.append(dict(event))
+
     def get_data(self) -> dict[str, Any]:
-        return {"environment": self.history, "agents": self.agent_history}
+        return {
+            "environment": self.history,
+            "agents": self.agent_history,
+            "interventions": self.intervention_history,
+        }
 
     def to_dataframe(self) -> pd.DataFrame:
         """宽表形式的历史记录。
@@ -97,15 +114,20 @@ class StateRecorder:
                 })
         return pd.DataFrame(records, columns=columns)
 
+    def to_interventions_dataframe(self) -> pd.DataFrame:
+        """干预审计长表；无干预时返回空 DataFrame。"""
+        return pd.DataFrame(self.intervention_history)
+
     def to_csv(self, filepath: str, level: str = "agent") -> None:
         """导出 CSV。
 
         Parameters
         ----------
-        level : {"agent", "statistics", "environment"}
+        level : {"agent", "statistics", "environment", "interventions"}
             - ``agent``：:meth:`to_dataframe` 的宽表（缺失值为空字段，不写 0）
             - ``statistics``：:meth:`to_statistics_dataframe` 的分组统计
             - ``environment``：环境级历史（``history``，只有记录环境时才有内容）
+            - ``interventions``：干预审计长表
         """
         if level == "agent":
             df = self.to_dataframe()
@@ -113,10 +135,15 @@ class StateRecorder:
             df = self.to_statistics_dataframe()
         elif level == "environment":
             df = pd.DataFrame(self.history)
+        elif level == "interventions":
+            df = self.to_interventions_dataframe()
         else:
-            raise ValueError(f"未知 level={level!r}，可选：agent / statistics / environment")
+            raise ValueError(
+                f"未知 level={level!r}，可选：agent / statistics / environment / interventions"
+            )
         df.to_csv(filepath, index=False)
 
     def reset(self) -> None:
         self.history.clear()
         self.agent_history.clear()
+        self.intervention_history.clear()
