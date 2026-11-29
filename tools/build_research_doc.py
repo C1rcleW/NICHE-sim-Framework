@@ -492,7 +492,8 @@ def build() -> Document:
            ["易感性整体缩放", "0.70 ~ 1.30", "阶段取值属理论解读，非测量值"],
            ["影响强度", "1 / 2 / 4", "机制强度本身未知"]],
           widths=[130, 110, 210])
-    body(document, "对 25 组（平移 × 缩放）以及 75 组（再叠加强度）参数组合逐一重跑全部检验：")
+    body(document, "对 25 组（平移 × 缩放）以及 75 组（再叠加强度）参数组合逐一重跑全部检验"
+                   "（P2/P3 的阶段分箱随平移后的边界重新分层）：")
     robustness = summary["robustness"]
     keys = {"P1": "p1_all_pass", "P2": "p2_all_pass", "P3": "p3_all_pass", "P4": "p4_all_pass"}
     tally_rows = []
@@ -519,6 +520,26 @@ def build() -> Document:
              + "。机制的存在与否不因参数而改变，但**效力递减的单调性**在部分参数取值下"
              "不成立（表现为早期阶段的系统性反转，而非随机噪声）。"
              "报告时应给出具体组合数，而不是笼统声称「全部成立」。")
+    p2_failures = summary.get("p2_failures") or []
+    if p2_failures:
+        body(document, "P2 的具体失效组合（比值序列）：" + "；".join(
+            f"shift={item['shift']:+.1f}/scale={item['scale']:.2f}（"
+            + " → ".join(fmt(value, 3) for value in item.get("ratios", [])) + "）"
+            for item in p2_failures
+        ) + "。这些是系统性反转，不是随机噪声。")
+    p5_stats = summary.get("p5_adult_snr") or {}
+
+    def _p5_num(value):
+        return fmt(value, 2) if isinstance(value, (int, float)) else "—"
+
+    if p5_stats:
+        body(document,
+             f"P5 的判据是成年窗口 SNR > {summary.get('p5_snr_threshold'):g}"
+             f"（不再用 SNR>1 的存在性阈值）；实际成年 SNR 的 min/median/max 为 "
+             f"{_p5_num(p5_stats.get('min'))} / {_p5_num(p5_stats.get('median'))} / "
+             f"{_p5_num(p5_stats.get('max'))}。次要口径 SNR>"
+             f"{summary.get('p5_strict_snr_threshold'):g} 的通过率为 "
+             f"{summary.get('p5_strict_pass_rate', 0) * 100:.0f}%。")
     body(document,
          "**核心发现**：扰动参数不改变机制是否存在，但会改变**适用边界的数值位置**，"
          "并在部分组合中改变效力递减的单调性。"
@@ -656,7 +677,7 @@ def build() -> Document:
         "pip install -e .",
         "python -m family_abm.web                       # 启动交互式仪表板",
         "python experiments/mechanism_validation.py     # 四项机制检验（E1–E4）",
-        "python experiments/sensitivity_analysis.py     # 参数敏感性分析",
+        "python experiments/sensitivity_analysis.py --seeds 6  # 参数敏感性分析（阶段分箱随平移）",
         "python experiments/life_stage_reducibility.py --seeds 3 --n-starts 8  # 可约性实验（多起点/多种子）",
         "python -m pytest tests/                        # 全部自动化检验",
     ]:

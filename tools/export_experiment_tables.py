@@ -175,6 +175,29 @@ def sensitivity_section(data: dict) -> str:
     if rng:
         lines.append(f"- 可信强度上限随参数取值在 **{rng[0]} – {rng[-1]}** 之间移动")
     lines.append(f"- 强度网格：{sorted({p['strength'] for p in data['p5']})}")
+    lines.append("- P2/P3 阶段分箱随 `stage_shift_years` 平移（按实际阶段边界）")
+    for code, label in (("p2_failures", "P2"), ("p3_failures", "P3")):
+        failures = summary.get(code) or []
+        if not failures:
+            lines.append(f"- {label} 失效组合：无")
+            continue
+        lines.append(f"- {label} 失效组合：")
+        for item in failures:
+            ratios = " → ".join(_fmt(value, 3) for value in item.get("ratios", []))
+            lines.append(f"  - shift={item['shift']:+.1f}、scale={item['scale']:.2f}"
+                         + (f"：{ratios}" if ratios else ""))
+    p5_stats = summary.get("p5_adult_snr") or {}
+    if p5_stats:
+        lines.append(
+            f"- P5 成年 SNR 阈值 {summary.get('p5_snr_threshold')}；"
+            f"实际 min/median/max = {_fmt(p5_stats.get('min'))} / "
+            f"{_fmt(p5_stats.get('median'))} / {_fmt(p5_stats.get('max'))}"
+        )
+    if summary.get("p5_strict_pass_rate") is not None:
+        lines.append(
+            f"- 次要口径（成年 SNR>{summary.get('p5_strict_snr_threshold')}）"
+            f"通过率 {summary['p5_strict_pass_rate'] * 100:.0f}%"
+        )
     lines.append("")
     return "\n".join(lines)
 
