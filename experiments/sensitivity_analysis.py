@@ -17,10 +17,10 @@
 被检验的结论（来自机制验证实验）
 --------------------------------
 - P1  易感性呈阶梯下降且边界连续（确定性，只需检验曲线本身）
-- P2  效力比随发展阶段单调递减
-- P3  易感性 < 0.50 的阶段，影响确实弱于恒定设定
+- P2  效力比随发展阶段单调递减（阶段分箱随 stage_shift_years 平移）
+- P3  易感性 < 0.50 的阶段，影响确实弱于恒定设定（同上）
 - P4  无边界钳位区间内，剂量-反应单调
-- P5  早期影响在成年后仍可分辨
+- P5  早期影响在成年后仍可分辨（成年 SNR > 2 且衰减比 > 0；不是 SNR > 1）
 
 用法
 ----
@@ -56,8 +56,12 @@ SHIFTS = [-3.0, -2.0, 0.0, 2.0, 3.0]
 SCALES = [0.70, 0.85, 1.00, 1.15, 1.30]
 STRENGTHS = [1.0, 2.0, 4.0]
 
-# 每条结论的判定阈值
-SNR_THRESHOLD = 1.0
+# 判定阈值：P4/P5 与 E3 的"信噪比显著高于噪声"口径保持一致（>2）。
+DEFAULT_SEEDS = 6
+P4_SNR_THRESHOLD = 2.0
+P5_SNR_THRESHOLD = 2.0
+# 次要描述指标：成年 SNR 超过该值的组合比例（不参与 verdict）。
+P5_STRICT_SNR_THRESHOLD = 3.0
 CLAMP_LIMIT = 0.01
 
 # P2 需要子代在观测窗口内走完足够多的阶段（见 main 中的护栏）
@@ -92,15 +96,29 @@ def p1_curve_properties(shift: float, scale: float) -> dict:
 
 def p2_p3_stage_ratios(seeds: list[int], shift: float, scale: float, strength: float,
                        steps: int = STEPS) -> dict:
-    """P2/P3：效力比是否随阶段单调递减、易感性<0.50 的阶段是否更弱。"""
+    """P2/P3：效力比是否随阶段单调递减、易感性<0.50 的阶段是否更弱。
+
+    阶段分箱随 ``shift`` 平移，与易感性曲线的边界对齐；否则在平移条件下
+    会用名义年龄段统计已经移动的阶段，产生看似"不稳健"的假失效。
+    """
     params = {"stage_shift_years": shift, "susceptibility_scale": scale}
     e2 = e2_stage_profile(seeds, strength=strength, extra_params=params, steps=steps)
+    p2_decreasing = bool(e2["ratio_decreasing"])
+    p3_weaker = bool(e2["weaker_when_openness_below_half"])
+    failure_notes = []
+    if not p2_decreasing:
+        failure_notes.append("P2: ratios not monotonically decreasing")
+    if not p3_weaker:
+        failure_notes.append("P3: a stage with openness<0.50 is not weaker")
     return {
         "ratios": e2["ratios"],
         "stages": [row["stage"] for row in e2["per_stage"]],
+        "age_ranges": [row["age_range"] for row in e2["per_stage"]],
+        "stage_shift_years": e2["stage_shift_years"],
         "openness": [row["staged_openness"] for row in e2["per_stage"]],
-        "p2_decreasing": e2["ratio_decreasing"],
-        "p3_weaker_below_half": e2["weaker_when_openness_below_half"],
+        "p2_decreasing": p2_decreasing,
+        "p3_weaker_below_half": p3_weaker,
+        "failure_notes": failure_notes,
     }
 
 
@@ -115,29 +133,43 @@ def p4_dose_response(seeds: list[int], shift: float, scale: float, steps: int = 
         "clean_upper_bound": e3["clean_upper_bound"],
         "best_snr": best_snr,
         "first_clamped_strength": clamped[0]["strength"] if clamped else None,
-        "passed": bool(e3["monotone"] and best_snr > 2.0),
+        "passed": bool(e3["monotone"] and best_snr > P4_SNR_THRESHOLD),
     }
 
 
 def p5_lagged(seeds: list[int], shift: float, scale: float, strength: float,
               steps: int = STEPS) -> dict:
-    """P5：早期影响在成年后是否仍可分辨。"""
+    """P5：早期影响在成年后是否仍可分辨。
+
+    判据不是"SNR>1"的存在性，而是成年窗口 SNR > 2（与 E3 的显著性口径一致）
+    且效应衰减比 > 0；同时输出成年偏离、配对噪声与 SNR 供复核。
+    """
     params = {"stage_shift_years": shift, "susceptibility_scale": scale}
     e4 = e4_lagged_effect(seeds, strength=strength, extra_params=params, steps=steps)
+    adult = e4["adulthood"]
+    passed = bool(adult["snr"] > P5_SNR_THRESHOLD and e4["decay_ratio"] > 0.0)
     return {
         "childhood_snr": e4["childhood"]["snr"],
-        "adulthood_snr": e4["adulthood"]["snr"],
+        "adulthood_snr": adult["snr"],
+        "adulthood_mean_deviation": adult["mean_deviation"],
+        "adulthood_paired_noise": adult["paired_noise"],
         "decay_ratio": e4["decay_ratio"],
-        "passed": e4["persists_into_adulthood"],
+        "snr_threshold": P5_SNR_THRESHOLD,
+        "strict_snr_threshold": P5_STRICT_SNR_THRESHOLD,
+        "passed": passed,
     }
 
 
 # ── 主流程 ──────────────────────────────────────────────────────────────────
 
 
+def _fmt(value) -> str:
+    return "—" if value is None else f"{float(value):.2f}"
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="机制验证结论的敏感性分析")
-    parser.add_argument("--seeds", type=int, default=6, help="每个参数组合的种子数")
+    parser.add_argument("--seeds", type=int, default=DEFAULT_SEEDS, help="每个参数组合的种子数")
     parser.add_argument("--steps", type=int, default=STEPS)
     parser.add_argument("--json", type=Path)
     parser.add_argument("--plot", type=Path)
@@ -187,6 +219,26 @@ def main(argv=None) -> int:
     report["p2_p3"] = p23_results
     p2_all_pass = all(r["p2_decreasing"] for r in p23_results)
     p3_all_pass = all(r["p3_weaker_below_half"] for r in p23_results)
+    p2_failures = [
+        {"shift": row["shift"], "scale": row["scale"], "ratios": row["ratios"]}
+        for row in p23_results if not row["p2_decreasing"]
+    ]
+    p3_failures = [
+        {"shift": row["shift"], "scale": row["scale"], "ratios": row["ratios"],
+         "openness": row["openness"]}
+        for row in p23_results if not row["p3_weaker_below_half"]
+    ]
+    report["p2_failures"] = p2_failures
+    report["p3_failures"] = p3_failures
+    if p2_failures:
+        print("\n  P2 失效组合（比值序列未严格下降）：")
+        for row in p2_failures:
+            ratios = " ".join(f"{value:.3f}" for value in row["ratios"])
+            print(f"    shift={row['shift']:+.1f} scale={row['scale']:.2f}: {ratios}")
+    if p3_failures:
+        print("\n  P3 失效组合：")
+        for row in p3_failures:
+            print(f"    shift={row['shift']:+.1f} scale={row['scale']:.2f}")
 
     print()
     print("=" * 82)
@@ -224,6 +276,16 @@ def main(argv=None) -> int:
               f"{'通过' if result['passed'] else '未通过':>8}")
     report["p5"] = p5_results
     p5_pass_rate = sum(1 for r in p5_results if r["passed"]) / max(1, len(p5_results))
+    adult_snrs = [r["adulthood_snr"] for r in p5_results if r.get("adulthood_snr") is not None]
+    p5_snr_stats = {
+        "min": float(np.min(adult_snrs)) if adult_snrs else None,
+        "median": float(np.median(adult_snrs)) if adult_snrs else None,
+        "max": float(np.max(adult_snrs)) if adult_snrs else None,
+    }
+    p5_strict_pass_rate = (
+        sum(1 for r in p5_results if r["adulthood_snr"] > P5_STRICT_SNR_THRESHOLD)
+        / max(1, len(p5_results))
+    )
 
     print()
     print("=" * 82)
@@ -234,10 +296,14 @@ def main(argv=None) -> int:
         ("P2 效力比随阶段单调递减", f"{sum(1 for r in p23_results if r['p2_decreasing'])}/{len(p23_results)}"),
         ("P3 易感性<0.5 阶段影响更弱", f"{sum(1 for r in p23_results if r['p3_weaker_below_half'])}/{len(p23_results)}"),
         ("P4 剂量-反应单调且信噪比>2", f"{sum(1 for r in p4_results if r['passed'])}/{len(p4_results)}"),
-        ("P5 成年后留痕", f"{sum(1 for r in p5_results if r['passed'])}/{len(p5_results)}"),
+        ("P5 成年后留痕（成年 SNR>2）", f"{sum(1 for r in p5_results if r['passed'])}/{len(p5_results)}"),
     ]
     for label, tally in summary:
         print(f"  {label:<34}{tally:>10}")
+    print(f"\n  P5 成年 SNR: min={_fmt(p5_snr_stats['min'])} "
+          f"median={_fmt(p5_snr_stats['median'])} max={_fmt(p5_snr_stats['max'])}")
+    print(f"  P5 严格口径（SNR>{P5_STRICT_SNR_THRESHOLD:g}）通过率: "
+          f"{p5_strict_pass_rate * 100:.0f}%（次要描述，不参与 verdict）")
 
     bounds = sorted({r["clean_upper_bound"] for r in p4_results if r["clean_upper_bound"] is not None})
     print(f"\n  可信强度上限的取值范围: {bounds[0]:.1f} ~ {bounds[-1]:.1f}"
@@ -250,8 +316,17 @@ def main(argv=None) -> int:
         "p4_all_pass": p4_all_pass,
         "p5_pass_rate": p5_pass_rate,
     }
-    report["summary"] = {"robustness": robust, "tallies": dict(summary),
-                         "clean_upper_bound_range": bounds}
+    report["summary"] = {
+        "robustness": robust,
+        "tallies": dict(summary),
+        "clean_upper_bound_range": bounds,
+        "p2_failures": p2_failures,
+        "p3_failures": p3_failures,
+        "p5_snr_threshold": P5_SNR_THRESHOLD,
+        "p5_strict_snr_threshold": P5_STRICT_SNR_THRESHOLD,
+        "p5_adult_snr": p5_snr_stats,
+        "p5_strict_pass_rate": p5_strict_pass_rate,
+    }
 
     print()
     print("=" * 82)
@@ -262,7 +337,7 @@ def main(argv=None) -> int:
         (f"P2 在全部 {len(p23_results)} 个参数组合下成立", p2_all_pass),
         (f"P3 在全部 {len(p23_results)} 个参数组合下成立", p3_all_pass),
         (f"P4 在全部 {len(p4_results)} 个参数组合下成立", p4_all_pass),
-        (f"P5 在 {p5_pass_rate * 100:.0f}% 的参数组合下成立", p5_pass_rate > 0.9),
+        (f"P5（成年 SNR>2）在 {p5_pass_rate * 100:.0f}% 的参数组合下成立", p5_pass_rate > 0.9),
     ]
     for label, passed in verdicts:
         print(f"  [{'稳健' if passed else '不稳健'}] {label}")
@@ -331,7 +406,7 @@ def _plot(report: dict, path: Path) -> None:
         rates.append(sum(1 for r in subset if r["passed"]) / max(1, len(subset)))
     axes[3].bar([f"{s:.1f}" for s in strengths], rates, color="#55a868")
     axes[3].set_ylim(0, 1.05)
-    axes[3].set_title("P5  Pass rate by influence strength")
+    axes[3].set_title(f"P5  Pass rate (adult SNR>{P5_SNR_THRESHOLD:g})")
     axes[3].set_xlabel("influence strength")
     axes[3].set_ylabel("pass rate")
 

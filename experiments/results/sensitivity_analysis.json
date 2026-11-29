@@ -241,241 +241,371 @@
       "shift": -3.0,
       "scale": 0.7,
       "ratios": [
-        0.8066976955157612,
-        0.2878676576904267,
-        0.009409144669590766,
-        0.005944654563139699
+        0.8515596662246776,
+        0.024525159843399338,
+        0.006933421547541794
       ],
       "stages": [
-        "学前期",
         "学龄期",
         "青春期",
         "成年早期"
       ],
+      "age_ranges": [
+        [
+          3.0,
+          9.0
+        ],
+        [
+          9.0,
+          15.0
+        ],
+        [
+          15.0,
+          37.0
+        ]
+      ],
+      "stage_shift_years": -3.0,
       "openness": [
-        0.366,
-        0.2751690140845074,
-        0.1523958333333328,
-        0.10500000000000001
+        0.34961475409836074,
+        0.20011208920187773,
+        0.10704166666666652
       ],
       "p2_decreasing": true,
-      "p3_weaker_below_half": true
+      "p3_weaker_below_half": true,
+      "failure_notes": []
     },
     {
       "shift": -3.0,
       "scale": 0.85,
       "ratios": [
-        0.8914850205219201,
-        0.3079179236954386,
-        0.010388849613046728,
-        0.00585990851347394
+        0.9139328819218796,
+        0.027337218327598528,
+        0.007430330172184671
       ],
       "stages": [
-        "学前期",
         "学龄期",
         "青春期",
         "成年早期"
       ],
+      "age_ranges": [
+        [
+          3.0,
+          9.0
+        ],
+        [
+          9.0,
+          15.0
+        ],
+        [
+          15.0,
+          37.0
+        ]
+      ],
+      "stage_shift_years": -3.0,
       "openness": [
-        0.43799999999999994,
-        0.3341338028169015,
-        0.18505208333333265,
-        0.12749999999999997
+        0.42189754098360666,
+        0.2429932511737088,
+        0.12997916666666645
       ],
       "p2_decreasing": true,
-      "p3_weaker_below_half": true
+      "p3_weaker_below_half": true,
+      "failure_notes": []
     },
     {
       "shift": -3.0,
       "scale": 1.0,
       "ratios": [
-        1.0,
-        0.3327335442937261,
-        0.011593170140753678,
-        0.005823379863710514
+        0.9926588749439569,
+        0.030890040871880173,
+        0.007967886247444633
       ],
       "stages": [
-        "学前期",
         "学龄期",
         "青春期",
         "成年早期"
       ],
+      "age_ranges": [
+        [
+          3.0,
+          9.0
+        ],
+        [
+          9.0,
+          15.0
+        ],
+        [
+          15.0,
+          37.0
+        ]
+      ],
+      "stage_shift_years": -3.0,
       "openness": [
-        0.51,
-        0.39309859154929616,
-        0.21770833333333256,
-        0.15000000000000002
+        0.49418032786885274,
+        0.2858744131455397,
+        0.15291666666666645
       ],
       "p2_decreasing": true,
-      "p3_weaker_below_half": true
+      "p3_weaker_below_half": true,
+      "failure_notes": []
     },
     {
       "shift": -3.0,
       "scale": 1.15,
       "ratios": [
-        1.1333565731484347,
-        0.36696746443262285,
-        0.013112240034612756,
-        0.005852879790151306
+        1.0903218645551933,
+        0.03562816114316677,
+        0.008602662387426371
       ],
       "stages": [
-        "学前期",
         "学龄期",
         "青春期",
         "成年早期"
       ],
+      "age_ranges": [
+        [
+          3.0,
+          9.0
+        ],
+        [
+          9.0,
+          15.0
+        ],
+        [
+          15.0,
+          37.0
+        ]
+      ],
+      "stage_shift_years": -3.0,
       "openness": [
-        0.5820000000000001,
-        0.4520633802816904,
-        0.2503645833333324,
-        0.17249999999999996
+        0.5664631147540987,
+        0.32875557511737064,
+        0.1758541666666664
       ],
       "p2_decreasing": true,
-      "p3_weaker_below_half": true
+      "p3_weaker_below_half": true,
+      "failure_notes": []
     },
     {
       "shift": -3.0,
       "scale": 1.3,
       "ratios": [
-        1.3126525283406865,
-        0.41643838553427975,
-        0.015129292551677102,
-        0.006427287593425691
+        1.2249056663435602,
+        0.042143909494169,
+        0.009347327235163917
       ],
       "stages": [
-        "学前期",
         "学龄期",
         "青春期",
         "成年早期"
       ],
+      "age_ranges": [
+        [
+          3.0,
+          9.0
+        ],
+        [
+          9.0,
+          15.0
+        ],
+        [
+          15.0,
+          37.0
+        ]
+      ],
+      "stage_shift_years": -3.0,
       "openness": [
-        0.654,
-        0.5110281690140847,
-        0.28302083333333233,
-        0.19500000000000003
+        0.6387459016393444,
+        0.37163673708920153,
+        0.19879166666666645
       ],
       "p2_decreasing": true,
-      "p3_weaker_below_half": true
+      "p3_weaker_below_half": true,
+      "failure_notes": []
     },
     {
       "shift": -2.0,
       "scale": 0.7,
       "ratios": [
-        0.8532277677014655,
-        0.29966450140939577,
-        0.009786816961657485,
-        0.0059444904813327655
+        0.858368409840986,
+        0.017501987737158536,
+        0.006580528677790717
       ],
       "stages": [
-        "学前期",
         "学龄期",
         "青春期",
         "成年早期"
       ],
+      "age_ranges": [
+        [
+          4.0,
+          10.0
+        ],
+        [
+          10.0,
+          16.0
+        ],
+        [
+          16.0,
+          38.0
+        ]
+      ],
+      "stage_shift_years": -2.0,
       "openness": [
-        0.3887500000000001,
-        0.3011971830985917,
-        0.16756249999999942,
-        0.10500000000000001
+        0.35855324074074085,
+        0.20121354166666633,
+        0.10719771762208054
       ],
       "p2_decreasing": true,
-      "p3_weaker_below_half": true
+      "p3_weaker_below_half": true,
+      "failure_notes": []
     },
     {
       "shift": -2.0,
       "scale": 0.85,
       "ratios": [
-        0.9676080651241902,
-        0.32514145813464584,
-        0.010935340778325744,
-        0.005859893276011847
+        0.9341033219365508,
+        0.01974268020272049,
+        0.007259986336436473
       ],
       "stages": [
-        "学前期",
         "学龄期",
         "青春期",
         "成年早期"
       ],
+      "age_ranges": [
+        [
+          4.0,
+          10.0
+        ],
+        [
+          10.0,
+          16.0
+        ],
+        [
+          16.0,
+          38.0
+        ]
+      ],
+      "stage_shift_years": -2.0,
       "openness": [
-        0.4656250000000001,
-        0.36573943661971825,
-        0.2034687499999993,
-        0.12749999999999997
+        0.4331539351851852,
+        0.24433072916666632,
+        0.13016865711252631
       ],
       "p2_decreasing": true,
-      "p3_weaker_below_half": true
+      "p3_weaker_below_half": true,
+      "failure_notes": []
     },
     {
       "shift": -2.0,
       "scale": 1.0,
       "ratios": [
-        1.1220404055948299,
-        0.35827856298896293,
-        0.012385534078174214,
-        0.005823379162345409
+        1.0311725549977873,
+        0.022785013772711558,
+        0.007975006930730095
       ],
       "stages": [
-        "学前期",
         "学龄期",
         "青春期",
         "成年早期"
       ],
+      "age_ranges": [
+        [
+          4.0,
+          10.0
+        ],
+        [
+          10.0,
+          16.0
+        ],
+        [
+          16.0,
+          38.0
+        ]
+      ],
+      "stage_shift_years": -2.0,
       "openness": [
-        0.5425000000000001,
-        0.43028169014084516,
-        0.2393749999999992,
-        0.15000000000000002
+        0.5077546296296297,
+        0.28744791666666625,
+        0.1531395966029722
       ],
       "p2_decreasing": true,
-      "p3_weaker_below_half": true
+      "p3_weaker_below_half": true,
+      "failure_notes": []
     },
     {
       "shift": -2.0,
       "scale": 1.15,
       "ratios": [
-        1.3350983536938799,
-        0.40415901810759153,
-        0.014371369466446115,
-        0.005852879776833456
+        1.1621415821951746,
+        0.02705118960768192,
+        0.008820809124882286
       ],
       "stages": [
-        "学前期",
         "学龄期",
         "青春期",
         "成年早期"
       ],
+      "age_ranges": [
+        [
+          4.0,
+          10.0
+        ],
+        [
+          10.0,
+          16.0
+        ],
+        [
+          16.0,
+          38.0
+        ]
+      ],
+      "stage_shift_years": -2.0,
       "openness": [
-        0.6193750000000001,
-        0.49482394366197213,
-        0.27528124999999903,
-        0.17249999999999996
+        0.5823553240740743,
+        0.3305651041666662,
+        0.17611053609341798
       ],
       "p2_decreasing": true,
-      "p3_weaker_below_half": true
+      "p3_weaker_below_half": true,
+      "failure_notes": []
     },
     {
       "shift": -2.0,
       "scale": 1.3,
       "ratios": [
-        1.6847545550894205,
-        0.48353235131022637,
-        0.016996493094133144,
-        0.0064272875934916355
+        1.3577656568445422,
+        0.034405908350077404,
+        0.00976427727277408
       ],
       "stages": [
-        "学前期",
         "学龄期",
         "青春期",
         "成年早期"
       ],
+      "age_ranges": [
+        [
+          4.0,
+          10.0
+        ],
+        [
+          10.0,
+          16.0
+        ],
+        [
+          16.0,
+          38.0
+        ]
+      ],
+      "stage_shift_years": -2.0,
       "openness": [
-        0.6962500000000001,
-        0.5593661971830983,
-        0.31118749999999895,
-        0.19500000000000003
+        0.6569560185185187,
+        0.3736822916666661,
+        0.19908147558386388
       ],
       "p2_decreasing": true,
-      "p3_weaker_below_half": true
+      "p3_weaker_below_half": true,
+      "failure_notes": []
     },
     {
       "shift": 0.0,
@@ -492,6 +622,25 @@
         "青春期",
         "成年早期"
       ],
+      "age_ranges": [
+        [
+          3.0,
+          6.0
+        ],
+        [
+          6.0,
+          12.0
+        ],
+        [
+          12.0,
+          18.0
+        ],
+        [
+          18.0,
+          40.0
+        ]
+      ],
+      "stage_shift_years": 0.0,
       "openness": [
         0.5147500000000002,
         0.3530399061032864,
@@ -499,7 +648,8 @@
         0.15429166666666597
       ],
       "p2_decreasing": true,
-      "p3_weaker_below_half": true
+      "p3_weaker_below_half": true,
+      "failure_notes": []
     },
     {
       "shift": 0.0,
@@ -516,6 +666,25 @@
         "青春期",
         "成年早期"
       ],
+      "age_ranges": [
+        [
+          3.0,
+          6.0
+        ],
+        [
+          6.0,
+          12.0
+        ],
+        [
+          12.0,
+          18.0
+        ],
+        [
+          18.0,
+          40.0
+        ]
+      ],
+      "stage_shift_years": 0.0,
       "openness": [
         0.6186250000000002,
         0.4286913145539906,
@@ -523,7 +692,8 @@
         0.1873541666666658
       ],
       "p2_decreasing": true,
-      "p3_weaker_below_half": true
+      "p3_weaker_below_half": true,
+      "failure_notes": []
     },
     {
       "shift": 0.0,
@@ -540,6 +710,25 @@
         "青春期",
         "成年早期"
       ],
+      "age_ranges": [
+        [
+          3.0,
+          6.0
+        ],
+        [
+          6.0,
+          12.0
+        ],
+        [
+          12.0,
+          18.0
+        ],
+        [
+          18.0,
+          40.0
+        ]
+      ],
+      "stage_shift_years": 0.0,
       "openness": [
         0.7225000000000003,
         0.5043427230046947,
@@ -547,7 +736,8 @@
         0.22041666666666562
       ],
       "p2_decreasing": true,
-      "p3_weaker_below_half": true
+      "p3_weaker_below_half": true,
+      "failure_notes": []
     },
     {
       "shift": 0.0,
@@ -564,6 +754,25 @@
         "青春期",
         "成年早期"
       ],
+      "age_ranges": [
+        [
+          3.0,
+          6.0
+        ],
+        [
+          6.0,
+          12.0
+        ],
+        [
+          12.0,
+          18.0
+        ],
+        [
+          18.0,
+          40.0
+        ]
+      ],
+      "stage_shift_years": 0.0,
       "openness": [
         0.8263750000000002,
         0.5799941314553991,
@@ -571,7 +780,10 @@
         0.25347916666666553
       ],
       "p2_decreasing": false,
-      "p3_weaker_below_half": true
+      "p3_weaker_below_half": true,
+      "failure_notes": [
+        "P2: ratios not monotonically decreasing"
+      ]
     },
     {
       "shift": 0.0,
@@ -588,6 +800,25 @@
         "青春期",
         "成年早期"
       ],
+      "age_ranges": [
+        [
+          3.0,
+          6.0
+        ],
+        [
+          6.0,
+          12.0
+        ],
+        [
+          12.0,
+          18.0
+        ],
+        [
+          18.0,
+          40.0
+        ]
+      ],
+      "stage_shift_years": 0.0,
       "openness": [
         0.9302500000000004,
         0.6556455399061034,
@@ -595,249 +826,559 @@
         0.2865416666666654
       ],
       "p2_decreasing": true,
-      "p3_weaker_below_half": true
+      "p3_weaker_below_half": true,
+      "failure_notes": []
     },
     {
       "shift": 2.0,
       "scale": 0.7,
       "ratios": [
-        1.1301371743244004,
-        0.3604243698556298,
-        0.013183335026348891,
-        0.006455756679582348
+        1.194078100606062,
+        1.010931006220399,
+        0.06745461947580508,
+        0.009752423367338654,
+        0.0
       ],
       "stages": [
+        "幼儿期",
         "学前期",
         "学龄期",
         "青春期",
         "成年早期"
       ],
+      "age_ranges": [
+        [
+          3.0,
+          5.0
+        ],
+        [
+          5.0,
+          8.0
+        ],
+        [
+          8.0,
+          14.0
+        ],
+        [
+          14.0,
+          20.0
+        ],
+        [
+          20.0,
+          42.0
+        ]
+      ],
+      "stage_shift_years": 2.0,
       "openness": [
-        0.5690000000000001,
-        0.4103873239436625,
-        0.25054166666666594,
-        0.19599999999999998
+        0.5921153846153845,
+        0.5179513888888893,
+        0.3530399061032864,
+        0.20399885844748814,
+        0.19600000000000006
       ],
       "p2_decreasing": true,
-      "p3_weaker_below_half": true
+      "p3_weaker_below_half": true,
+      "failure_notes": []
     },
     {
       "shift": 2.0,
       "scale": 0.85,
       "ratios": [
-        1.472826506222378,
-        0.4671810213817221,
-        0.016787850859653074,
-        0.007932782501471154
+        1.624133366139495,
+        1.1562144898042461,
+        0.09394891132711701,
+        0.011395358055167773,
+        0.0
       ],
       "stages": [
+        "幼儿期",
         "学前期",
         "学龄期",
         "青春期",
         "成年早期"
       ],
+      "age_ranges": [
+        [
+          3.0,
+          5.0
+        ],
+        [
+          5.0,
+          8.0
+        ],
+        [
+          8.0,
+          14.0
+        ],
+        [
+          14.0,
+          20.0
+        ],
+        [
+          20.0,
+          42.0
+        ]
+      ],
+      "stage_shift_years": 2.0,
       "openness": [
-        0.6845,
-        0.4983274647887325,
-        0.3042291666666658,
+        0.7066346153846155,
+        0.6289409722222227,
+        0.4286913145539904,
+        0.2477128995433785,
         0.23800000000000002
       ],
       "p2_decreasing": true,
-      "p3_weaker_below_half": true
+      "p3_weaker_below_half": true,
+      "failure_notes": []
     },
     {
       "shift": 2.0,
       "scale": 1.0,
       "ratios": [
-        2.3202894307302326,
-        1.1373446652328714,
-        0.22221879454371649,
-        0.010072362648482899
+        2.5878746209648797,
+        1.4881476958309612,
+        0.9229901559926691,
+        0.019917282787859897,
+        0.0
       ],
       "stages": [
+        "幼儿期",
         "学前期",
         "学龄期",
         "青春期",
         "成年早期"
       ],
+      "age_ranges": [
+        [
+          3.0,
+          5.0
+        ],
+        [
+          5.0,
+          8.0
+        ],
+        [
+          8.0,
+          14.0
+        ],
+        [
+          14.0,
+          20.0
+        ],
+        [
+          20.0,
+          42.0
+        ]
+      ],
+      "stage_shift_years": 2.0,
       "openness": [
-        0.8000000000000002,
-        0.5862676056338032,
-        0.3579166666666657,
-        0.2800000000000001
+        0.8211538461538463,
+        0.739930555555556,
+        0.5043427230046947,
+        0.2914269406392689,
+        0.28000000000000014
       ],
       "p2_decreasing": true,
-      "p3_weaker_below_half": true
+      "p3_weaker_below_half": true,
+      "failure_notes": []
     },
     {
       "shift": 2.0,
       "scale": 1.15,
       "ratios": [
-        7.295802586610388,
-        4.450948956916406,
-        0.509472772765561,
-        0.012958598800768375
+        6.716734382737631,
+        3.7553914078326027,
+        2.525473602308194,
+        0.09214508377100043,
+        0.0
       ],
       "stages": [
+        "幼儿期",
         "学前期",
         "学龄期",
         "青春期",
         "成年早期"
       ],
+      "age_ranges": [
+        [
+          3.0,
+          5.0
+        ],
+        [
+          5.0,
+          8.0
+        ],
+        [
+          8.0,
+          14.0
+        ],
+        [
+          14.0,
+          20.0
+        ],
+        [
+          20.0,
+          42.0
+        ]
+      ],
+      "stage_shift_years": 2.0,
       "openness": [
-        0.9155000000000001,
-        0.6742077464788742,
-        0.4116041666666655,
-        0.32199999999999995
+        0.935673076923077,
+        0.8509201388888896,
+        0.5799941314553989,
+        0.33514098173515916,
+        0.3220000000000001
       ],
       "p2_decreasing": true,
-      "p3_weaker_below_half": true
+      "p3_weaker_below_half": true,
+      "failure_notes": []
     },
     {
       "shift": 2.0,
       "scale": 1.3,
       "ratios": [
-        24.17424104559286,
-        12.6924106594998,
-        0.6557937867131549,
-        0.016675484158231575
+        10.696524400774296,
+        40.21164238167523,
+        3.4569503451912085,
+        0.19296235301803222,
+        0.0
       ],
       "stages": [
+        "幼儿期",
         "学前期",
         "学龄期",
         "青春期",
         "成年早期"
       ],
-      "openness": [
-        0.9881666666666667,
-        0.7621478873239443,
-        0.4652916666666653,
-        0.36400000000000005
+      "age_ranges": [
+        [
+          3.0,
+          5.0
+        ],
+        [
+          5.0,
+          8.0
+        ],
+        [
+          8.0,
+          14.0
+        ],
+        [
+          14.0,
+          20.0
+        ],
+        [
+          20.0,
+          42.0
+        ]
       ],
-      "p2_decreasing": true,
-      "p3_weaker_below_half": true
+      "stage_shift_years": 2.0,
+      "openness": [
+        0.9807692307692307,
+        0.9572337962962971,
+        0.6556455399061031,
+        0.37885502283104944,
+        0.3639999999999998
+      ],
+      "p2_decreasing": false,
+      "p3_weaker_below_half": true,
+      "failure_notes": [
+        "P2: ratios not monotonically decreasing"
+      ]
     },
     {
       "shift": 3.0,
       "scale": 0.7,
       "ratios": [
         1.20408810407502,
-        0.37258832561722216,
-        0.014533949401690812,
-        0.006455756679582377
+        1.0211402658184785,
+        0.039464590752325494,
+        0.00932167791118737,
+        0.0
       ],
       "stages": [
+        "幼儿期",
         "学前期",
         "学龄期",
         "青春期",
         "成年早期"
       ],
+      "age_ranges": [
+        [
+          4.0,
+          6.0
+        ],
+        [
+          6.0,
+          9.0
+        ],
+        [
+          9.0,
+          15.0
+        ],
+        [
+          15.0,
+          21.0
+        ],
+        [
+          21.0,
+          43.0
+        ]
+      ],
+      "stage_shift_years": 3.0,
       "openness": [
         0.6026,
-        0.4431690140845075,
-        0.27620833333333245,
+        0.5179513888888894,
+        0.35303990610328617,
+        0.20399885844748802,
         0.19599999999999998
       ],
       "p2_decreasing": true,
-      "p3_weaker_below_half": true
+      "p3_weaker_below_half": true,
+      "failure_notes": []
     },
     {
       "shift": 3.0,
       "scale": 0.85,
       "ratios": [
         1.6704396289261731,
-        0.4918695134242721,
-        0.019855820765893446,
-        0.007932782501471143
+        1.1751556844552788,
+        0.058784331903529045,
+        0.011038696922653204,
+        0.0
       ],
       "stages": [
+        "幼儿期",
         "学前期",
         "学龄期",
         "青春期",
         "成年早期"
       ],
+      "age_ranges": [
+        [
+          4.0,
+          6.0
+        ],
+        [
+          6.0,
+          9.0
+        ],
+        [
+          9.0,
+          15.0
+        ],
+        [
+          15.0,
+          21.0
+        ],
+        [
+          21.0,
+          43.0
+        ]
+      ],
+      "stage_shift_years": 3.0,
       "openness": [
         0.7253000000000002,
-        0.5381338028169016,
-        0.3353958333333322,
+        0.6289409722222228,
+        0.4286913145539902,
+        0.2477128995433784,
         0.23800000000000002
       ],
       "p2_decreasing": true,
-      "p3_weaker_below_half": true
+      "p3_weaker_below_half": true,
+      "failure_notes": []
     },
     {
       "shift": 3.0,
       "scale": 1.0,
       "ratios": [
         3.220200629215796,
-        1.1898523320273042,
-        0.413045131474209,
-        0.010072362648482899
+        1.4708602107304112,
+        0.9721515862388493,
+        0.023905747343180295,
+        0.0
       ],
       "stages": [
+        "幼儿期",
         "学前期",
         "学龄期",
         "青春期",
         "成年早期"
       ],
+      "age_ranges": [
+        [
+          4.0,
+          6.0
+        ],
+        [
+          6.0,
+          9.0
+        ],
+        [
+          9.0,
+          15.0
+        ],
+        [
+          15.0,
+          21.0
+        ],
+        [
+          21.0,
+          43.0
+        ]
+      ],
+      "stage_shift_years": 3.0,
       "openness": [
         0.8480000000000001,
-        0.6330985915492963,
-        0.3945833333333321,
+        0.7399305555555561,
+        0.5043427230046944,
+        0.2914269406392687,
         0.2800000000000001
       ],
       "p2_decreasing": true,
-      "p3_weaker_below_half": true
+      "p3_weaker_below_half": true,
+      "failure_notes": []
     },
     {
       "shift": 3.0,
       "scale": 1.15,
       "ratios": [
         18.092624938331998,
-        5.418293616962669,
-        0.7453519813040534,
-        0.012958598800661693
+        5.5912795236922745,
+        2.0065167056676576,
+        0.11774559109226505,
+        0.0
       ],
       "stages": [
+        "幼儿期",
         "学前期",
         "学龄期",
         "青春期",
         "成年早期"
       ],
+      "age_ranges": [
+        [
+          4.0,
+          6.0
+        ],
+        [
+          6.0,
+          9.0
+        ],
+        [
+          9.0,
+          15.0
+        ],
+        [
+          15.0,
+          21.0
+        ],
+        [
+          21.0,
+          43.0
+        ]
+      ],
+      "stage_shift_years": 3.0,
       "openness": [
         0.9648666666666668,
-        0.7280633802816909,
-        0.4537708333333319,
-        0.32199999999999995
+        0.8509201388888895,
+        0.5799941314553986,
+        0.335140981735159,
+        0.322
       ],
       "p2_decreasing": true,
-      "p3_weaker_below_half": true
+      "p3_weaker_below_half": true,
+      "failure_notes": []
     },
     {
       "shift": 3.0,
       "scale": 1.3,
       "ratios": [
         24.30128622111509,
-        17.52646832592778,
-        0.921792955734504,
-        0.016675471816520984
+        51.8396717530527,
+        2.534353240686107,
+        0.2528912171411215,
+        0.0
       ],
       "stages": [
+        "幼儿期",
         "学前期",
         "学龄期",
         "青春期",
         "成年早期"
       ],
+      "age_ranges": [
+        [
+          4.0,
+          6.0
+        ],
+        [
+          6.0,
+          9.0
+        ],
+        [
+          9.0,
+          15.0
+        ],
+        [
+          15.0,
+          21.0
+        ],
+        [
+          21.0,
+          43.0
+        ]
+      ],
+      "stage_shift_years": 3.0,
       "openness": [
         0.99,
-        0.8206572769953056,
-        0.5129583333333316,
-        0.36400000000000005
+        0.9572337962962969,
+        0.6556455399061027,
+        0.37885502283104927,
+        0.36399999999999993
       ],
-      "p2_decreasing": true,
-      "p3_weaker_below_half": true
+      "p2_decreasing": false,
+      "p3_weaker_below_half": true,
+      "failure_notes": [
+        "P2: ratios not monotonically decreasing"
+      ]
     }
   ],
+  "p2_failures": [
+    {
+      "shift": 0.0,
+      "scale": 1.15,
+      "ratios": [
+        2.7990302621875833,
+        4.358271030292717,
+        0.07683433752453754,
+        0.00875843201101721
+      ]
+    },
+    {
+      "shift": 2.0,
+      "scale": 1.3,
+      "ratios": [
+        10.696524400774296,
+        40.21164238167523,
+        3.4569503451912085,
+        0.19296235301803222,
+        0.0
+      ]
+    },
+    {
+      "shift": 3.0,
+      "scale": 1.3,
+      "ratios": [
+        24.30128622111509,
+        51.8396717530527,
+        2.534353240686107,
+        0.2528912171411215,
+        0.0
+      ]
+    }
+  ],
+  "p3_failures": [],
   "p4": [
     {
       "shift": -3.0,
@@ -1072,7 +1613,11 @@
       "strength": 1.0,
       "childhood_snr": 4.779715014757597,
       "adulthood_snr": 3.366549176352016,
+      "adulthood_mean_deviation": 0.004389377160561454,
+      "adulthood_paired_noise": 0.0013038208951154462,
       "decay_ratio": 0.05896823478788283,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1081,7 +1626,11 @@
       "strength": 2.0,
       "childhood_snr": 4.5415986922886145,
       "adulthood_snr": 3.0768643649714615,
+      "adulthood_mean_deviation": 0.00551911046811031,
+      "adulthood_paired_noise": 0.001793745129275954,
       "decay_ratio": 0.061215698023715466,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1090,7 +1639,11 @@
       "strength": 4.0,
       "childhood_snr": 4.3439382883907935,
       "adulthood_snr": 2.9858105100883736,
+      "adulthood_mean_deviation": 0.00643766756062482,
+      "adulthood_paired_noise": 0.002156087112317881,
       "decay_ratio": 0.06372893294501779,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1099,7 +1652,11 @@
       "strength": 1.0,
       "childhood_snr": 4.70946962086113,
       "adulthood_snr": 3.2734032390525343,
+      "adulthood_mean_deviation": 0.004726000191007673,
+      "adulthood_paired_noise": 0.0014437574126600987,
       "decay_ratio": 0.05960042215371284,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1108,7 +1665,11 @@
       "strength": 2.0,
       "childhood_snr": 4.482373554412517,
       "adulthood_snr": 3.0260378680887277,
+      "adulthood_mean_deviation": 0.005797746105065666,
+      "adulthood_paired_noise": 0.0019159529251785517,
       "decay_ratio": 0.06188205956711105,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1117,7 +1678,11 @@
       "strength": 4.0,
       "childhood_snr": 4.291576562943947,
       "adulthood_snr": 3.0055094257655584,
+      "adulthood_mean_deviation": 0.006648773261001953,
+      "adulthood_paired_noise": 0.002212195112084331,
       "decay_ratio": 0.06439801526295037,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1126,7 +1691,11 @@
       "strength": 1.0,
       "childhood_snr": 4.652514627760424,
       "adulthood_snr": 3.2012041121950854,
+      "adulthood_mean_deviation": 0.004996493873712411,
+      "adulthood_paired_noise": 0.001560817023406322,
       "decay_ratio": 0.060122376597796116,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1135,7 +1704,11 @@
       "strength": 2.0,
       "childhood_snr": 4.4354250171491065,
       "adulthood_snr": 2.9979979808110215,
+      "adulthood_mean_deviation": 0.006018670660167972,
+      "adulthood_paired_noise": 0.0020075632801259576,
       "decay_ratio": 0.06246960654658807,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1144,7 +1717,11 @@
       "strength": 4.0,
       "childhood_snr": 4.243456474874164,
       "adulthood_snr": 3.0333301828593604,
+      "adulthood_mean_deviation": 0.006801454036666613,
+      "adulthood_paired_noise": 0.0022422399233357577,
       "decay_ratio": 0.06485341698872159,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1153,7 +1730,11 @@
       "strength": 1.0,
       "childhood_snr": 4.6052117468261775,
       "adulthood_snr": 3.144798230540145,
+      "adulthood_mean_deviation": 0.005219818602950403,
+      "adulthood_paired_noise": 0.0016598262337656736,
       "decay_ratio": 0.06057125071622191,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1162,7 +1743,11 @@
       "strength": 2.0,
       "childhood_snr": 4.396710602929018,
       "adulthood_snr": 2.9853612408869448,
+      "adulthood_mean_deviation": 0.006199511848761126,
+      "adulthood_paired_noise": 0.002076637079578103,
       "decay_ratio": 0.06299238551428277,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1171,7 +1756,11 @@
       "strength": 4.0,
       "childhood_snr": 4.191727519243557,
       "adulthood_snr": 3.061532940559506,
+      "adulthood_mean_deviation": 0.006911618096283347,
+      "adulthood_paired_noise": 0.0022575677709416463,
       "decay_ratio": 0.06513175429545165,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1180,7 +1769,11 @@
       "strength": 1.0,
       "childhood_snr": 4.5651415922599226,
       "adulthood_snr": 3.100697285187523,
+      "adulthood_mean_deviation": 0.005408407897928838,
+      "adulthood_paired_noise": 0.0017442553724175461,
       "decay_ratio": 0.06097017014747598,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1189,7 +1782,11 @@
       "strength": 2.0,
       "childhood_snr": 4.3636795337074155,
       "adulthood_snr": 2.9831846135784152,
+      "adulthood_mean_deviation": 0.0063504389560630845,
+      "adulthood_paired_noise": 0.002128744874574005,
       "decay_ratio": 0.06345426509054933,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1198,7 +1795,11 @@
       "strength": 4.0,
       "childhood_snr": 4.126915876070315,
       "adulthood_snr": 3.0855668402540943,
+      "adulthood_mean_deviation": 0.006990990975971442,
+      "adulthood_paired_noise": 0.0022657071902534897,
       "decay_ratio": 0.0652771587645566,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1207,7 +1808,11 @@
       "strength": 1.0,
       "childhood_snr": 4.684532054633478,
       "adulthood_snr": 3.3708326280090106,
+      "adulthood_mean_deviation": 0.004414994122543453,
+      "adulthood_paired_noise": 0.0013097636725888638,
       "decay_ratio": 0.057609849110180245,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1216,7 +1821,11 @@
       "strength": 2.0,
       "childhood_snr": 4.468228123079565,
       "adulthood_snr": 3.0772826708379433,
+      "adulthood_mean_deviation": 0.005522030955313136,
+      "adulthood_paired_noise": 0.0017944503466135883,
       "decay_ratio": 0.060167907039693914,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1225,7 +1834,11 @@
       "strength": 4.0,
       "childhood_snr": 4.295164455038408,
       "adulthood_snr": 2.985816861777605,
+      "adulthood_mean_deviation": 0.006437685077574034,
+      "adulthood_paired_noise": 0.002156088392421148,
       "decay_ratio": 0.0630872915814792,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1234,7 +1847,11 @@
       "strength": 1.0,
       "childhood_snr": 4.618988364959144,
       "adulthood_snr": 3.275776754111865,
+      "adulthood_mean_deviation": 0.004742361514900696,
+      "adulthood_paired_noise": 0.0014477059552205213,
       "decay_ratio": 0.05829442962731621,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1243,7 +1860,11 @@
       "strength": 2.0,
       "childhood_snr": 4.416578680262849,
       "adulthood_snr": 3.0262242309027148,
+      "adulthood_mean_deviation": 0.005798826521754657,
+      "adulthood_paired_noise": 0.0019161919538344594,
       "decay_ratio": 0.060955107332161446,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1252,7 +1873,11 @@
       "strength": 4.0,
       "childhood_snr": 4.245840892932049,
       "adulthood_snr": 3.005510012472552,
+      "adulthood_mean_deviation": 0.006648774490711128,
+      "adulthood_paired_noise": 0.002212195089392286,
       "decay_ratio": 0.0638490924028721,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1261,7 +1886,11 @@
       "strength": 1.0,
       "childhood_snr": 4.566966309181995,
       "adulthood_snr": 3.202600808831839,
+      "adulthood_mean_deviation": 0.005006839530078346,
+      "adulthood_paired_noise": 0.0015633667225309325,
       "decay_ratio": 0.05888521003396698,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1270,7 +1899,11 @@
       "strength": 2.0,
       "childhood_snr": 4.375852328459446,
       "adulthood_snr": 2.998079980496915,
+      "adulthood_mean_deviation": 0.0060190517631091445,
+      "adulthood_paired_noise": 0.002007635487466722,
       "decay_ratio": 0.06164190395490622,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1279,7 +1912,11 @@
       "strength": 4.0,
       "childhood_snr": 4.195884208613057,
       "adulthood_snr": 3.033330229646608,
+      "adulthood_mean_deviation": 0.0068014541283136064,
+      "adulthood_paired_noise": 0.002242239918963916,
       "decay_ratio": 0.06437417731012302,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1288,7 +1925,11 @@
       "strength": 1.0,
       "childhood_snr": 4.524472329597577,
       "adulthood_snr": 3.1456611788747355,
+      "adulthood_mean_deviation": 0.005226304517643561,
+      "adulthood_paired_noise": 0.0016614327546595825,
       "decay_ratio": 0.059407089344242825,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1297,7 +1938,11 @@
       "strength": 2.0,
       "childhood_snr": 4.34212123846226,
       "adulthood_snr": 2.9853951200494264,
+      "adulthood_mean_deviation": 0.006199638920925203,
+      "adulthood_paired_noise": 0.0020766560778804253,
       "decay_ratio": 0.062245724712847804,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1306,7 +1951,11 @@
       "strength": 4.0,
       "childhood_snr": 4.133631365237773,
       "adulthood_snr": 3.0615329496654433,
+      "adulthood_mean_deviation": 0.006911618115756719,
+      "adulthood_paired_noise": 0.0022575677705876083,
       "decay_ratio": 0.06470699213096429,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1315,7 +1964,11 @@
       "strength": 1.0,
       "childhood_snr": 4.488934417198957,
       "adulthood_snr": 3.101251059364793,
+      "adulthood_mean_deviation": 0.005412438837039886,
+      "adulthood_paired_noise": 0.0017452436882515654,
       "decay_ratio": 0.059877259210208214,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1324,7 +1977,11 @@
       "strength": 2.0,
       "childhood_snr": 4.31293831271836,
       "adulthood_snr": 2.9831974377211514,
+      "adulthood_mean_deviation": 0.006350478626219758,
+      "adulthood_paired_noise": 0.0021287490214093423,
       "decay_ratio": 0.06277437352865553,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1333,7 +1990,11 @@
       "strength": 4.0,
       "childhood_snr": 4.023451428118656,
       "adulthood_snr": 3.0855668432610726,
+      "adulthood_mean_deviation": 0.006990990982202842,
+      "adulthood_paired_noise": 0.002265707190065021,
       "decay_ratio": 0.06489613519602225,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1342,7 +2003,11 @@
       "strength": 1.0,
       "childhood_snr": 4.594930121938787,
       "adulthood_snr": 3.1631275464174617,
+      "adulthood_mean_deviation": 0.005143628755193863,
+      "adulthood_paired_noise": 0.0016261211979957952,
       "decay_ratio": 0.0633900587223183,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1351,7 +2016,11 @@
       "strength": 2.0,
       "childhood_snr": 4.405064957288696,
       "adulthood_snr": 2.9792206906051555,
+      "adulthood_mean_deviation": 0.006094122815423086,
+      "adulthood_paired_noise": 0.002045542592611766,
       "decay_ratio": 0.0641031017139947,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1360,7 +2029,11 @@
       "strength": 4.0,
       "childhood_snr": 4.235132759532372,
       "adulthood_snr": 3.0382306643532138,
+      "adulthood_mean_deviation": 0.006836116996381667,
+      "adulthood_paired_noise": 0.0022500322561377862,
       "decay_ratio": 0.06564608716858245,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1369,7 +2042,11 @@
       "strength": 1.0,
       "childhood_snr": 4.538015365784087,
       "adulthood_snr": 3.089530582717616,
+      "adulthood_mean_deviation": 0.005426347944777841,
+      "adulthood_paired_noise": 0.0017563664768790576,
       "decay_ratio": 0.06342946062076062,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1378,7 +2055,11 @@
       "strength": 2.0,
       "childhood_snr": 4.358162873063706,
       "adulthood_snr": 2.972635573790669,
+      "adulthood_mean_deviation": 0.006331076983085042,
+      "adulthood_paired_noise": 0.002129785782995165,
       "decay_ratio": 0.06455961537419766,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1387,7 +2068,11 @@
       "strength": 4.0,
       "childhood_snr": 4.153572716108329,
       "adulthood_snr": 3.078709430199312,
+      "adulthood_mean_deviation": 0.006971315961261711,
+      "adulthood_paired_noise": 0.0022643630778791607,
       "decay_ratio": 0.06580509631367462,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1396,7 +2081,11 @@
       "strength": 1.0,
       "childhood_snr": 4.492529557186364,
       "adulthood_snr": 3.0398290156401817,
+      "adulthood_mean_deviation": 0.005652600803246836,
+      "adulthood_paired_noise": 0.0018595127469879782,
       "decay_ratio": 0.06355516131633068,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1405,7 +2094,11 @@
       "strength": 2.0,
       "childhood_snr": 4.3199616888440895,
       "adulthood_snr": 2.982640520454261,
+      "adulthood_mean_deviation": 0.006515544010019025,
+      "adulthood_paired_noise": 0.002184488531332196,
       "decay_ratio": 0.06496746546616157,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1414,7 +2107,11 @@
       "strength": 4.0,
       "childhood_snr": 3.5952398627228606,
       "adulthood_snr": 3.1045480337709703,
+      "adulthood_mean_deviation": 0.007055814194584643,
+      "adulthood_paired_noise": 0.002272734748450398,
       "decay_ratio": 0.06579371511837948,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1423,7 +2120,11 @@
       "strength": 1.0,
       "childhood_snr": 4.455116834405401,
       "adulthood_snr": 3.007297751166502,
+      "adulthood_mean_deviation": 0.005840313903647774,
+      "adulthood_paired_noise": 0.0019420471090308142,
       "decay_ratio": 0.06373695694003101,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1432,7 +2133,11 @@
       "strength": 2.0,
       "childhood_snr": 4.286748459040306,
       "adulthood_snr": 3.001120582964074,
+      "adulthood_mean_deviation": 0.006660406902853821,
+      "adulthood_paired_noise": 0.002219306661872157,
       "decay_ratio": 0.06529447165555462,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1441,7 +2146,11 @@
       "strength": 4.0,
       "childhood_snr": 1.4751067574501964,
       "adulthood_snr": 3.1109269072156835,
+      "adulthood_mean_deviation": 0.0071157291006419005,
+      "adulthood_paired_noise": 0.002287334068870992,
       "decay_ratio": 0.06475083231068336,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1450,7 +2159,11 @@
       "strength": 1.0,
       "childhood_snr": 4.42358202864208,
       "adulthood_snr": 2.9872856822375566,
+      "adulthood_mean_deviation": 0.005999969005700793,
+      "adulthood_paired_noise": 0.0020085019124138994,
       "decay_ratio": 0.06395124703090191,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1459,7 +2172,11 @@
       "strength": 2.0,
       "childhood_snr": 4.255796649441137,
       "adulthood_snr": 3.02315690172158,
+      "adulthood_mean_deviation": 0.006774230967053744,
+      "adulthood_paired_noise": 0.0022407804779156723,
       "decay_ratio": 0.06553321380614714,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1468,7 +2185,11 @@
       "strength": 4.0,
       "childhood_snr": 1.1201283321196573,
       "adulthood_snr": 3.0986016446182396,
+      "adulthood_mean_deviation": 0.007175397327150962,
+      "adulthood_paired_noise": 0.0023156888655285666,
       "decay_ratio": 0.06207414562487822,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1477,7 +2198,11 @@
       "strength": 1.0,
       "childhood_snr": 4.567198056371442,
       "adulthood_snr": 3.0989428931734926,
+      "adulthood_mean_deviation": 0.005416043180196242,
+      "adulthood_paired_noise": 0.0017477066751139477,
       "decay_ratio": 0.06378099681379495,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1486,7 +2211,11 @@
       "strength": 2.0,
       "childhood_snr": 4.383337001121872,
       "adulthood_snr": 2.983272187483695,
+      "adulthood_mean_deviation": 0.006356562369117801,
+      "adulthood_paired_noise": 0.0021307349680618247,
       "decay_ratio": 0.06509957039204195,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1495,7 +2224,11 @@
       "strength": 4.0,
       "childhood_snr": 4.195146389985527,
       "adulthood_snr": 3.0864894181961064,
+      "adulthood_mean_deviation": 0.006993957916970562,
+      "adulthood_paired_noise": 0.002265991218287788,
       "decay_ratio": 0.06616985717155946,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1504,7 +2237,11 @@
       "strength": 1.0,
       "childhood_snr": 4.512911700190441,
       "adulthood_snr": 3.042046587156734,
+      "adulthood_mean_deviation": 0.005700572336818219,
+      "adulthood_paired_noise": 0.0018739267047669678,
       "decay_ratio": 0.06405775475870047,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1513,7 +2250,11 @@
       "strength": 2.0,
       "childhood_snr": 4.335748669206714,
       "adulthood_snr": 2.996542149873129,
+      "adulthood_mean_deviation": 0.0065769540306486905,
+      "adulthood_paired_noise": 0.002194847828496974,
       "decay_ratio": 0.06555463010443514,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1522,7 +2263,11 @@
       "strength": 4.0,
       "childhood_snr": 4.06847007106204,
       "adulthood_snr": 3.1107270472080777,
+      "adulthood_mean_deviation": 0.007089496599558376,
+      "adulthood_paired_noise": 0.0022790481106085155,
       "decay_ratio": 0.06608925995308906,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1531,7 +2276,11 @@
       "strength": 1.0,
       "childhood_snr": 4.469169335173552,
       "adulthood_snr": 3.0081888288028225,
+      "adulthood_mean_deviation": 0.0059262430057376555,
+      "adulthood_paired_noise": 0.001970036903599612,
       "decay_ratio": 0.06434821497611935,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1540,7 +2289,11 @@
       "strength": 2.0,
       "childhood_snr": 4.295533452117673,
       "adulthood_snr": 3.0205552577524877,
+      "adulthood_mean_deviation": 0.006739662630001647,
+      "adulthood_paired_noise": 0.002231266126551992,
       "decay_ratio": 0.0658777965077772,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1549,7 +2302,11 @@
       "strength": 4.0,
       "childhood_snr": 1.627586375170774,
       "adulthood_snr": 3.1033005566172793,
+      "adulthood_mean_deviation": 0.00715965145932811,
+      "adulthood_paired_noise": 0.002307108618293941,
       "decay_ratio": 0.06455207902753486,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1558,7 +2315,11 @@
       "strength": 1.0,
       "childhood_snr": 4.432799348973772,
       "adulthood_snr": 2.9902457054607807,
+      "adulthood_mean_deviation": 0.006111339184898443,
+      "adulthood_paired_noise": 0.002043758201454124,
       "decay_ratio": 0.06464072104140493,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1567,7 +2328,11 @@
       "strength": 2.0,
       "childhood_snr": 4.258719540626364,
       "adulthood_snr": 3.0474057913840515,
+      "adulthood_mean_deviation": 0.0068598264935530754,
+      "adulthood_paired_noise": 0.0022510380839164588,
       "decay_ratio": 0.06607185058806198,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1576,7 +2341,11 @@
       "strength": 4.0,
       "childhood_snr": 0.8104238316911021,
       "adulthood_snr": 3.069723474506668,
+      "adulthood_mean_deviation": 0.007252206315579243,
+      "adulthood_paired_noise": 0.0023624949855604624,
       "decay_ratio": 0.06146746557817313,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1585,7 +2354,11 @@
       "strength": 1.0,
       "childhood_snr": 4.412600358576826,
       "adulthood_snr": 2.9833916894133083,
+      "adulthood_mean_deviation": 0.006266456484545561,
+      "adulthood_paired_noise": 0.0021004471209001307,
       "decay_ratio": 0.06497168502270637,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1594,7 +2367,11 @@
       "strength": 2.0,
       "childhood_snr": 4.227796759076274,
       "adulthood_snr": 3.072380588645066,
+      "adulthood_mean_deviation": 0.006948305496827073,
+      "adulthood_paired_noise": 0.0022615380146934557,
       "decay_ratio": 0.06618672315919454,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1603,7 +2380,11 @@
       "strength": 4.0,
       "childhood_snr": 0.8476175821974551,
       "adulthood_snr": 3.025766827739508,
+      "adulthood_mean_deviation": 0.00742665514607198,
+      "adulthood_paired_noise": 0.0024544704099424245,
       "decay_ratio": 0.043601366384884224,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1612,7 +2393,11 @@
       "strength": 1.0,
       "childhood_snr": 4.559223724064578,
       "adulthood_snr": 3.0989775079128776,
+      "adulthood_mean_deviation": 0.005416121198635281,
+      "adulthood_paired_noise": 0.0017477123292459682,
       "decay_ratio": 0.062415383840476686,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1621,7 +2406,11 @@
       "strength": 2.0,
       "childhood_snr": 4.367728816349637,
       "adulthood_snr": 2.983272204552885,
+      "adulthood_mean_deviation": 0.0063565623989643525,
+      "adulthood_paired_noise": 0.002130734965875176,
       "decay_ratio": 0.06429877638908836,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1630,7 +2419,11 @@
       "strength": 4.0,
       "childhood_snr": 4.160669504679596,
       "adulthood_snr": 3.0864894181976594,
+      "adulthood_mean_deviation": 0.006993957916973532,
+      "adulthood_paired_noise": 0.0022659912182876104,
       "decay_ratio": 0.0657307352075423,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1639,7 +2432,11 @@
       "strength": 1.0,
       "childhood_snr": 4.501735374529432,
       "adulthood_snr": 3.04205312433052,
+      "adulthood_mean_deviation": 0.005700587225499933,
+      "adulthood_paired_noise": 0.0018739275721078965,
       "decay_ratio": 0.06287313966149684,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1648,7 +2445,11 @@
       "strength": 2.0,
       "childhood_snr": 4.319009336683177,
       "adulthood_snr": 2.9965421512775263,
+      "adulthood_mean_deviation": 0.006576954033445036,
+      "adulthood_paired_noise": 0.0021948478284014995,
       "decay_ratio": 0.06487292079021287,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1657,7 +2458,11 @@
       "strength": 4.0,
       "childhood_snr": 3.995592590560831,
       "adulthood_snr": 3.110727047208114,
+      "adulthood_mean_deviation": 0.007089496599558421,
+      "adulthood_paired_noise": 0.0022790481106085034,
       "decay_ratio": 0.06572304018089925,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1666,7 +2471,11 @@
       "strength": 1.0,
       "childhood_snr": 4.456049997065726,
       "adulthood_snr": 3.0081900964959694,
+      "adulthood_mean_deviation": 0.0059262456985284,
+      "adulthood_paired_noise": 0.001970036968551778,
       "decay_ratio": 0.06330160651849298,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1675,7 +2484,11 @@
       "strength": 2.0,
       "childhood_snr": 4.277214362950945,
       "adulthood_snr": 3.020555257973114,
+      "adulthood_mean_deviation": 0.006739662630464451,
+      "adulthood_paired_noise": 0.002231266126542235,
       "decay_ratio": 0.06528445860749447,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1684,7 +2497,11 @@
       "strength": 4.0,
       "childhood_snr": 1.1583953619838543,
       "adulthood_snr": 3.1033005566172793,
+      "adulthood_mean_deviation": 0.00715965145932811,
+      "adulthood_paired_noise": 0.002307108618293941,
       "decay_ratio": 0.061735596207758134,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1693,7 +2510,11 @@
       "strength": 1.0,
       "childhood_snr": 4.42199015473111,
       "adulthood_snr": 2.9902459511335637,
+      "adulthood_mean_deviation": 0.0061113396559990965,
+      "adulthood_paired_noise": 0.0020437581910887183,
       "decay_ratio": 0.06370717653309876,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1702,7 +2523,11 @@
       "strength": 2.0,
       "childhood_snr": 4.239324306708197,
       "adulthood_snr": 3.047405791420626,
+      "adulthood_mean_deviation": 0.006859826493628728,
+      "adulthood_paired_noise": 0.0022510380839142674,
       "decay_ratio": 0.06555008903465553,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1711,7 +2536,11 @@
       "strength": 4.0,
       "childhood_snr": 0.6493189346571322,
       "adulthood_snr": 3.069723474500604,
+      "adulthood_mean_deviation": 0.007252206315576725,
+      "adulthood_paired_noise": 0.002362494985564309,
       "decay_ratio": 0.0571417364943667,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1720,7 +2549,11 @@
       "strength": 1.0,
       "childhood_snr": 4.403398616406336,
       "adulthood_snr": 2.9833917375865084,
+      "adulthood_mean_deviation": 0.006266456569793423,
+      "adulthood_paired_noise": 0.002100447115558091,
       "decay_ratio": 0.06420620348470428,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1729,7 +2562,11 @@
       "strength": 2.0,
       "childhood_snr": 4.204297438638752,
       "adulthood_snr": 3.0723805886507436,
+      "adulthood_mean_deviation": 0.006948305496838329,
+      "adulthood_paired_noise": 0.00226153801469294,
       "decay_ratio": 0.0657645383080169,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     },
     {
@@ -1738,7 +2575,11 @@
       "strength": 4.0,
       "childhood_snr": 0.45113378274114496,
       "adulthood_snr": 3.0257661738512254,
+      "adulthood_mean_deviation": 0.007426654696355297,
+      "adulthood_paired_noise": 0.002454470791740849,
       "decay_ratio": 0.054904941097113615,
+      "snr_threshold": 2.0,
+      "strict_snr_threshold": 3.0,
       "passed": true
     }
   ],
@@ -1752,16 +2593,59 @@
     },
     "tallies": {
       "P1 易感性阶梯单调且连续": "25/25",
-      "P2 效力比随阶段单调递减": "24/25",
+      "P2 效力比随阶段单调递减": "22/25",
       "P3 易感性<0.5 阶段影响更弱": "25/25",
       "P4 剂量-反应单调且信噪比>2": "25/25",
-      "P5 成年后留痕": "75/75"
+      "P5 成年后留痕（成年 SNR>2）": "75/75"
     },
     "clean_upper_bound_range": [
       2.0,
       4.0,
       8.0
-    ]
+    ],
+    "p2_failures": [
+      {
+        "shift": 0.0,
+        "scale": 1.15,
+        "ratios": [
+          2.7990302621875833,
+          4.358271030292717,
+          0.07683433752453754,
+          0.00875843201101721
+        ]
+      },
+      {
+        "shift": 2.0,
+        "scale": 1.3,
+        "ratios": [
+          10.696524400774296,
+          40.21164238167523,
+          3.4569503451912085,
+          0.19296235301803222,
+          0.0
+        ]
+      },
+      {
+        "shift": 3.0,
+        "scale": 1.3,
+        "ratios": [
+          24.30128622111509,
+          51.8396717530527,
+          2.534353240686107,
+          0.2528912171411215,
+          0.0
+        ]
+      }
+    ],
+    "p3_failures": [],
+    "p5_snr_threshold": 2.0,
+    "p5_strict_snr_threshold": 3.0,
+    "p5_adult_snr": {
+      "min": 2.972635573790669,
+      "median": 3.042046587156734,
+      "max": 3.3708326280090106
+    },
+    "p5_strict_pass_rate": 0.7333333333333333
   },
   "verdicts": [
     {
@@ -1781,7 +2665,7 @@
       "robust": true
     },
     {
-      "claim": "P5 在 100% 的参数组合下成立",
+      "claim": "P5（成年 SNR>2）在 100% 的参数组合下成立",
       "robust": true
     }
   ]

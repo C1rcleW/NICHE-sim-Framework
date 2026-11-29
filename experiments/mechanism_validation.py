@@ -224,7 +224,8 @@ def e2_stage_profile(seeds: list[int], strength: float, extra_params: dict | Non
     --------
     同一 seed 内先计算两种条件的阶段平均 ``|received|`` 之比，再对 seed 求均值
     （paired ratio）。``ratio_of_ensemble_means`` 保留"先平均再相除"的旧口径
-    仅供对照，不再作为 ``ratios`` 的来源。
+    仅供对照，不再作为 ``ratios`` 的来源。阶段分箱随 ``stage_shift_years`` 平移，
+    使 bin 与易感性曲线的阶段边界保持对齐。
     """
     ensembles = {}
     for label, flag in (("constant", 0.0), ("staged", 1.0)):
@@ -238,6 +239,7 @@ def e2_stage_profile(seeds: list[int], strength: float, extra_params: dict | Non
     staged = ensembles["staged"]
     constant = ensembles["constant"]
     ages = stack_mean(staged["child_age"])
+    shift = float((extra_params or {}).get("stage_shift_years", 0.0))
     length = min(
         len(ages),
         *(len(series) for series in staged["child_received"]),
@@ -251,7 +253,9 @@ def e2_stage_profile(seeds: list[int], strength: float, extra_params: dict | Non
 
     per_stage = []
     for start, end, _expected, _source, label in ERIKSON_STAGES:
-        mask = (ages >= start) & (ages < end)
+        low = start + shift
+        high = end + shift
+        mask = (ages >= low) & (ages < high)
         if not np.any(mask):
             continue
         staged_seed_means = [
@@ -277,7 +281,9 @@ def e2_stage_profile(seeds: list[int], strength: float, extra_params: dict | Non
         stage_openness = float(openness[mask].mean())
         per_stage.append({
             "stage": label,
-            "age_range": [float(start), float(end)],
+            "age_range": [float(low), float(high)],
+            "nominal_age_range": [float(start), float(end)],
+            "stage_shift_years": shift,
             "n_steps": int(mask.sum()),
             "n_seeds": len(per_seed_ratios),
             "staged_openness": stage_openness,
@@ -302,6 +308,7 @@ def e2_stage_profile(seeds: list[int], strength: float, extra_params: dict | Non
         "per_stage": per_stage,
         "ratios": ratios,
         "n_seeds": len(staged["child_received"]),
+        "stage_shift_years": shift,
         "estimator": (
             "within-seed ratio of stage mean |received| (staged / constant), "
             "averaged over seeds"

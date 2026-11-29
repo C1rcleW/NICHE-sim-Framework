@@ -233,6 +233,11 @@
           3.0,
           6.0
         ],
+        "nominal_age_range": [
+          3.0,
+          6.0
+        ],
+        "stage_shift_years": 0.0,
         "n_steps": 25,
         "n_seeds": 6,
         "staged_openness": 0.7225000000000003,
@@ -274,6 +279,11 @@
           6.0,
           12.0
         ],
+        "nominal_age_range": [
+          6.0,
+          12.0
+        ],
+        "stage_shift_years": 0.0,
         "n_steps": 71,
         "n_seeds": 6,
         "staged_openness": 0.5043427230046947,
@@ -315,6 +325,11 @@
           12.0,
           18.0
         ],
+        "nominal_age_range": [
+          12.0,
+          18.0
+        ],
+        "stage_shift_years": 0.0,
         "n_steps": 72,
         "n_seeds": 6,
         "staged_openness": 0.2874479166666661,
@@ -356,6 +371,11 @@
           18.0,
           40.0
         ],
+        "nominal_age_range": [
+          18.0,
+          40.0
+        ],
+        "stage_shift_years": 0.0,
         "n_steps": 133,
         "n_seeds": 6,
         "staged_openness": 0.22041666666666562,
@@ -399,6 +419,7 @@
       0.007261308799024572
     ],
     "n_seeds": 6,
+    "stage_shift_years": 0.0,
     "estimator": "within-seed ratio of stage mean |received| (staged / constant), averaged over seeds",
     "ratio_decreasing": true,
     "weaker_when_openness_below_half": true,
