@@ -46,8 +46,10 @@ def _fmt(value: float, digits: int = 4) -> str:
 def _e2_rows(e2: dict) -> list[tuple[str, float, float, float, float, float, float | None]]:
     """把 E2 的 per_stage 与 amplification 按阶段连接起来。
 
-    两者在结果 JSON 中是并列的两个列表（`per_stage` 与 `amplification`），
-    用 stage 名连接——不要假设 per_stage 里带放大倍数。
+    返回 ``(stage, staged_openness, constant_openness, openness_ratio,
+    observed_ratio, observed_ratio_sd, ratio_gap)``。最后一列是
+    “易感性之比 / 效力比”，可以小于 1，不能标成“放大倍数”；恒定易感性
+    是固定值 0.50，不能把 openness_ratio 放进该列。
     """
     amp_by_stage = {a["stage"]: a.get("amplification_factor") for a in e2.get("amplification", [])}
     rows = []

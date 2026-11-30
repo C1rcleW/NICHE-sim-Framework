@@ -59,6 +59,44 @@ def test_derived_experiment_doc_matches_result_json() -> None:
     )
 
 
+def _derived_e2_table() -> tuple[list[str], list[list[str]]]:
+    text = DERIVED.read_text(encoding="utf-8")
+    start = text.index("### E2")
+    end = text.index("### E3", start)
+    lines = [line for line in text[start:end].splitlines() if line.startswith("|")]
+    header = [cell.strip() for cell in lines[0].strip("|").split("|")]
+    rows = [
+        [cell.strip() for cell in line.strip("|").split("|")]
+        for line in lines[2:]
+    ]
+    return header, rows
+
+
+def test_e2_table_columns_preserve_constant_and_ratio_semantics() -> None:
+    """E2 表必须把 0.50（恒定易感性）与 1.445（易感性之比）分列。
+
+    回归：派生表曾把 openness_ratio 标成“恒定易感性”，读者会误以为
+    恒定值随阶段变化。这里校验列名与首行数值的对应关系，而不仅是
+    派生文件逐字一致。
+    """
+    data = _load("mechanism_validation")
+    header, rows = _derived_e2_table()
+    assert header[:6] == [
+        "阶段", "阶段化易感性", "恒定易感性", "易感性之比", "效力比", "效力比 SD",
+    ]
+    assert header[6] == "易感性比/效力比", "末列不能退回误导性的“放大倍数”"
+    assert "放大倍数" not in header
+
+    first = data["e2"]["per_stage"][0]
+    row = rows[0]
+    assert row[0] == first["stage"]
+    assert row[2] == _render(first["constant_openness"], 4)
+    assert row[3] == _render(first["openness_ratio"], 4)
+    assert row[4] == f"**{_render(first['observed_ratio'], 3)}**"
+    assert row[5] == _render(first["observed_ratio_sd"], 3)
+    assert row[2] != row[3], "恒定易感性与易感性之比不能是同一个数"
+
+
 # ── 2. README 引用的数字必须存在于结果 JSON ──────────────────────────────
 
 
