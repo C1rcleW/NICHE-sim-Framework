@@ -369,13 +369,19 @@ def _api_run_impl(cfg: SimConfig) -> JSONResponse:
     # 先建立随机数上下文：这样智能体初始化与后续演化都来自同一条可复现的随机流
     sim = Simulation(env, scheduler=Scheduler('sequential'), seed=cfg.seed)
 
-    for fam in cfg.families:
+    for family_index, fam in enumerate(cfg.families):
         hh = Household(name=f"{fam.name} Household", environment=env)
         env.add_agent(hh)
-        for m in fam.members:
-            # exclude_none：personality=None 表示"未指定"，交给 FamilyMember 自己
-            # 生成；若原样传入会把 None 当成显式人格值。
-            member = FamilyMember(environment=env, **m.model_dump(exclude_none=True))
+        for member_index, m in enumerate(fam.members):
+            # exclude_none：personality=None 表示“未指定”，交给 FamilyMember
+            # 自己生成；若原样传入会把 None 当成显式人格值。
+            # Web 端不再让 Agent 自动生成 UUID：按家庭/成员序号派生稳定 ID，
+            # 同一配置跨运行可按 id 对齐同一成员（数值轨迹已由 seed 复现）。
+            member = FamilyMember(
+                environment=env,
+                agent_id=f"family-{family_index}-member-{member_index}",
+                **m.model_dump(exclude_none=True),
+            )
             hh.add_member(member)
 
     recorder = StateRecorder(record_agents=True)
@@ -390,12 +396,17 @@ def _api_run_impl(cfg: SimConfig) -> JSONResponse:
     )
     _run_store.publish(snapshot)
 
+    members = sum(1 for agent in env.get_agents() if isinstance(agent, FamilyMember))
+    households = sum(1 for agent in env.get_agents() if isinstance(agent, Household))
     return JSONResponse({
         'status': 'ok',
         'run_id': snapshot.run_id,
         'steps': cfg.steps,
-        'seed': cfg.seed,
+        # 回显 effective seed：显式 seed=None 时 Simulation 实际使用默认 42。
+        'seed': sim.seed,
         'agents': len(env.agents),
+        'members': members,
+        'households': households,
         'observations': len(snapshot.df),
     })
 
@@ -408,12 +419,25 @@ def _api_run_thread(cfg: SimConfig) -> JSONResponse:
 @app.post('/api/run')
 @_guard_endpoint('POST /api/run')
 async def api_run(cfg: SimConfig):
+    """运行仿真。
+
+    ``agents`` 是家庭+成员的智能体总数，``members`` / ``households`` 分别是
+    成员/家庭计数；``seed`` 回显 Simulation 实际使用的 effective seed。
+    Web 成员 ID 按家庭/成员序号派生，同一配置跨运行稳定。
+    """
     return await asyncio.to_thread(_api_run_thread, cfg)
 
 
 @app.get('/api/data')
 @_guard_endpoint('GET /api/data')
-async def api_data(run_id: str | None = None):
+async def api_data(run_id: str | None = None, full_precision: bool = False):
+    """返回一次运行的数据。
+
+    ``full_precision=true`` 返回未舍入的原始浮点（与拟合器使用的 ``snapshot.df``
+    一致），供外部导出后自行拟合；默认仍做 4 位小数展示投影。响应中的
+    ``precision`` 字段标明当前口径。``agents`` 是成员描述列表（前端兼容键），
+    ``members`` / ``households`` 分别是成员/家庭计数。
+    """
     snapshot, error = _resolve_run(run_id)
     if error is not None:
         return error
@@ -421,6 +445,7 @@ async def api_data(run_id: str | None = None):
     env, source_df, recorder = snapshot.env, snapshot.df, snapshot.recorder
 
     agents = []
+    household_count = 0
     for a in env.get_agents():
         if isinstance(a, FamilyMember):
             agents.append({
@@ -429,11 +454,14 @@ async def api_data(run_id: str | None = None):
                 'role': a.get_attribute('role'),
                 'age': round(a.get_attribute('age'), 1),
             })
+        elif isinstance(a, Household):
+            household_count += 1
 
     df = source_df.copy()
-    for c in df.columns:
-        if pd.api.types.is_float_dtype(df[c]):
-            df[c] = df[c].round(4)
+    if not full_precision:
+        for c in df.columns:
+            if pd.api.types.is_float_dtype(df[c]):
+                df[c] = df[c].round(4)
 
     # 缺失值一律传 null，不再 fillna(0)：
     # Household 行没有 state_happiness 等成员状态列，填 0 会让前端聚合值
@@ -445,10 +473,13 @@ async def api_data(run_id: str | None = None):
     return JSONResponse({
         'run_id': snapshot.run_id,
         'agents': agents,
+        'members': len(agents),
+        'households': household_count,
         'columns': list(df.columns),
         'data': records,
         'statistics': statistics.to_dict(orient='records'),
         'steps': int(df['time'].max()) if 'time' in df.columns else 0,
+        'precision': 'full' if full_precision else 'display',
     })
 
 

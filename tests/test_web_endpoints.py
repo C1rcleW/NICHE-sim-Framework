@@ -164,15 +164,21 @@ def test_guard_maps_value_error_to_400():
         asyncio.run(passthrough())
 
 
-# ── 成功路径：字段与 null 语义保持不变 ──────────────────────────────────────
+# ── 成功路径：字段契约与 null 语义 ──────────────────────────────────────────
 
-def test_success_payload_fields_unchanged(client):
+def test_success_payload_fields_contract(client):
     run = client.post("/api/run", json={"steps": 20})
     assert run.status_code == 200, run.text
-    assert set(run.json()) == {"status", "run_id", "steps", "seed", "agents", "observations"}
+    assert set(run.json()) == {
+        "status", "run_id", "steps", "seed", "agents", "members", "households", "observations",
+    }
 
     data = client.get("/api/data")
-    assert set(data.json()) == {"run_id", "agents", "columns", "data", "statistics", "steps"}
+    assert set(data.json()) == {
+        "run_id", "agents", "members", "households", "columns", "data",
+        "statistics", "steps", "precision",
+    }
+    assert data.json()["precision"] == "display"
     assert client.get("/api/niche").json().keys() == {"run_id", "niches"}
     assert client.get("/api/network").json().keys() == {"run_id", "networks"}
 
@@ -183,6 +189,65 @@ def test_success_payload_fields_unchanged(client):
     # null 契约：Household 行没有成员状态，成员行没有 household 状态（不是 0）
     assert all(r["state_happiness"] is None for r in households)
     assert all(r["state_total_income"] is None for r in members)
+
+
+def test_run_echoes_effective_seed_when_null(client):
+    """显式 seed=null 时响应必须回显 Simulation 实际使用的默认 42。"""
+    null_seed = client.post("/api/run", json={"steps": 1, "seed": None})
+    assert null_seed.status_code == 200, null_seed.text
+    assert null_seed.json()["seed"] == 42
+
+    explicit = client.post("/api/run", json={"steps": 1, "seed": 7})
+    assert explicit.status_code == 200, explicit.text
+    assert explicit.json()["seed"] == 7
+
+
+def test_member_ids_are_stable_across_same_config_runs(client):
+    """同一配置/seed 两次运行必须能给同一成员稳定 ID（不再每次 UUID）。"""
+    payload = {"steps": 2, "seed": 123}
+    first = client.post("/api/run", json=payload)
+    assert first.status_code == 200, first.text
+    first_agents = client.get("/api/data").json()["agents"]
+
+    second = client.post("/api/run", json=payload)
+    assert second.status_code == 200, second.text
+    second_agents = client.get("/api/data").json()["agents"]
+
+    assert [(a["id"], a["name"], a["role"]) for a in first_agents] == [
+        (a["id"], a["name"], a["role"]) for a in second_agents
+    ]
+    assert all(a["id"].startswith("family-") for a in first_agents), first_agents
+
+
+def test_agent_and_member_counts_are_consistent(client):
+    run = client.post("/api/run", json={"steps": 1}).json()
+    data = client.get("/api/data").json()
+
+    assert run["members"] == data["members"] == len(data["agents"])
+    assert run["households"] == data["households"] >= 2
+    assert run["agents"] == run["members"] + run["households"]
+
+
+def test_full_precision_export_keeps_raw_floats(client):
+    """默认是 4 位展示投影；full_precision=true 返回与拟合器一致的原始浮点。"""
+    assert client.post("/api/run", json={"steps": 3}).status_code == 200
+    display = client.get("/api/data").json()
+    full = client.get("/api/data?full_precision=true").json()
+
+    assert display["precision"] == "display"
+    assert full["precision"] == "full"
+    assert full["columns"] == display["columns"]
+
+    found = False
+    for display_row, full_row in zip(display["data"], full["data"], strict=True):
+        for key, value in full_row.items():
+            if isinstance(value, float) and abs(value - round(value, 4)) > 1e-12:
+                assert display_row[key] == pytest.approx(round(value, 4), abs=1e-12)
+                found = True
+                break
+        if found:
+            break
+    assert found, "测试数据中没有超过 4 位小数的浮点值，无法验证全精度"
 
 
 def test_missing_simulation_still_returns_400(client):
