@@ -691,6 +691,36 @@ async function scenarioFitChartUsesOnlyMappedStates() {
   check(!(plot.layout.yaxis && plot.layout.yaxis.range), 'Y 轴不再固定为 [0,1]');
 }
 
+async function scenarioTimeSeriesRangeCoversOutOfUnitStates() {
+  console.log('\n== 场景 T1：时间序列 Y 轴不裁切负值与 >1 收入 ==');
+  const { sandbox, context, plots } = loadDashboard(() => ({}));
+  const data = {
+    agents: [],
+    columns: ['agent_id', 'time', 'state_influence_received', 'state_total_income', 'state_happiness'],
+    data: [
+      { agent_id: 'h', time: 0, state_influence_received: -0.2, state_total_income: 1.4, state_happiness: null },
+      { agent_id: 'h', time: 1, state_influence_received: -0.1, state_total_income: 1.6, state_happiness: null },
+      { agent_id: 'm', time: 0, state_influence_received: null, state_total_income: null, state_happiness: 0.6 },
+      { agent_id: 'm', time: 1, state_influence_received: null, state_total_income: null, state_happiness: 0.7 },
+    ],
+    steps: 1,
+  };
+  vm.runInContext(`simData = ${JSON.stringify(data)};`, context);
+  sandbox.buildTimeSeries();
+
+  const plot = plots.filter((p) => p.id === 'chartTimeSeries').pop();
+  check(!!plot, '时间序列图已绘制');
+  if (!plot) return;
+  const range = plot.layout.yaxis.range;
+  check(Array.isArray(range) && range[0] < -0.2, '负 influence_received 不被裁切', JSON.stringify(range));
+  check(Array.isArray(range) && range[1] > 1.6, '>1 household income 不被裁切', JSON.stringify(range));
+
+  const influence = plot.traces.find((trace) => trace.name === 'influence_received');
+  const income = plot.traces.find((trace) => trace.name === 'total_income');
+  check(!!influence && influence.y.some((value) => value < 0), '负值进入轨迹数据', JSON.stringify(influence && influence.y));
+  check(!!income && income.y.some((value) => value > 1), '>1 收入进入轨迹数据', JSON.stringify(income && income.y));
+}
+
 (async () => {
   verifyTemplateIds();
   await scenarioAllDisabled();
@@ -705,6 +735,7 @@ async function scenarioFitChartUsesOnlyMappedStates() {
   await scenarioNicheFallsBackWhenSocialMissing();
   await scenarioFitContextIsInvalidated();
   await scenarioFitChartUsesOnlyMappedStates();
+  await scenarioTimeSeriesRangeCoversOutOfUnitStates();
   console.log('');
   if (failures.length) {
     console.log(`结果：失败 ${failures.length} 项 -> ${JSON.stringify(failures)}`);

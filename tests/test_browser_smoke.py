@@ -86,6 +86,12 @@ def test_real_browser_dashboard_flow(dashboard_url: str) -> None:
             expect(page.locator("#statusText")).to_have_text(
                 "Simulation complete", timeout=30_000,
             )
+            # 默认运行中 state_influence_received 为负；Y 轴固定 [0,1] 会把它裁掉。
+            y_range = page.evaluate(
+                "() => { const el = document.getElementById('chartTimeSeries');"
+                " return el && el.layout && el.layout.yaxis ? el.layout.yaxis.range : null; }"
+            )
+            assert y_range and y_range[0] < 0, f"时间序列 Y 轴裁切了负值：{y_range}"
             expect(page.locator(".agent-chip")).to_have_count(5)
             expect(page.locator("#tab-charts")).to_be_visible()
 
