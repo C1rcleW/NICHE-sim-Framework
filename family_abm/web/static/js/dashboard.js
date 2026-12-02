@@ -809,6 +809,27 @@ function buildCharts() {
   buildNicheChart();
 }
 
+// 时间序列的 Y 轴范围必须由数据决定：influence_received 可为负，
+// household total_income 在收入支持较大时可超过 1。固定 [0,1] 会裁切真实动态。
+function paddedYRange(traces) {
+  let min = Infinity;
+  let max = -Infinity;
+  traces.forEach(trace => {
+    (trace.y || []).forEach(value => {
+      if (!Number.isFinite(value)) return;
+      if (value < min) min = value;
+      if (value > max) max = value;
+    });
+  });
+  if (!Number.isFinite(min) || !Number.isFinite(max)) return undefined;
+  if (min === max) {
+    min -= 0.05;
+    max += 0.05;
+  }
+  const pad = (max - min) * 0.05;
+  return [min - pad, max + pad];
+}
+
 function buildTimeSeries() {
   if (!hasPlotly()) {
     showPlotlyFailure('chartTimeSeries');
@@ -843,7 +864,8 @@ function buildTimeSeries() {
 
   Plotly.newPlot('chartTimeSeries', traces, {
     ...CHART_THEME, title: t('chart.agent_series'),
-    xaxis: { title: t('chart.time') }, yaxis: { title: t('chart.value'), range: [0, 1] },
+    xaxis: { title: t('chart.time') },
+    yaxis: { title: t('chart.value'), range: paddedYRange(traces) },
   }, { responsive: true });
 }
 
