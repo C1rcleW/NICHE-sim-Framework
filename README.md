@@ -516,6 +516,10 @@ python tools/export_research_md.py
 CI 在 Python 3.10 / 3.12 / 3.13（Ubuntu）与 3.12（Windows）上运行测试，
 额外执行前端行为与 Chromium 冒烟测试，并做一次"构建 wheel → 干净环境安装 → 冒烟验证"。
 
+> **sdist 范围**：源码分发包只包含可安装的运行时源码与必要文档；
+> `tests/`、`examples/`、`experiments/`、`tools/`、`baseline/` 只随源码仓库分发。
+> 完整测试请在仓库内运行（见上），不要期望从 sdist 解包后执行 `pytest tests/`。
+
 **改动的两条约定**：
 1. 任何影响默认行为的改动都要重跑 `tools/baseline.py --check`，并在提交信息里说明差异。
 2. 新增机制请附可证伪的检验（参照 `experiments/mechanism_validation.py` 的形式）。
