@@ -17,6 +17,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import zipfile
 from pathlib import Path
 
@@ -47,6 +48,20 @@ OPTIONAL_DEPS = {"networkx": "viz"}
 # LICENSE 是必需的：pyproject 的 license-files 指向它，缺了会让构建在
 # 干净环境下取不到授权文件（本地恰好有才没暴露）。
 BUILD_INPUTS = ["family_abm", "pyproject.toml", "setup.py", "README.md", "LICENSE"]
+# sdist 冒烟需要 MANIFEST 与仓库里的测试/开发目录一起参与构建，
+# 才能验证 MANIFEST.in 真的把 tests/、examples/ 等 prune 掉了。
+SDIST_EXTRA_INPUTS = [
+    "MANIFEST.in",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "CITATION.cff",
+    "docs/R0-研究决策记录.md",
+    "tests",
+    "examples",
+    "experiments",
+    "tools",
+    "baseline",
+]
 
 
 def _load_pyproject() -> dict:
@@ -80,6 +95,24 @@ def _stage_sources(destination: Path) -> Path:
         if source.is_dir():
             shutil.copytree(source, target, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         else:
+            shutil.copy2(source, target)
+    return destination
+
+
+def _stage_sdist_sources(destination: Path) -> Path:
+    """在 wheel 构建输入之外，带上 sdist 清单与测试/开发目录。
+
+    带上 tests/examples/experiments/tools/baseline 是为了真正验证
+    ``MANIFEST.in`` 的 prune 规则；sdist 构建后这些目录必须不存在。
+    """
+    _stage_sources(destination)
+    for name in SDIST_EXTRA_INPUTS:
+        source = REPO_ROOT / name
+        target = destination / name
+        if source.is_dir():
+            shutil.copytree(source, target, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        else:
+            target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, target)
     return destination
 
@@ -248,6 +281,35 @@ def built_dist(tmp_path_factory: pytest.TempPathFactory) -> dict:
     return {"wheel": wheel, "target": target, "stage": stage, "preexisting": preexisting}
 
 
+@pytest.fixture(scope="module")
+def built_sdist(tmp_path_factory: pytest.TempPathFactory) -> dict:
+    """构建并解包 sdist；构建工具缺失时 skip。"""
+    stage = _stage_sdist_sources(tmp_path_factory.mktemp("sdist_src"))
+    out_dir = tmp_path_factory.mktemp("sdist_dist")
+    result = _run([sys.executable, "-m", "build", "--sdist", "--outdir", str(out_dir), str(stage)])
+    if result.returncode != 0:
+        message = (result.stderr or result.stdout or "").strip()
+        if "No module named" in message:
+            pytest.skip(f"环境缺少构建工具：{message.splitlines()[-1]}")
+        pytest.fail(f"sdist 构建失败：\n{message[-2000:]}")
+
+    archives = sorted(out_dir.glob("*.tar.gz"))
+    assert archives, "构建未产生 sdist"
+    archive = archives[0]
+    extract_dir = tmp_path_factory.mktemp("sdist_extract")
+    with tarfile.open(archive) as handle:
+        try:
+            handle.extractall(extract_dir, filter="data")
+        except TypeError:  # Python <3.12
+            handle.extractall(extract_dir)
+        names = handle.getnames()
+
+    roots = {name.split("/", 1)[0] for name in names if "/" in name}
+    assert len(roots) == 1, f"sdist 顶层目录异常：{roots}"
+    root = extract_dir / roots.pop()
+    return {"archive": archive, "extract": root, "names": names}
+
+
 def test_build_does_not_pollute_repository(built_dist: dict) -> None:
     """构建必须在临时拷贝里进行，不得在仓库根**新增**构建产物。
 
@@ -291,6 +353,49 @@ def test_wheel_metadata_declares_dependencies(built_dist: dict) -> None:
     for name in REQUIRED_RUNTIME_DEPS:
         pattern = re.compile(rf"^Requires-Dist: {re.escape(name)}([><=;\s]|$)", re.MULTILINE)
         assert pattern.search(metadata), f"wheel METADATA 未声明 {name}"
+
+
+def _sdist_rel_names(built_sdist: dict) -> list[str]:
+    return [name.split("/", 1)[1] for name in built_sdist["names"] if "/" in name]
+
+
+def test_sdist_excludes_tests_and_dev_directories(built_sdist: dict) -> None:
+    """sdist 只含运行时源码；tests 与测试依赖目录必须被 MANIFEST.in prune 掉。"""
+    names = _sdist_rel_names(built_sdist)
+    for prefix in ("tests/", "examples/", "experiments/", "tools/", "baseline/"):
+        offenders = [name for name in names if name.startswith(prefix)]
+        assert not offenders, f"sdist 仍包含 {prefix}：{offenders[:5]}"
+    assert not (built_sdist["extract"] / "tests").exists()
+
+    for probe in (
+        "family_abm/__init__.py",
+        "family_abm/web/templates/index.html",
+        "family_abm/web/static/js/dashboard.js",
+        "pyproject.toml",
+        "setup.py",
+        "README.md",
+        "LICENSE",
+        "CHANGELOG.md",
+        "CONTRIBUTING.md",
+        "CITATION.cff",
+        "docs/R0-研究决策记录.md",
+    ):
+        assert probe in names, f"sdist 缺少 {probe}"
+
+
+def test_sdist_extracted_copy_imports(built_sdist: dict) -> None:
+    """解包 sdist 后应能直接导入包并加载 Web 应用（不依赖仓库内 tests/tools）。"""
+    result = _run(
+        [
+            sys.executable, "-X", "utf8", "-c",
+            "import family_abm; from family_abm.web.app import app; "
+            "print(family_abm.__version__); print(app.title)",
+        ],
+        cwd=built_sdist["extract"],
+    )
+    assert result.returncode == 0, f"sdist 解包后导入失败：\n{result.stdout}\n{result.stderr}"
+    assert _load_pyproject()["project"]["version"] in result.stdout
+    assert "Family ABM Dashboard" in result.stdout
 
 
 def test_installed_copy_starts_web_app(built_dist: dict) -> None:
