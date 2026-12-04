@@ -52,13 +52,17 @@ python examples/fitting_viz_demo.py     # 拟合 + 可视化
 
 开发模式请用 `pip install -e ".[dev]"`（可编辑安装，含测试依赖）。
 
+> `examples/fitting_viz_demo.py` 的网络图需要可选 `[viz]` extra
+> （`pip install "family_abm[viz]"`）；未安装时示例会打印提示并跳过该图。
+
 ---
 
 ## 实验结果
 
 四项机制检验与一轮参数敏感性分析的完整结果见
 [`docs/experiments.md`](docs/experiments.md)（从 `experiments/results/*.json`
-自动派生，数字经测试与结果文件强制一致）。参数含义与检验设计见设计文档。
+自动派生）。README、研究设计与派生表中的关键数字由 `tests/test_experiment_numbers.py`
+和 `tests/test_research_doc_numbers.py` 对结果 JSON 强制校验。参数含义与检验设计见设计文档。
 
 > 结果基线：机制验证与敏感性分析均为 **6 个种子**（1000–1005）、300 步。
 > 种子数是结论的一部分——`paired_noise` 用系综内标准差估计，小 n 会低估噪声、
@@ -480,8 +484,9 @@ sim = Simulation(env, scheduler=Scheduler("random_activation"))
 - **`FeatureExtractor` 的缺失值处理**：`extract_features` 不填 0，按完整案例丢弃
   特征列或目标含 `NaN` 的行（X/y 同一掩码对齐）。宽表里的 `NaN` 表示"该 agent
   类型没有这个状态"，填 0 会伪造观测与监督信号；如需保留全部行请自行插补。
-- **ODE 拟合的适用性**：`wellbeing` 模型对 ABM 数据的拟合优度不高（R² 约 0.4），
-  说明该模型结构与 ABM 的状态动力学并不吻合；报告结果时请勿把 R² 当作模型正确性的证据。
+- **ODE 拟合的适用性**：`wellbeing` 对**默认 120 步 Dashboard 聚合轨迹**的 robust
+  拟合 R²≈0.89；单成员约 0.76–0.87。R² 是 in-sample 拟合指标，不是模型正确性证据；
+  不同窗口/条件下差异很大（可约性实验中 C1/C2 的成年窗口仅约 0.02–0.03）。
   此外 `wellbeing` 的 `p` 与 `income` 只以乘积 `p·income` 出现，二者无法分别确定。
 - **影响量的应用是顺序式的**：影响量在每步开始前按步初状态预计算（因此不依赖调度
   顺序），但在成员 `step()` 中按调度顺序累加，故"同一步内谁先被更新"仍会带来微小差异。

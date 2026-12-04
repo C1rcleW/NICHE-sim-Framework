@@ -66,13 +66,16 @@ def q(text: str) -> str:
     return output
 
 
-def _write_rich(paragraph, text: str, size: float = 9.5, mono: bool = False) -> None:
+def _write_rich(paragraph, text: str, size: float = 9.5, mono: bool = False,
+                convert_quotes: bool = True) -> None:
     """写入文本并渲染 **粗体** 标记。
 
     正文里用 ** 标注需要强调的内容（便于书写与阅读），
     但 DOCX 不识别它——必须转成真正的 bold run，否则会原样显示星号。
+    ``convert_quotes=False`` 用于代码命令：命令里的 ASCII 引号必须保留，
+    否则 ``pip install -e ".[dev]"`` 会变成中文角括号而无法执行。
     """
-    content = q(text)
+    content = q(text) if convert_quotes else text
     segments = content.split("**")
     for index, segment in enumerate(segments):
         if not segment:
@@ -674,7 +677,7 @@ def build() -> Document:
     document.add_heading("附录 A  复现方式", level=1)
     body(document, '全部代码与实验脚本位于项目仓库，可按以下命令复现：')
     for command in [
-        "pip install -e .",
+        'pip install -e ".[dev]"                         # 含测试依赖',
         "python -m family_abm.web                       # 启动交互式仪表板",
         "python experiments/mechanism_validation.py     # 四项机制检验（E1–E4）",
         "python experiments/sensitivity_analysis.py --seeds 6  # 参数敏感性分析（阶段分箱随平移）",
@@ -682,7 +685,7 @@ def build() -> Document:
         "python -m pytest tests/                        # 全部自动化检验",
     ]:
         paragraph = document.add_paragraph(style="No Spacing")
-        _write_rich(paragraph, command, mono=True)
+        _write_rich(paragraph, command, mono=True, convert_quotes=False)
     body(document, '结果数据与图表见 experiments/results/ 目录（JSON 结构化结果 + PNG 图）。')
 
     document.add_heading("附录 B  工程验证记录", level=1)
