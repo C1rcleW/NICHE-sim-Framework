@@ -36,6 +36,7 @@ def build_preamble(version: str) -> str:
     """
     mech = _load_results("mechanism_validation")
     sens = _load_results("sensitivity_analysis")
+    red = _load_results("life_stage_reducibility")
     e2, e3, e4 = mech["e2"], mech["e3"], mech["e4"]
     seeds = len(mech["seeds"])
 
@@ -53,8 +54,18 @@ def build_preamble(version: str) -> str:
         lines.append(f"| {claim} | {tally} | {'稳健' if ok else '**不稳健**'} |")
     upper = sens["summary"].get("clean_upper_bound_range") or []
     upper_text = f"{upper[0]:g}–{upper[-1]:g}" if len(upper) >= 2 else "—"
+    full_text = "、".join(
+        f"{code}={condition['reducibility']['full']['r_squared']:.3f}"
+        for code, condition in red["conditions"].items()
+    )
+    weak_text = "；".join(
+        f"{item['condition']} {item['window']}={item['r_squared']:.3f}"
+        for item in red.get("weak_fit_windows") or []
+    ) or "无"
 
-    return f"""## 研究问题
+    return f"""## {version}
+
+## 研究问题
 
 家庭内部的代际影响强度随子代发展阶段系统性下降。这种变化如何影响子代的长期结果？
 含有时变影响系数的家庭动力学，能否被低维方程刻画？
@@ -87,8 +98,9 @@ def build_preamble(version: str) -> str:
 - 影响是**单向下行**的：只实现"年长成员影响年幼成员"，配偶互影响、同伴影响未建模
 - 参数部分来自理论解读而非实证测量；定性结论已通过敏感性分析证明稳健，
   但定量门槛依赖参数
-- **一个否定的结果**：含有时变影响系数的家庭聚合动力学，无法被单一常系数
-  微分方程刻画
+- **可约性的条件性结果**：{len(red['seeds'])} 个种子、固定 income、确定性+随机多起点下，
+  全窗口中位 R² 为 {full_text}；H1/H2 均不成立，弱拟合窗口为 {weak_text}。
+  不能把“常系数 ODE 无法刻画”作为无条件结论。
 
 完整清单见 [README 的「说明与限制」]({REPO_URL}#说明与限制)
 与 [CHANGELOG]({REPO_URL}/blob/main/CHANGELOG.md)。

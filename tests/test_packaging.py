@@ -355,6 +355,27 @@ def test_wheel_metadata_declares_dependencies(built_dist: dict) -> None:
         assert pattern.search(metadata), f"wheel METADATA 未声明 {name}"
 
 
+def test_built_artifact_versions_match_pyproject(built_dist: dict, built_sdist: dict) -> None:
+    """源码版本必须与 wheel/sdist 产物版本一致（tag/Release 由 I-11 发布时再校验）。"""
+    version = _load_pyproject()["project"]["version"]
+    assert f"family_abm-{version}" in built_dist["wheel"].name
+    assert f"family_abm-{version}" in built_sdist["archive"].name
+    roots = {name.split("/", 1)[0] for name in built_sdist["names"] if "/" in name}
+    assert roots == {f"family_abm-{version}"}, roots
+
+    with zipfile.ZipFile(built_dist["wheel"]) as archive:
+        metadata_name = next(n for n in archive.namelist() if n.endswith("METADATA"))
+        metadata = archive.read(metadata_name).decode("utf-8")
+    assert f"Version: {version}" in metadata
+
+
+def test_wheel_contains_intervention_layer(built_dist: dict) -> None:
+    """0.2.0 起干预编排层必须进入 wheel，避免“同版本不同代码”。"""
+    with zipfile.ZipFile(built_dist["wheel"]) as archive:
+        names = archive.namelist()
+    assert "family_abm/core/interventions.py" in names, "wheel 缺少干预编排层"
+
+
 def _sdist_rel_names(built_sdist: dict) -> list[str]:
     return [name.split("/", 1)[1] for name in built_sdist["names"] if "/" in name]
 
@@ -369,6 +390,7 @@ def test_sdist_excludes_tests_and_dev_directories(built_sdist: dict) -> None:
 
     for probe in (
         "family_abm/__init__.py",
+        "family_abm/core/interventions.py",
         "family_abm/web/templates/index.html",
         "family_abm/web/static/js/dashboard.js",
         "pyproject.toml",

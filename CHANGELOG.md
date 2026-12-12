@@ -6,20 +6,52 @@
 版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 `0.x` 阶段的次版本号可能包含不兼容改动。
 
-## [Unreleased]
+## [0.2.0] — 2026-12-12
+
+研究测量口径与工程体验发布。**D1–D6 的默认模型行为不重做**：影响公式、家庭经济
+压力时序、收入归一化与成年易感性记录仍沿用 R0 的 0.1.x 定义；本次重点是干预编排层、
+实验可复核性、Web 数据可复现性与发布卫生。`0.x` API 可包含不兼容新增/语义修正。
 
 ### 新增
 
 - **微观干预工程层（Phase 1）**：`Intervention` schema、`InterventionRegistry`、
   固定阶段 hooks、干预审计，以及 `StateRecorder` 的干预审计导出。
   默认无干预路径与基线不变；未内置具体干预类型或家庭生命周期事件。
-- **R0 0.1.x 冻结**：D1–D6 已明确为 0.1.x 研究口径，见
-  `docs/R0-研究决策记录.md`；不重跑或覆盖已发布实验与基线。
 
-### 测试
+### 研究口径与结果
 
-- 非 packaging 204 项、packaging 16 项；Node 行为与浏览器冒烟通过；
-  `tools/baseline.py --check` 与基线一致。
+- **影响机制语义**：关系类型改用家庭角色词表并在 `Household.add_member` 拒绝未知值；
+  成年存量衰减与 `role_switch` 解耦，`share` 始终按未成年成员数分摊。默认路径与
+  基线不变，C1/C2 消融语义被明确。
+- **机制验证**：E2 改为同一 seed 内先求阶段比值再平均；E1 覆盖全部 7 个阶段（婴儿期
+  按阶段起点检验）；E3 分开报告机制饱和与边界钳位。
+- **敏感性**：默认 6 个种子；P2/P3 按 `stage_shift_years` 平移后的阶段分箱；显式输出
+  P2 失效组合；P5 改为成年 SNR>2，并报告 SNR 分布与 SNR>3 次要通过率。
+- **可约性**：固定 `income=1.0`，使用确定性起点 + `fit_robust` 随机多起点、3 个种子；
+  H1/H2 均不成立，旧的无条件“不可约”结论改为条件性结果：C1/C2 成年窗口仍弱拟合，
+  C2/C3 全窗口中位 R² 反而高于 C1。
+- **文档收口**：README、研究设计 DOCX/Markdown 与派生表同步；新增研究设计数字/命令守卫。
+
+### Web / API
+
+- Web 成员 `agent_id` 按家庭/成员序号稳定派生；`/api/run` 回显 effective seed，
+  并新增 `members` / `households` 计数。
+- `/api/data?full_precision=true` 返回未舍入原始浮点与 `precision` 字段；默认仍为
+  4 位展示投影。
+- 时间序列 Y 轴按数据自动缩放，负 `influence_received` 与 >1 household 收入不再裁切。
+
+### 打包与测试
+
+- sdist 排除 `tests/`、`examples/`、`experiments/`、`tools/`、`baseline/`，并新增
+  sdist 内容/解包导入冒烟；wheel 内容不变。
+- 新增 API 契约、E2 派生表语义、研究设计数字/命令与 reducibility 拟合口径测试。
+- 完整 pytest（含 packaging）、Node 行为、浏览器冒烟、Ruff 与基线检查通过。
+
+### 升级说明
+
+- `/api/run` / `/api/data` 新增字段；`seed` 回显实际使用的 effective seed；
+  Web 成员 ID 由 UUID 改为稳定派生值，依赖旧 UUID 的外部脚本需改用响应中的 ID。
+- sdist 不再包含测试/开发目录；完整测试请在源码仓库运行。
 
 ## [0.1.2.1] — 2026-11-15
 
