@@ -174,7 +174,7 @@ def build() -> Document:
 
     meta = document.add_paragraph()
     meta.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = meta.add_run("NICHE-sim 项目 · 研究设计文档 v1.0 · 对应软件版本 v0.1.2.1")
+    run = meta.add_run("NICHE-sim 项目 · 研究设计文档 v1.0 · 对应软件版本 v0.2.0")
     run.font.color.rgb = RGBColor(0x60, 0x60, 0x60)
     _set_run_font(run, size=10)
 
@@ -306,7 +306,7 @@ def build() -> Document:
     body(document,
          '需要如实说明：0.1.2 的公开文档曾使用不含「1/未成年成员数」与来源归一化的乘积式；'
          '当前代码采用上式。R0 已将当前归一化口径冻结为 0.1.x 的研究定义，'
-         '早期乘积式留待 0.2.0 评估；详见仓库 docs/R0-研究决策记录.md。')
+         '早期乘积式留待 0.3.0 评估；详见仓库 docs/R0-研究决策记录.md。')
 
     document.add_heading("4.3 易感性的阶段结构", level=2)
     body(document,

@@ -18,7 +18,7 @@
 >
 > **R0 研究决策记录**：[`docs/R0-研究决策记录.md`](docs/R0-研究决策记录.md)。
 > 0.1.x 已冻结当前影响公式、经济压力时点、收入归一化与拟合边界；这些是明确选择，
-> 不是未处理缺陷。乘积式与归一化重做留待 0.2.0 单独评估。
+> 不是未处理缺陷。乘积式与归一化重做留待 0.3.0 单独评估。
 
 ---
 
@@ -240,9 +240,9 @@ plot_fit_diagnostics(df, fitter)
 `FeatureExtractor.extract_features()` **不填 0**：它按完整案例过滤，X 与 y 用同一
 掩码对齐。填 0 会把"该 agent 没有这个状态"伪造成真实观测——这正是宽表保留 NaN 的原因。
 
-### 微观干预工程层（Phase 1，main / 未发布）
+### 微观干预工程层（Phase 1）
 
-> 该层位于 `main`，尚未进入 0.1.2.1 wheel；安装 0.1.2.1 的用户看不到这些 API。
+> 该层已包含在 0.2.0 wheel 中。
 
 干预是显式、可调度、可审计的对象；没有干预时默认动力学与基线不变。
 Phase 1 只提供编排层，不内置具体干预类型或家庭生命周期事件。
@@ -333,7 +333,7 @@ Happiness 6 ／ Noise 1 ／ Influence 6（含两个政策杠杆与两个形状�
 - **关系权重**取自 `Relationship.influence_weight()`（信任、权力、情感）并扣除冲突
 - **来源养育能力**是成年成员的 `influence` 存量，随持续投入缓慢衰减
 - **来源健康**参与来源间的相对加权；在单来源或同质来源时，其绝对大小不改变影响量
-- 该归一化口径已于 R0 记录中冻结为 0.1.x 的研究定义；早期乘积式留待 0.2.0
+- 该归一化口径已于 R0 记录中冻结为 0.1.x 的研究定义；早期乘积式留待 0.3.0
   单独评估，见 [`docs/R0-研究决策记录.md`](docs/R0-研究决策记录.md)
 
 **易感性借用埃里克森心理社会发展阶段**，随年龄阶梯下降，阶段边界处线性过渡
@@ -474,9 +474,9 @@ sim = Simulation(env, scheduler=Scheduler("random_activation"))
 - **小生境空间维度不完整**：`social` 维度依赖 `social_capital`，目前只有 `Household` 拥有该状态；
   `economic` 直接取收入值并截断到 `[0,1]`，未做归一化；Web 输出同时提供原始值与截断标记。
 - **0.1.x 影响口径已冻结**：采用“按未成年成员数分摊 + 来源归一化加权平均”；
-  这与早期文档的乘积式不同，但匹配当前 E1–E4、敏感性与基线。乘积式留待 0.2.0 评估。
+  这与早期文档的乘积式不同，但匹配当前 E1–E4、敏感性与基线。乘积式留待 0.3.0 评估。
 - **0.1.x 保留当前经济压力时序**：Household 与成员的步内先后关系可能带来首步压力差异；
-  首步视为 burn-in，不作政策解释。步前预计算与收入支持作用点留待 0.2.0。
+  首步视为 burn-in，不作政策解释。步前预计算与收入支持作用点留待 0.3.0。
 - **0.1.x 保留当前易感性记录**：成年成员不再接收影响，记录中的 `susceptibility`
   可能停在阈值前值；E2 成年早期行需按“边界帧”解读，不代表持续成年期效力。
 - **`resource_competition` 的默认边界可能病态**：部分数据上会返回
@@ -544,7 +544,7 @@ CI 在 Python 3.10 / 3.12 / 3.13（Ubuntu）与 3.12（Windows）上运行测试
   author = {C1rcleW},
   year   = {2026},
   url    = {https://github.com/C1rcleW/NICHE-sim-Framework},
-  note   = {Version 0.1.2.1}
+  note   = {Version 0.2.0}
 }
 ```
 
@@ -558,9 +558,9 @@ CI 在 Python 3.10 / 3.12 / 3.13（Ubuntu）与 3.12（Windows）上运行测试
 
 ## 版本
 
-当前版本 **0.1.2.1**。变更历史见 [CHANGELOG.md](CHANGELOG.md)，
+当前版本 **0.2.0**。变更历史见 [CHANGELOG.md](CHANGELOG.md)，
 发布产物见 [Releases](https://github.com/C1rcleW/NICHE-sim-Framework/releases)，
-本次发布说明见 [docs/release-notes-0.1.2.1.md](docs/release-notes-0.1.2.1.md)。
+本次发布说明见 [docs/release-notes-0.2.0.md](docs/release-notes-0.2.0.md)。
 
 引用本项目的规范格式见 [CITATION.cff](CITATION.cff)。
 
@@ -571,13 +571,13 @@ CI 在 Python 3.10 / 3.12 / 3.13（Ubuntu）与 3.12（Windows）上运行测试
 1. 同步更新 `pyproject.toml`、`family_abm/__init__.py`、`CITATION.cff`、
    `README.md`、研究设计生成器与产物，并在 `CHANGELOG.md` 记录变更
    （版本一致性由 `tests/test_release_consistency.py` 强制）
-2. 打 tag 并推送：`git tag -a v0.1.2.1 -m "..." && git push origin v0.1.2.1`
+2. 打 tag 并推送：`git tag -a v0.2.0 -m "..." && git push origin v0.2.0`
 3. CI 的 `release` job 自动构建 wheel 与 sdist、创建 Release 并附加产物
    （Release 不存在时自动创建；带 `-rc.1` 这类后缀的 tag 自动标记为 pre-release）
 4. 用工具生成结构化发布说明，粘贴到 Release 覆盖自动生成的正文：
 
    ```bash
-   python tools/extract_release_notes.py 0.1.2.1 docs/release-notes-0.1.2.1.md
+   python tools/extract_release_notes.py 0.2.0 docs/release-notes-0.2.0.md
    ```
 
 产物版本号与 tag 的一致性由 CI 强制校验，不一致会直接失败。
