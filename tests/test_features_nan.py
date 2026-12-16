@@ -238,3 +238,190 @@ def test_non_finite_feature_or_target_is_dropped() -> None:
     assert X.shape == (1, 1)
     assert y is not None and y.shape == (1,)
     assert np.isfinite(X).all() and np.isfinite(y).all()
+
+
+def _member_panel(points: list[tuple[int, float, float]]) -> StateRecorder:
+    """单个成员的 (time, happiness, stress) 轨迹；time 可以不连续。"""
+    recorder = StateRecorder(record_agents=True, record_environment=False)
+    recorder.agent_history.extend([
+        {"time": t, "agent_id": MEMBER, "agent_type": "FamilyMember", "alive": True,
+         "state_happiness": happiness, "state_stress": stress}
+        for t, happiness, stress in points
+    ])
+    return recorder
+
+
+def _mixed_gap_recorder() -> StateRecorder:
+    """5 个时间点 × (成员 + 家庭)；成员 t=2 的 stress 缺失（面板内的空档）。"""
+    happiness = [0.5, 0.6, 0.7, 0.8, 0.9]
+    stress = [0.1, 0.2, float("nan"), 0.4, 0.5]
+    recorder = StateRecorder(record_agents=True, record_environment=False)
+    for t in range(5):
+        recorder.agent_history.append({
+            "time": t, "agent_id": MEMBER, "agent_type": "FamilyMember", "alive": True,
+            "state_happiness": happiness[t], "state_stress": stress[t],
+        })
+        recorder.agent_history.append({
+            "time": t, "agent_id": HOUSEHOLD, "agent_type": "Household", "alive": True,
+            "state_total_income": 1.0 + t,
+        })
+    return recorder
+
+
+def test_transition_default_keeps_nan_on_mixed_panel() -> None:
+    """默认输出不变：混合面板保留 NaN，不填 0，也不丢行。"""
+    extractor = FeatureExtractor(make_recorder())
+    transitions = extractor.build_transition_dataset(lag=1)
+    assert list(transitions.columns) == [
+        "state_happiness_t", "state_happiness_t+1",
+        "state_stress_t", "state_stress_t+1",
+        "state_total_income_t", "state_total_income_t+1",
+        "agent_id", "time", "target_time",
+    ]
+    assert transitions["agent_id"].tolist() == [HOUSEHOLD, MEMBER]
+    household, member = transitions.iloc[0], transitions.iloc[1]
+    assert household[[
+        "state_happiness_t", "state_happiness_t+1", "state_stress_t", "state_stress_t+1",
+    ]].isna().all()
+    assert member[["state_total_income_t", "state_total_income_t+1"]].isna().all()
+    assert [household["state_total_income_t"], household["state_total_income_t+1"]] == [1.2, 1.3]
+    assert [member["state_happiness_t"], member["state_happiness_t+1"]] == [0.5, 0.6]
+    # 位置参数调用与既有调用方式保持兼容
+    pd.testing.assert_frame_equal(extractor.build_transition_dataset(None, 1), transitions)
+
+
+def test_complete_cases_keeps_only_pairs_finite_at_both_ends() -> None:
+    """开启后只保留起点与终点都是有限值的配对；列名与默认模式一致。"""
+    extractor = FeatureExtractor(make_recorder())
+    stress = extractor.build_transition_dataset(
+        state_columns=["state_stress"], lag=1, complete_cases=True,
+    )
+    assert len(stress) == 1
+    row = stress.iloc[0]
+    assert [row["agent_id"], row["time"], row["target_time"]] == [MEMBER, 0, 1]
+    assert [row["state_stress_t"], row["state_stress_t+1"]] == [0.3, 0.2]
+    default = extractor.build_transition_dataset(state_columns=["state_stress"], lag=1)
+    assert list(stress.columns) == list(default.columns)
+
+    both = extractor.build_transition_dataset(
+        state_columns=["state_happiness", "state_stress"], lag=1, complete_cases=True,
+    )
+    assert both["agent_id"].tolist() == [MEMBER]
+
+    income = extractor.build_transition_dataset(
+        state_columns=["state_total_income"], lag=1, complete_cases=True,
+    )
+    assert income["agent_id"].tolist() == [HOUSEHOLD]
+    assert [income.iloc[0]["state_total_income_t"], income.iloc[0]["state_total_income_t+1"]] == [1.2, 1.3]
+
+
+def test_complete_cases_without_state_columns_on_mixed_panel_is_empty() -> None:
+    """不传 state_columns 时混合面板没有任何配对满足全部列有限：返回空，不自动裁剪列。"""
+    transitions = FeatureExtractor(make_recorder()).build_transition_dataset(
+        lag=1, complete_cases=True,
+    )
+    assert transitions.empty
+
+
+def test_complete_cases_filters_after_pairing_across_a_gap() -> None:
+    """混合面板 + 空档：先配对再过滤，不会跨越缺失行伪造 (1 -> 3) 配对。"""
+    extractor = FeatureExtractor(_mixed_gap_recorder())
+    lag1 = extractor.build_transition_dataset(["state_stress"], lag=1, complete_cases=True)
+    assert lag1["agent_id"].tolist() == [MEMBER, MEMBER]
+    assert lag1["time"].tolist() == [0, 3]
+    assert lag1["target_time"].tolist() == [1, 4]
+    np.testing.assert_allclose(lag1["state_stress_t"], [0.1, 0.4])
+    np.testing.assert_allclose(lag1["state_stress_t+1"], [0.2, 0.5])
+    # 先丢缺失行再配对会伪造 (1 -> 3) 这一对
+    assert not ((lag1["time"] == 1) & (lag1["target_time"] == 3)).any()
+
+    lag2 = extractor.build_transition_dataset(["state_stress"], lag=2, complete_cases=True)
+    assert lag2["time"].tolist() == [1]
+    assert lag2["target_time"].tolist() == [3]
+    np.testing.assert_allclose(lag2["state_stress_t"], [0.2])
+    np.testing.assert_allclose(lag2["state_stress_t+2"], [0.4])
+
+    both = extractor.build_transition_dataset(
+        ["state_happiness", "state_stress"], lag=1, complete_cases=True,
+    )
+    assert both["time"].tolist() == [0, 3]
+    np.testing.assert_allclose(both["state_happiness_t"], [0.5, 0.8])
+    np.testing.assert_allclose(both["state_happiness_t+1"], [0.6, 0.9])
+
+
+def test_complete_case_rate_equals_finite_subset_without_imputation() -> None:
+    """完整案例比例 = 两端有限的配对数 / 全部配对数；不填充、不补 0。"""
+    extractor = FeatureExtractor(_mixed_gap_recorder())
+    default = extractor.build_transition_dataset(["state_stress"], lag=1)
+    strict = extractor.build_transition_dataset(["state_stress"], lag=1, complete_cases=True)
+    # 成员 4 对 + 家庭 4 对；只有 (0→1)、(3→4) 两端都有限
+    assert len(default) == 8
+    assert len(strict) == 2
+    assert len(strict) / len(default) == pytest.approx(0.25)
+    pair_cols = ["state_stress_t", "state_stress_t+1"]
+    finite = np.isfinite(default[pair_cols].to_numpy()).all(axis=1)
+    pd.testing.assert_frame_equal(strict, default.loc[finite].reset_index(drop=True))
+    assert strict[pair_cols].notna().all().all()
+    assert (strict[pair_cols] > 0).all().all()
+
+
+def test_complete_cases_drops_infinite_values() -> None:
+    inf = float("inf")
+    recorder = _member_panel([
+        (0, 0.5, 0.1), (1, 0.5, inf), (2, 0.5, 0.3), (3, 0.5, 0.4), (4, 0.5, -inf),
+    ])
+    extractor = FeatureExtractor(recorder)
+    assert len(extractor.build_transition_dataset(["state_stress"], lag=1)) == 4
+    strict = extractor.build_transition_dataset(["state_stress"], lag=1, complete_cases=True)
+    assert strict["time"].tolist() == [2]
+    assert strict["target_time"].tolist() == [3]
+    assert [strict.iloc[0]["state_stress_t"], strict.iloc[0]["state_stress_t+1"]] == [0.3, 0.4]
+
+
+def test_complete_cases_pairs_by_row_offset_when_a_time_row_is_absent() -> None:
+    """time=2 的行整行缺席：配对仍按行偏移（与默认一致），过滤发生在配对之后。"""
+    present = _member_panel([(0, 0.5, 0.1), (1, 0.5, 0.2), (3, 0.5, 0.3), (4, 0.5, 0.4)])
+    extractor = FeatureExtractor(present)
+    default = extractor.build_transition_dataset(["state_stress"], lag=1)
+    strict = extractor.build_transition_dataset(["state_stress"], lag=1, complete_cases=True)
+    assert default["target_time"].tolist() == [1, 3, 4]
+    pd.testing.assert_frame_equal(strict, default)
+
+    holes = _member_panel([(0, 0.5, 0.1), (1, 0.5, 0.2), (3, 0.5, float("nan")), (4, 0.5, 0.4)])
+    strict_holes = FeatureExtractor(holes).build_transition_dataset(
+        ["state_stress"], lag=1, complete_cases=True,
+    )
+    assert strict_holes["time"].tolist() == [0]
+    assert strict_holes["target_time"].tolist() == [1]
+
+
+def test_complete_cases_tail_pairs_follow_lag() -> None:
+    extractor = FeatureExtractor(_member_panel([(0, 0.5, 0.1), (1, 0.5, 0.2), (2, 0.5, 0.3)]))
+    lag1 = extractor.build_transition_dataset(["state_stress"], lag=1, complete_cases=True)
+    lag2 = extractor.build_transition_dataset(["state_stress"], lag=2, complete_cases=True)
+    assert lag1["time"].tolist() == [0, 1]
+    assert lag2["time"].tolist() == [0]
+    assert lag2["target_time"].tolist() == [2]
+    assert "state_stress_t+2" in lag2.columns
+
+
+def test_complete_cases_empty_panel_and_validation() -> None:
+    empty = FeatureExtractor(StateRecorder(record_agents=True))
+    assert empty.build_transition_dataset(complete_cases=True).empty
+    assert empty.build_transition_dataset().empty
+
+    extractor = FeatureExtractor(make_recorder())
+    for lag in (0, -1, 1.5, True):
+        with pytest.raises(ValueError, match="lag_steps"):
+            extractor.build_transition_dataset(lag=lag, complete_cases=True)
+    with pytest.raises(ValueError, match="不存在"):
+        extractor.build_transition_dataset(state_columns=["state_missing"], complete_cases=True)
+    with pytest.raises(ValueError, match="重复列"):
+        extractor.build_transition_dataset(
+            state_columns=["state_stress", "state_stress"], complete_cases=True,
+        )
+    with pytest.raises(ValueError, match="必须都是数值列"):
+        extractor.build_transition_dataset(state_columns=["agent_type"], complete_cases=True)
+    # complete_cases 只能按关键字传入，位置参数调用的含义不变
+    with pytest.raises(TypeError):
+        extractor.build_transition_dataset(["state_stress"], 1, True)
