@@ -174,7 +174,22 @@ class FeatureExtractor:
         self,
         state_columns: list[str] | None = None,
         lag: int = 1,
+        *,
+        complete_cases: bool = False,
     ) -> pd.DataFrame:
+        """按 agent 构造滞后转移对（``*_t`` / ``*_t+{lag}`` 列）。
+
+        宽表中的 NaN 表示「该 agent 没有这个状态」，不是数值 0（见 ``StateRecorder.to_dataframe``）。
+
+        - ``complete_cases=False``（默认，输出不变）：NaN 原样保留，不填 0；混合
+          Household + FamilyMember 面板会得到含 NaN 的行。
+        - ``complete_cases=True``：先按每个 agent 的时间序配对（lag 即行偏移），再丢弃
+          起点或终点行上任一所选状态列不是有限值（NaN、±inf）的配对。判定与
+          :meth:`extract_features` 的完整案例过滤一致；不填 0，也不自动裁剪列。
+          配对在过滤之前完成，因此丢弃缺失行不会产生跨越时间空档的错误配对。
+          ``state_columns=None`` 且面板混合多种 agent 类型时，没有配对满足全部列有限，
+          结果为空；请显式传入目标 agent 类型真正拥有的列。
+        """
         df = self.build_agent_panel()
         lag = self._validate_lag(lag)
         if df.empty:
@@ -209,6 +224,11 @@ class FeatureExtractor:
             for i in range(len(group) - lag):
                 source = group.iloc[i]
                 target = group.iloc[i + lag]
+                if complete_cases and not (
+                    np.isfinite(source[state_cols].to_numpy(dtype=float)).all()
+                    and np.isfinite(target[state_cols].to_numpy(dtype=float)).all()
+                ):
+                    continue
                 row: dict[str, Any] = {}
                 for col in state_cols:
                     row[f"{col}_t"] = source[col]
