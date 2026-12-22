@@ -82,7 +82,33 @@ def test_every_relationship_in_a_household_has_a_unique_stream() -> None:
     assert len(set(states)) == len(states), "关系初始状态发生碰撞"
     samples = [tuple(_sample(rel, 3)) for rel in unique.values()]
     assert len(set(samples)) == len(samples), "关系随机流发生碰撞"
-    assert all("#-1" not in hh._member_label(member.id) for member in members)
+
+
+def test_add_member_passes_member_id_to_member_label(monkeypatch) -> None:
+    """关系身份必须收到字符串 id；传入 FamilyMember 对象会退化为 #-1。"""
+    called = []
+    original = Household._member_label
+
+    def spy(self, member_id):
+        called.append(member_id)
+        return original(self, member_id)
+
+    monkeypatch.setattr(Household, "_member_label", spy)
+    env = Environment()
+    Simulation(env, seed=11)
+    hh = Household(name="H", environment=env)
+    env.add_agent(hh)
+    members = [
+        FamilyMember(name=f"M{i}", age=20 + i, agent_id=f"m{i}", environment=env)
+        for i in range(3)
+    ]
+    for member in members:
+        hh.add_member(member)
+
+    assert called, "add_member 未调用 _member_label"
+    assert all(isinstance(item, str) for item in called), (
+        f"_member_label 收到非字符串参数：{[type(item).__name__ for item in called]}"
+    )
 
 
 def test_default_member_labels_unchanged() -> None:

@@ -325,7 +325,9 @@ def test_web_fit_accepts_explicit_state_mapping(sim_df: pd.DataFrame) -> None:
 
     mapped = client.post("/api/fit", json={
         "model_name": "square_law",
-        "robust": False,
+        # 该测试验证的是显式 state_mapping 被接受，而不是单起点优化器收敛；
+        # 用与 Dashboard 默认一致的 robust 多起点，避免对边界数据上的 success 标志脆弱依赖。
+        "robust": True,
         "state_mapping": {"R1": "state_happiness", "R2": "state_stress"},
     })
     assert mapped.status_code == 200, mapped.text
