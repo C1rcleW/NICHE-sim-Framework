@@ -47,7 +47,7 @@
 - 操作系统、Python、Node（如涉及 Web）与关键依赖版本
 - 最小复现脚本或请求体，含随机种子
 - 实际结果、预期结果
-- 涉及默认行为时附 `python tools/baseline.py --check` 的差异输出
+- 涉及默认行为时附 `python tools/baseline.py --check baseline/default_seed42.json` 的差异输出
 
 **机制/方法 issue 请附**：
 
@@ -55,6 +55,19 @@
 - 可证伪的预期（先写预期，再报告实测）
 - 参数范围与适用边界
 - 对现有 E1–E4、敏感性分析或基线的影响
+
+### 认领与分配
+
+- 外部贡献者无需仓库写权限：在目标 issue 下评论说明认领意向（可 @ 维护者），
+  维护者确认后会将你设为 Assignee（外部用户需先在该 issue 评论后才能在
+  Assignees 中被选择）。
+- 建议先认领再开工；维护者会为可认领的 issue 添加 `help wanted` 等标签。
+- 认领后若长期（如 14 天）没有 PR 或进展，维护者会在 issue 留言确认后释放
+  Assignee，供其他人接手。
+- 较小且明确的修复可按“适合直接提 PR 的情况”直接提交，但请先在相关 issue
+  说明，避免多人重复工作。
+- PR 能完整解决对应 issue 时请用 `Closes #<n>` 关联；部分进展用 `Refs #<n>`；
+  一个 PR 只解决一个任务。
 
 ---
 
@@ -219,8 +232,8 @@ python experiments/sensitivity_analysis.py --seeds 6 --steps 300 \
   --json experiments/results/sensitivity_analysis.json \
   --plot experiments/results/sensitivity_analysis.png
 
-# 可约性实验（seed=42、240 步）
-python experiments/life_stage_reducibility.py --steps 240 \
+# 可约性实验（3 个种子、240 步）
+python experiments/life_stage_reducibility.py --steps 240 --seeds 3 --n-starts 8 \
   --json experiments/results/life_stage_reducibility.json \
   --plot experiments/results/life_stage_reducibility.png
 

@@ -6,8 +6,12 @@
 
 用法（构建与安装由调用方完成）：
 
-    python tools/verify_install.py --import-only
+    python tools/verify_install.py --import-only   # 仅用于非仓库副本的已安装环境（如 wheel 安装/venv）
     python tools/verify_install.py <install-target-dir>
+
+注意：editable 安装会直接从仓库源码加载包，诚实性检查会拒绝仓库源码副本并返回 1；
+editable 开发验证请改用 wheel 安装到临时 venv，或用 `pip install --target <dir>` 安装后
+把该目录作为位置参数传入。
 
 Windows 上建议加 `-X utf8`，避免中文输出被控制台代码页转码：
 
