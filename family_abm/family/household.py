@@ -94,7 +94,7 @@ class Household(Agent):
                     relation_type=relation_to_head,
                     rng=rng,
                     seed=seed,
-                    identity=(self._member_label(member), self._member_label(existing_id)),
+                    identity=(self._member_label(member.id), self._member_label(existing_id)),
                     scope=scope,
                 )
                 self.relationships[(member.id, existing_id)] = rel
