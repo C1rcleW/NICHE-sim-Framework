@@ -33,6 +33,10 @@ def _sample(rel, n: int = 5):
     return [rel.rng.random() for _ in range(n)]
 
 
+def _initial_state(rel):
+    return (rel.affection, rel.trust, rel.conflict)
+
+
 def test_relationship_streams_stay_independent_after_remove_and_readd() -> None:
     env, hh, (a, b, c) = _household_with_members()
     rel_ac = hh.get_relationship(a.id, c.id)
@@ -45,15 +49,71 @@ def test_relationship_streams_stay_independent_after_remove_and_readd() -> None:
     rel_cd = hh.get_relationship(c.id, d.id)
     assert rel_ad is not None and rel_cd is not None and rel_ac is not None
     # 三条不同关系必须持有互不相同的随机流（修复前重加成员会复用旧序号导致串流）。
-    assert _sample(rel_ad) != _sample(rel_cd)
-    assert _sample(rel_ad) != _sample(rel_ac)
-    assert _sample(rel_cd) != _sample(rel_ac)
+    states = [_initial_state(rel_ad), _initial_state(rel_cd), _initial_state(rel_ac)]
+    assert len(set(states)) == 3, "关系初始状态发生碰撞"
+
+    # Compare each stream exactly once: sampling the same object twice would
+    # compare draws 6-10 against another stream's 1-5 and make this test falsely green.
+    samples = [_sample(rel_ad), _sample(rel_cd), _sample(rel_ac)]
+    assert len({tuple(sample) for sample in samples}) == 3, "关系随机流发生碰撞"
     # 被移除成员的关系应已清理。
     assert hh.get_relationship(a.id, b.id) is None
 
 
+def test_every_relationship_in_a_household_has_a_unique_stream() -> None:
+    env = Environment()
+    Simulation(env, seed=11)
+    hh = Household(name="H", environment=env)
+    env.add_agent(hh)
+    members = [
+        FamilyMember(name=f"M{i}", age=20 + i, agent_id=f"m{i}", environment=env)
+        for i in range(5)
+    ]
+    for member in members:
+        hh.add_member(member)
+
+    unique = {
+        (a, b): rel
+        for (a, b), rel in hh.relationships.items()
+        if a < b
+    }
+    assert len(unique) == 10, "5 成员家庭应有 10 对关系"
+    states = [_initial_state(rel) for rel in unique.values()]
+    assert len(set(states)) == len(states), "关系初始状态发生碰撞"
+    samples = [tuple(_sample(rel, 3)) for rel in unique.values()]
+    assert len(set(samples)) == len(samples), "关系随机流发生碰撞"
+
+
+def test_add_member_passes_member_id_to_member_label(monkeypatch) -> None:
+    """关系身份必须收到字符串 id；传入 FamilyMember 对象会退化为 #-1。"""
+    called = []
+    original = Household._member_label
+
+    def spy(self, member_id):
+        called.append(member_id)
+        return original(self, member_id)
+
+    monkeypatch.setattr(Household, "_member_label", spy)
+    env = Environment()
+    Simulation(env, seed=11)
+    hh = Household(name="H", environment=env)
+    env.add_agent(hh)
+    members = [
+        FamilyMember(name=f"M{i}", age=20 + i, agent_id=f"m{i}", environment=env)
+        for i in range(3)
+    ]
+    for member in members:
+        hh.add_member(member)
+
+    assert called, "add_member 未调用 _member_label"
+    assert all(isinstance(item, str) for item in called), (
+        f"_member_label 收到非字符串参数：{[type(item).__name__ for item in called]}"
+    )
+
+
 def test_default_member_labels_unchanged() -> None:
-    # 无移除/重加时，固定序号与旧的“当前加入序号”一致，保证默认基线不变。
+    # 无移除/重加时，固定序号与旧的“当前加入序号”一致（标签本身不变；
+    # 关系随机流修复会改变关系初值，默认基线由 tools/baseline.py 单独固化）。
     _, hh, (a, b, c) = _household_with_members()
     assert hh._member_label(a.id) == "H#0"
     assert hh._member_label(b.id) == "H#1"
