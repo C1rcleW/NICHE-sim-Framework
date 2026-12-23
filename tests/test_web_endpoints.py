@@ -219,6 +219,27 @@ def test_member_ids_are_stable_across_same_config_runs(client):
     assert all(a["id"].startswith("family-") for a in first_agents), first_agents
 
 
+def test_full_precision_export_is_reproducible_with_stable_household_ids(client):
+    """同配置/seed 两次运行的整表导出（含 agent_id）必须逐行一致，含稳定家庭 ID。"""
+    payload = {"steps": 12, "seed": 123, "params": {}}
+    first_run = client.post("/api/run", json=payload)
+    assert first_run.status_code == 200, first_run.text
+    first_data = client.get("/api/data?full_precision=true").json()
+
+    second_run = client.post("/api/run", json=payload)
+    assert second_run.status_code == 200, second_run.text
+    second_data = client.get("/api/data?full_precision=true").json()
+
+    assert first_data["columns"] == second_data["columns"]
+    assert first_data["data"] == second_data["data"]
+    household_ids = {
+        row["agent_id"]
+        for row in first_data["data"]
+        if row.get("agent_type") == "Household"
+    }
+    assert household_ids == {"family-0-household", "family-1-household"}
+
+
 def test_agent_and_member_counts_are_consistent(client):
     run = client.post("/api/run", json={"steps": 1}).json()
     data = client.get("/api/data").json()

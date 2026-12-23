@@ -81,6 +81,7 @@ function makeElement(id, tag = 'div') {
     get() { return element._innerHTML; },
     set(html) {
       element._innerHTML = String(html);
+      element.children = [];
       if (element.id === 'fitModel' || element.id === 'fitAgent') {
         element.options = parseOptions(element._innerHTML);
         // 按规范：重建 options 后浏览器选中第一个**未被禁用**的选项
@@ -132,6 +133,23 @@ function loadDashboard(apiResponses, options) {
   const requests = [];
   const plots = [];
   const deferred = (options && options.deferred) || false;
+  const deferredNetwork = (options && options.deferredNetwork) || false;
+  const scheduleTimers = (options && options.scheduleTimers) || false;
+  const timers = [];
+  let nextTimerId = 0;
+  const setTimeoutStub = scheduleTimers
+    ? (fn, delay) => {
+      const id = ++nextTimerId;
+      timers.push({ id, fn, delay, canceled: false });
+      return id;
+    }
+    : setTimeout;
+  const clearTimeoutStub = scheduleTimers
+    ? (id) => {
+      const timer = timers.find((item) => item.id === id);
+      if (timer) timer.canceled = true;
+    }
+    : clearTimeout;
 
   const fetchStub = async (url, opts) => {
     const target = String(url);
@@ -146,7 +164,9 @@ function loadDashboard(apiResponses, options) {
     }
     // 只延迟模型列表请求（用于测乱序）；其它请求（如 /api/params）立即返回，
     // 否则页面初始化时的调用会一直挂住。
-    if (deferred && isModelRequest) {
+    const shouldDefer = (deferred && isModelRequest)
+      || (deferredNetwork && target.includes('/api/network'));
+    if (shouldDefer) {
       return new Promise((resolve) => {
         pendingResolvers.push(() => resolve({ ok: true, status: 200, json: async () => payload }));
       });
@@ -176,8 +196,8 @@ function loadDashboard(apiResponses, options) {
       setItem(k, v) { this._store[k] = String(v); },
       removeItem(k) { delete this._store[k]; },
     },
-    setTimeout,
-    clearTimeout,
+    setTimeout: setTimeoutStub,
+    clearTimeout: clearTimeoutStub,
     encodeURIComponent,
     Math,
     Object,
@@ -197,7 +217,7 @@ function loadDashboard(apiResponses, options) {
   vm.runInContext(source, context, { filename: DASHBOARD });
   // 大多数行为场景模拟“已完成一次运行”的拟合页；生产代码禁止无 run_id 拟合。
   vm.runInContext("simRunId = 'test-run';", context);
-  return { sandbox, get, requests, pendingResolvers, plots, context };
+  return { sandbox, get, requests, pendingResolvers, plots, timers, context };
 }
 
 const FIT_OK = {
@@ -226,15 +246,15 @@ const ALL_DISABLED = {
   constant_state_columns: ['state_x'],
 };
 
-// 所有模型都可选但都不可直接映射（走 suggested_mapping 路径）：
-// 用它验证"被拦截时不发 /api/fit"，避免像 ALL_DISABLED 那样被
-// currentStateMapping 的 undefined 分支提前拦住，使断言空转。
-const ALL_SELECTABLE_NEEDS_MAPPING = {
+// 防御性场景：即使后端旧语义把 auto 候选标为可选（needs_manual_mapping=false），
+// 前端仍不得静默提交，必须在 /api/fit 之前拦住。
+const OPTIMISTIC_AUTO_MAPPING = {
   models: [
     {
       name: 'logistic',
       directly_fittable: false,
       needs_manual_mapping: false,
+      mapping_kind: 'auto',
       suggested_mapping: { population: 'state_only' },
     },
   ],
@@ -244,10 +264,22 @@ const ALL_SELECTABLE_NEEDS_MAPPING = {
 
 const ONE_AVAILABLE = {
   models: [
-    { name: 'wellbeing', directly_fittable: false, needs_manual_mapping: true, suggested_mapping: null },
-    { name: 'logistic', directly_fittable: false, needs_manual_mapping: false, suggested_mapping: { population: 'state_only' } },
+    {
+      name: 'wellbeing',
+      directly_fittable: true,
+      needs_manual_mapping: false,
+      mapping_kind: 'default',
+      suggested_mapping: { happiness: 'state_happiness', stress: 'state_stress' },
+    },
+    {
+      name: 'logistic',
+      directly_fittable: false,
+      needs_manual_mapping: true,
+      mapping_kind: 'auto',
+      suggested_mapping: { population: 'state_only' },
+    },
   ],
-  usable_state_columns: ['state_only'],
+  usable_state_columns: ['state_happiness', 'state_stress', 'state_only'],
   constant_state_columns: [],
 };
 
@@ -274,41 +306,53 @@ async function scenarioAllDisabled() {
 }
 
 async function scenarioBlockedBeforeFit() {
-  console.log('\n== 场景 1b：模型可选但映射缺失时仍应拦住（非空转断言）==');
+  console.log('\n== 场景 1b：auto 映射即使被标为可选也不得静默提交（硬拦截）==');
   const { sandbox, get, requests } = loadDashboard((url) => (
-    String(url).includes('/api/models') ? ALL_SELECTABLE_NEEDS_MAPPING : undefined
+    String(url).includes('/api/models') ? OPTIMISTIC_AUTO_MAPPING : undefined
   ));
   get('fitAgent').value = '';
   const state = await sandbox.loadModelInfo();
 
-  check(state === 'ready', 'loadModelInfo 返回 ready');
-  check(get('fitRunBtn').disabled === false, '存在可尝试的模型，按钮可用');
-  // 关键：currentStateMapping 会返回 suggested_mapping（不是 undefined），
-  // 因此流程真的会走到 /api/fit 分支，这里的零请求断言才有意义。
-  check(sandbox.currentStateMapping('logistic') !== undefined, 'currentStateMapping 返回映射而非 undefined');
+  check(state === 'ready', '异常 payload 下模型仍被标为可选（用于验证前端硬拦截）');
+  check(get('fitRunBtn').disabled === false, '按钮此时可用，流程必须靠映射守卫拦截');
+  check(
+    sandbox.currentStateMapping('logistic') === undefined,
+    'currentStateMapping 拒绝 auto 候选（返回 undefined）',
+    String(sandbox.currentStateMapping('logistic')),
+  );
 
   const before = requests.length;
   await sandbox.runFitting();
   const fitCalls = requests.slice(before).filter((r) => r.url.includes('/api/fit'));
-  check(fitCalls.length === 1, '未被拦截时确实发出 1 次 /api/fit', `实际 ${fitCalls.length} 次`);
-  if (fitCalls.length) {
-    const body = JSON.parse(fitCalls[0].body || '{}');
-    check(body.state_mapping && body.state_mapping.population === 'state_only', '请求携带 suggested_mapping', JSON.stringify(body.state_mapping));
-  }
+  check(fitCalls.length === 0, 'auto 候选被拦截，不发起 /api/fit 请求', `实际 ${fitCalls.length} 次`);
+  check(
+    String(get('statusText').textContent) === sandbox.t('fitting.need_mapping'),
+    '状态栏说明需要映射',
+    String(get('statusText').textContent),
+  );
 }
 
 async function scenarioStaleMappingIsRefreshed() {
-  console.log('\n== 场景 1c：切换 agent 后立刻拟合，映射必须与该 agent 一致 ==');
+  console.log('\n== 场景 1c：切换 agent 后立刻拟合，模型可用性必须与该 agent 一致 ==');
   const { sandbox, get, requests } = loadDashboard((url) => {
     const u = String(url);
     if (!u.includes('/api/models')) return undefined;
     return u.includes('agent_id=A')
-      ? { models: [{ name: 'logistic', directly_fittable: false, needs_manual_mapping: false, suggested_mapping: { population: 'state_from_A' } }], usable_state_columns: ['state_from_A'], constant_state_columns: [] }
-      : { models: [{ name: 'logistic', directly_fittable: false, needs_manual_mapping: false, suggested_mapping: { population: 'state_from_B' } }], usable_state_columns: ['state_from_B'], constant_state_columns: [] };
+      ? {
+        models: [{ name: 'wellbeing', directly_fittable: false, needs_manual_mapping: true, mapping_kind: 'none', suggested_mapping: null }],
+        usable_state_columns: [],
+        constant_state_columns: ['state_happiness', 'state_stress'],
+      }
+      : {
+        models: [{ name: 'wellbeing', directly_fittable: true, needs_manual_mapping: false, mapping_kind: 'default', suggested_mapping: { happiness: 'state_happiness', stress: 'state_stress' } }],
+        usable_state_columns: ['state_happiness', 'state_stress'],
+        constant_state_columns: [],
+      };
   });
   get('fitAgent').value = 'A';
-  await sandbox.loadModelInfo();
-  // 切换到 B 但不等待防抖：runFitting 必须自行重载，不能沿用 A 的映射
+  const stateA = await sandbox.loadModelInfo();
+  check(stateA === 'none', 'A 下无可直接拟合模型', String(stateA));
+  // 切换到 B 但不等待防抖：runFitting 必须自行重载，不能沿用 A 的不可用状态
   get('fitAgent').value = 'B';
   const before = requests.length;
   await sandbox.runFitting();
@@ -318,8 +362,8 @@ async function scenarioStaleMappingIsRefreshed() {
     const body = JSON.parse(fitCalls[0].body || '{}');
     check(body.agent_id === 'B', 'agent_id 为最新选择 B', String(body.agent_id));
     check(
-      body.state_mapping && body.state_mapping.population === 'state_from_B',
-      '映射已刷新为 B 的列（不是陈旧的 A）',
+      body.state_mapping === null || body.state_mapping === undefined,
+      'wellbeing 直接拟合使用默认映射，不携带陈旧替代映射',
       JSON.stringify(body.state_mapping),
     );
   }
@@ -349,16 +393,18 @@ async function scenarioRunSimulationStatus() {
 }
 
 async function scenarioOneAvailable() {
-  console.log('\n== 场景 2：仅 logistic 可选 ==');
+  console.log('\n== 场景 2：仅 wellbeing 可直接拟合 ==');
   const { sandbox, get } = loadDashboard(() => ONE_AVAILABLE);
   get('fitAgent').value = '';
   const state = await sandbox.loadModelInfo();
 
   check(state === 'ready', 'loadModelInfo 返回 ready（存在可拟合模型）', String(state));
   check(get('fitRunBtn').disabled === false, '拟合按钮可用');
-  check(get('fitModel').value === 'logistic', '默认选中唯一可用的 logistic', get('fitModel').value);
+  check(get('fitModel').value === 'wellbeing', '默认选中唯一可直接拟合的 wellbeing', get('fitModel').value);
   check(get('fitModel').dataset.allDisabled !== '1', '未标记 allDisabled');
   check(sandbox.fitSelectionBlocked() === false, 'fitSelectionBlocked() 返回 false');
+  const logisticOption = Array.from(get('fitModel').options).find((o) => o.value === 'logistic');
+  check(!!logisticOption && logisticOption.disabled === true, 'auto 候选 logistic 在真实 payload 下被禁用');
 }
 
 async function scenarioStaleResponseDiscarded() {
@@ -404,7 +450,7 @@ function verifyTemplateIds() {
   console.log('== 场景 0：模板关键 id 与桩一致 ==');
   const templatePath = path.join(__dirname, '..', 'family_abm', 'web', 'templates', 'index.html');
   const html = fs.readFileSync(templatePath, 'utf8');
-  const required = ['fitModel', 'fitAgent', 'fitRunBtn', 'fitKPIs', 'fitParams', 'statusText', 'statusDot', 'simSteps', 'simSeed', 'runSimBtn', 'familyConfigs', 'paramGroups'];
+  const required = ['fitModel', 'fitAgent', 'fitRunBtn', 'fitKPIs', 'fitParams', 'statusText', 'statusDot', 'simSteps', 'simSeed', 'runSimBtn', 'familyConfigs', 'paramGroups', 'networkCards', 'netWarning'];
   const missingIds = required.filter((id) => !html.includes(`id="${id}"`));
   check(missingIds.length === 0, '模板包含 harness 依赖的全部 id', missingIds.length ? `缺少 ${JSON.stringify(missingIds)}` : 'ok');
 }
@@ -420,7 +466,7 @@ const AUTO_MAPPED = {
     {
       name: 'square_law',
       directly_fittable: false,
-      needs_manual_mapping: false,
+      needs_manual_mapping: true,
       mapping_kind: 'auto',
       suggested_mapping: { R1: 'state_economic_pressure', R2: 'state_education' },
     },
@@ -453,11 +499,11 @@ const FIT_BAD_R2 = {
 };
 
 async function scenarioAutoMappingIsVisible() {
-  console.log('\n== 场景 C1a：自动映射必须可见（后缀 + 实际列名）==');
+  console.log('\n== 场景 C1a：auto 映射仅展示候选，不得自动提交；wellbeing 直接拟合不受影响 ==');
   const { sandbox, get, requests } = loadDashboard((url) => {
     const target = String(url);
     if (target.includes('/api/models')) return AUTO_MAPPED;
-    if (target.includes('/api/fit')) return FIT_BAD_R2;
+    if (target.includes('/api/fit')) return FIT_OK;
     return undefined;
   });
   get('fitAgent').value = '';
@@ -467,22 +513,52 @@ async function scenarioAutoMappingIsVisible() {
   const squareOption = Array.from(sel.options).find((o) => o.value === 'square_law');
   const wellbeingOption = Array.from(sel.options).find((o) => o.value === 'wellbeing');
   check(!!squareOption && !!wellbeingOption, '两个模型都出现在下拉中');
-  // 自动映射与原生映射必须能被区分：此前两者共用「需映射」或干脆无后缀
+  check(squareOption.disabled === true, 'square_law（auto 候选）被禁用');
   check(
-    /auto-mapped|自动映射/.test(String(squareOption.textContent)),
-    'square_law 的选项标注"自动映射"',
+    /auto candidate|自动候选/.test(String(squareOption.textContent)),
+    'square_law 的选项标注"自动候选映射，需人工确认"',
     String(squareOption.textContent),
   );
+  check(wellbeingOption.disabled === false, 'wellbeing（原生映射）保持可选');
   check(
-    !/auto-mapped|自动映射|needs mapping|需映射/.test(String(wellbeingOption.textContent)),
+    !/auto candidate|自动候选|needs mapping|需映射|manual mapping|需人工/.test(String(wellbeingOption.textContent)),
     'wellbeing（原生映射）不得带任何映射后缀',
     String(wellbeingOption.textContent),
   );
+  check(sel.value === 'wellbeing', '默认选中可直接拟合的 wellbeing', sel.value);
+  check(
+    sandbox.currentStateMapping('square_law') === undefined,
+    'currentStateMapping 拒绝 auto 候选',
+    String(sandbox.currentStateMapping('square_law')),
+  );
 
-  // 真实拟合：结果卡片必须显示实际使用的状态列
+  // 用户强行选中被禁用的 auto 模型：不得发出 /api/fit
   sel.value = 'square_law';
-  sel.dataset.allDisabled = '';
+  const before = requests.length;
   await sandbox.runFitting();
+  const blockedCalls = requests.slice(before).filter((r) => r.url.includes('/api/fit'));
+  check(blockedCalls.length === 0, 'auto 候选不发出 /api/fit 请求', `实际 ${blockedCalls.length} 次`);
+  check(
+    String(get('statusText').textContent) === sandbox.t('fitting.none_available'),
+    '被禁用模型点击拟合时给出可操作提示',
+    String(get('statusText').textContent),
+  );
+
+  // wellbeing 默认直接拟合路径保持可用，且不携带替代映射
+  sel.value = 'wellbeing';
+  const beforeWellbeing = requests.length;
+  await sandbox.runFitting();
+  const wellbeingCalls = requests.slice(beforeWellbeing).filter((r) => r.url.includes('/api/fit'));
+  check(wellbeingCalls.length === 1, 'wellbeing 直接拟合发出 1 次 /api/fit', `实际 ${wellbeingCalls.length} 次`);
+  if (wellbeingCalls.length) {
+    const body = JSON.parse(wellbeingCalls[0].body || '{}');
+    check(body.model_name === 'wellbeing', '拟合模型为 wellbeing', String(body.model_name));
+    check(body.state_mapping === null, '原生映射走默认约定（state_mapping=null）', JSON.stringify(body.state_mapping));
+  }
+  check(get('fitRunBtn').disabled === false, '拟合结束后拟合按钮恢复可用');
+
+  // 防御性渲染：即便收到 auto 结果，也必须显示实际列并给出"未经确认"告警
+  sandbox.renderFitResult(FIT_BAD_R2, 'square_law', null);
   const kpis = String(get('fitKPIs').innerHTML);
   check(
     kpis.includes('state_economic_pressure') && kpis.includes('state_education'),
@@ -490,19 +566,9 @@ async function scenarioAutoMappingIsVisible() {
     kpis.slice(0, 200),
   );
   check(
-    /自动从可用列中选取|picked automatically/.test(kpis),
-    '自动映射给出显式告警（结果只反映替代列，不代表模型原意）',
-    kpis.slice(0, 260),
-  );
-  const fitBody = requests.filter((r) => r.url.includes('/api/fit')).pop();
-  check(
-    !!fitBody && String(fitBody.body).includes('state_economic_pressure'),
-    '发出的 /api/fit 请求确实携带该映射',
-    fitBody ? String(fitBody.body) : 'no fit request',
-  );
-  check(
-    get('fitRunBtn').disabled === false,
-    '拟合结束后拟合按钮恢复可用',
+    kpis.includes(sandbox.t('fitting.mapping_auto_warn')),
+    'auto 候选结果给出显式告警（未经人工确认，仅反映替代列）',
+    kpis.slice(0, 300),
   );
 }
 
@@ -517,8 +583,7 @@ async function scenarioNonPositiveR2DoesNotLookLikePass() {
   get('fitAgent').value = '';
   await sandbox.loadModelInfo();
   const sel = get('fitModel');
-  sel.value = 'square_law';
-  sel.dataset.allDisabled = '';
+  sel.value = 'wellbeing';
   await sandbox.runFitting();
   const kpis = String(get('fitKPIs').innerHTML);
 
@@ -605,8 +670,7 @@ async function scenarioFitContextIsInvalidated() {
   sandbox.buildAgentList();
   get('fitAgent').value = '';
   await sandbox.loadModelInfo();
-  get('fitModel').value = 'logistic';
-  get('fitModel').dataset.allDisabled = '';
+  get('fitModel').value = 'wellbeing';
   await sandbox.runFitting();
   check(get('fitResultCard').style.display === 'block', '拟合结果已显示');
 
@@ -738,6 +802,61 @@ async function scenarioInfluenceStrengthContract() {
   check(html.includes('param-hint') && html.includes('≥8'), '显示 ≥8 钳位提示', html);
 }
 
+const NETWORK_OLD = {
+  run_id: 'run-old',
+  networks: [{
+    name: 'Old Family',
+    nodes: [{ id: 'a', name: 'A', role: 'parent' }],
+    edges: [],
+  }],
+};
+
+async function scenarioNetworkStaleResponseAndTimer() {
+  console.log('\n== 场景 N1：切换运行后旧 network 响应/定时器不得绘制 ==');
+
+  // 1) 旧响应在运行切换之后才返回：await 后的守卫不得创建旧卡片或绘图
+  {
+    const { sandbox, context, get, plots, pendingResolvers } = loadDashboard(
+      (url) => (String(url).includes('/api/network') ? NETWORK_OLD : undefined),
+      { deferredNetwork: true },
+    );
+    vm.runInContext("simRunId = 'run-old'; simData = { agents: [], columns: [], data: [], steps: 2 };", context);
+    const pending = sandbox.buildNetwork();
+    check(pendingResolvers.length === 1, 'network 请求已发出并被挂起', `实际 ${pendingResolvers.length}`);
+    vm.runInContext("simRunId = 'run-new';", context);
+    pendingResolvers[0]();
+    await pending;
+    check(get('networkCards').children.length === 0, '陈旧响应不创建旧网络卡片');
+    check(
+      plots.filter((p) => String(p.id).startsWith('networkChart')).length === 0,
+      '陈旧响应不绘制旧网络',
+    );
+  }
+
+  // 2) 旧响应已创建卡片并安排 200ms timer，随后新运行开始：
+  //    timer 必须被取消；即使旧回调被调用，也不得绘制旧数据或污染新视图
+  {
+    const { sandbox, context, get, plots, timers } = loadDashboard(
+      (url) => (String(url).includes('/api/network') ? NETWORK_OLD : undefined),
+      { scheduleTimers: true },
+    );
+    vm.runInContext("simRunId = 'run-old'; simData = { agents: [], columns: [], data: [], steps: 2 };", context);
+    await sandbox.buildNetwork();
+    check(get('networkCards').children.length === 1, '旧运行已创建网络卡片');
+    const networkTimer = timers.filter((item) => item.delay === 200 && !item.canceled).pop();
+    check(!!networkTimer, 'network 绘制安排在 200ms timer', JSON.stringify(timers.map((item) => item.delay)));
+    sandbox.clearRunView();
+    vm.runInContext("simRunId = 'run-new';", context);
+    check(!!networkTimer && networkTimer.canceled === true, '新运行取消旧的 network timer');
+    if (networkTimer) networkTimer.fn();
+    check(
+      plots.filter((p) => String(p.id).startsWith('networkChart')).length === 0,
+      '旧 timer 回调不向新运行绘制旧网络',
+    );
+    check(get('networkCards').children.length === 0, '旧 network 卡片不残留到新运行');
+  }
+}
+
 (async () => {
   verifyTemplateIds();
   await scenarioAllDisabled();
@@ -754,6 +873,7 @@ async function scenarioInfluenceStrengthContract() {
   await scenarioFitChartUsesOnlyMappedStates();
   await scenarioTimeSeriesRangeCoversOutOfUnitStates();
   await scenarioInfluenceStrengthContract();
+  await scenarioNetworkStaleResponseAndTimer();
   console.log('');
   if (failures.length) {
     console.log(`结果：失败 ${failures.length} 项 -> ${JSON.stringify(failures)}`);
