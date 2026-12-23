@@ -40,7 +40,7 @@ def test_action_controls_reject_unknown_and_out_of_range_params() -> None:
         {"income_age_spread": 0},
         {"stage_shift_years": -11},
         {"use_life_stage_susceptibility": 0.5},
-        {"influence_strength": 5.1},
+        {"influence_strength": 16.1},
     ):
         response = client.post("/api/run", json={"steps": 1, "params": params})
         assert response.status_code == 422, (params, response.text)
@@ -69,3 +69,21 @@ def test_negative_stage_shift_remains_valid() -> None:
     )
     assert response.status_code == 200, response.text
     assert response.json()["status"] == "ok"
+
+
+def test_influence_strength_range_covers_experiment_grid() -> None:
+    """仪表板上限必须覆盖 E3 的 8/16 网格，且服务端与 /api/params 一致。"""
+    assert PARAM_SPECS["influence_strength"].maximum == 16.0
+    spec = client.get("/api/params").json()["specs"]["influence_strength"]
+    assert spec["min"] == 0.0 and spec["max"] == 16.0
+
+    for value in (0.0, 4.0, 8.0, 16.0):
+        response = client.post(
+            "/api/run", json={"steps": 1, "params": {"influence_strength": value}},
+        )
+        assert response.status_code == 200, (value, response.text)
+
+    rejected = client.post(
+        "/api/run", json={"steps": 1, "params": {"influence_strength": 16.01}},
+    )
+    assert rejected.status_code == 422, rejected.text

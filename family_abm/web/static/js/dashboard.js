@@ -87,6 +87,7 @@ const I18N = {
     'param.happiness_stress_penalty': '压力惩罚', 'param.happiness_recovery': '恢复速率',
     'param.randomness': '扰动强度',
     'param.influence_strength': '影响强度', 'param.income_support': '收入支持',
+    'param.influence_strength_hint': '强度 ≥8 时状态会触及取值边界钳位，剂量-反应结论不可信（实验可信上限通常为 4）。',
     'param.use_life_stage_susceptibility': '阶段易感性',
     'param.role_switch': '成年角色切换',
     'param.susceptibility_scale': '易感性缩放', 'param.stage_shift_years': '阶段平移（年）',
@@ -187,6 +188,7 @@ const I18N = {
     'param.happiness_stress_penalty': 'Stress Pen', 'param.happiness_recovery': 'Recovery',
     'param.randomness': 'Noise Level',
     'param.influence_strength': 'Influence Strength', 'param.income_support': 'Income Support',
+    'param.influence_strength_hint': 'At strength ≥8 states hit the [0,1] boundary; dose-response conclusions are not trustworthy (safe upper bound is usually 4).',
     'param.use_life_stage_susceptibility': 'Life-stage Susceptibility',
     'param.role_switch': 'Adult Role Switch',
     'param.susceptibility_scale': 'Susceptibility Scale',
@@ -464,9 +466,13 @@ function buildParams() {
       const val = paramDefaults[key] !== undefined ? paramDefaults[key] : 0;
       const spec = paramSpecs[key] || { min: 0, max: 5, step: 0.001, type: 'number' };
       const step = spec.type === 'switch' ? 1 : spec.step;
-      html += `<div class="param-item">
+      const hint = key === 'influence_strength'
+        ? `<div class="param-hint" data-i18n="param.influence_strength_hint">${t('param.influence_strength_hint')}</div>`
+        : '';
+      html += `<div class="param-item${hint ? ' has-hint' : ''}">
         <label data-i18n="param.${key}">${t('param.' + key)}</label>
         <input type="number" class="param-input" data-param="${key}" value="${val}" step="${step}" min="${spec.min}" max="${spec.max}">
+        ${hint}
       </div>`;
     });
     html += `</div></div>`;
