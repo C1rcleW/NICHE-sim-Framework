@@ -75,7 +75,7 @@ _SPEC_VALUES: dict[str, tuple[float, float, float, str]] = {
     "happiness_stress_penalty": (0.0, 5.0, 0.01, "number"),
     "happiness_recovery": (0.0, 1.0, 0.01, "number"),
     "randomness": (0.0, 1.0, 0.001, "number"),
-    "influence_strength": (0.0, 5.0, 0.01, "number"),
+    "influence_strength": (0.0, 16.0, 0.01, "number"),
     "income_support": (0.0, 5.0, 0.01, "number"),
     "use_life_stage_susceptibility": (0.0, 1.0, 1.0, "switch"),
     "role_switch": (0.0, 1.0, 1.0, "switch"),

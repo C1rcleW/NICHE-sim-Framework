@@ -721,6 +721,23 @@ async function scenarioTimeSeriesRangeCoversOutOfUnitStates() {
   check(!!income && income.y.some((value) => value > 1), '>1 收入进入轨迹数据', JSON.stringify(income && income.y));
 }
 
+async function scenarioInfluenceStrengthContract() {
+  console.log('\n== 场景 P1：influence_strength 上限与 ≥8 提示 ==');
+  const params = {
+    defaults: { influence_strength: 1.0 },
+    groups: { 'Family Support': ['influence_strength'] },
+    specs: { influence_strength: { min: 0, max: 16, step: 0.01, type: 'number' } },
+    limits: { steps: { min: 1, max: 5000 } },
+  };
+  const { sandbox, get } = loadDashboard((url) => (
+    String(url).includes('/api/params') ? params : undefined
+  ));
+  await sandbox.loadParams();
+  const html = String(get('paramGroups').innerHTML);
+  check(html.includes('max="16"'), 'influence_strength 输入上限为 16', html);
+  check(html.includes('param-hint') && html.includes('≥8'), '显示 ≥8 钳位提示', html);
+}
+
 (async () => {
   verifyTemplateIds();
   await scenarioAllDisabled();
@@ -736,6 +753,7 @@ async function scenarioTimeSeriesRangeCoversOutOfUnitStates() {
   await scenarioFitContextIsInvalidated();
   await scenarioFitChartUsesOnlyMappedStates();
   await scenarioTimeSeriesRangeCoversOutOfUnitStates();
+  await scenarioInfluenceStrengthContract();
   console.log('');
   if (failures.length) {
     console.log(`结果：失败 ${failures.length} 项 -> ${JSON.stringify(failures)}`);

@@ -111,6 +111,8 @@ nav.tabs button:hover { background:#f1f3f6; }
 .param-group-title { font-size:.85rem; font-weight:600; color:var(--muted); margin-bottom:8px; padding-bottom:4px; border-bottom:1px solid var(--border); }
 .param-items { display:flex; flex-direction:column; gap:6px; }
 .param-item { display:flex; align-items:center; gap:8px; justify-content:space-between; }
+.param-item.has-hint { flex-wrap:wrap; }
+.param-hint { flex-basis:100%; font-size:.7rem; color:#b45309; line-height:1.35; }
 .param-item label { font-size:.78rem; color:var(--text); white-space:nowrap; }
 .param-input { width:72px; padding:4px 6px; border:1px solid var(--border); border-radius:4px; font-size:.8rem; text-align:right; }
 .param-input:focus { outline:none; border-color:var(--primary); }
