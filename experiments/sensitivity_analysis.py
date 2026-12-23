@@ -42,6 +42,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 # 复用机制验证实验的仿真与度量，避免两套实现漂移
+from experiments._console import configure_console
 from experiments.mechanism_validation import (
     STEPS,
     e2_stage_profile,
@@ -168,6 +169,7 @@ def _fmt(value) -> str:
 
 
 def main(argv=None) -> int:
+    configure_console()
     parser = argparse.ArgumentParser(description="机制验证结论的敏感性分析")
     parser.add_argument("--seeds", type=int, default=DEFAULT_SEEDS, help="每个参数组合的种子数")
     parser.add_argument("--steps", type=int, default=STEPS)

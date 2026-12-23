@@ -59,6 +59,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from experiments._console import configure_console
 from family_abm import (
     Environment,
     FamilyMember,
@@ -497,6 +498,7 @@ def build_verdicts(results: dict) -> tuple[list[dict], str, list[dict], list[dic
 
 
 def main(argv=None) -> int:
+    configure_console()
     parser = argparse.ArgumentParser(description="生命阶段可约性实验")
     parser.add_argument("--steps", type=int, default=240)
     parser.add_argument("--seeds", type=int, default=DEFAULT_SEEDS,
