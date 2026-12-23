@@ -35,15 +35,15 @@ const I18N = {
     'charts.no_data': '当前选择下没有可绘制的数据（该 agent 没有对应状态量）。',
     'fitting.need_mapping': '该模型的状态名与 ABM 列名没有默认对应关系，无法直接拟合。',
     'fitting.mapping_suffix': ' （需映射）',
-    'fitting.mapping_auto_suffix': ' （自动映射，非原生状态）',
+    'fitting.mapping_auto_suffix': ' （自动候选映射，需人工确认）',
     'fitting.manual_suffix': ' （需人工指定映射）',
     'fitting.uses_columns': '拟合使用的状态列：{0}',
-    'fitting.mapping_auto_warn': '该模型的原生状态列不可用，已自动从可用列中选取替代列；结果只反映这些列之间的关系，不代表模型原意。',
+    'fitting.mapping_auto_warn': '该模型没有原生状态列；自动选取的候选映射未经人工确认，结果只反映这些替代列之间的关系，不代表模型原意。',
     'fitting.converged_not_meaningful': 'R² 非正，Converged 不构成"通过"',
     'fitting.warn_sentinel': '优化停在失败哨兵：该解未成功积分，R² 无意义。',
     'fitting.warn_bounds': '参数被边界钉住：{0}（该方向可能不可辨识或边界不合适）。',
     'fitting.warn_r2_nonpositive': 'R² 非正：该模型结构不适合这些状态列，Converged 只表示优化器跑完了。',
-    'fitting.none_available': '当前数据下没有可直接拟合的模型（可用状态列过少或全为常量）。',
+    'fitting.none_available': '当前数据下没有可直接拟合的模型（可用状态列过少、全为常量，或模型缺少原生状态映射）。',
     'fitting.models_failed': '无法获取模型列表（/api/models 请求失败）。',
     'charts.niche': '生境空间',
     'charts.niche_no_points': '没有可绘制的生境点：经济或社会维度缺失。',
@@ -136,15 +136,15 @@ const I18N = {
     'charts.no_data': 'No plottable data for the current selection (this agent has no such state).',
     'fitting.need_mapping': 'This model has no default column mapping and cannot be fitted directly.',
     'fitting.mapping_suffix': ' (needs mapping)',
-    'fitting.mapping_auto_suffix': ' (auto-mapped, not native states)',
+    'fitting.mapping_auto_suffix': ' (auto candidate, confirmation required)',
     'fitting.manual_suffix': ' (manual mapping required)',
     'fitting.uses_columns': 'State columns used for the fit: {0}',
-    'fitting.mapping_auto_warn': 'This model\'s native state columns are unavailable, so substitute columns were picked automatically; the result describes those columns only, not the model\'s intent.',
+    'fitting.mapping_auto_warn': 'This model has no native state columns; the automatic candidate mapping was not confirmed, and the result describes those substitute columns only, not the intent of the model.',
     'fitting.converged_not_meaningful': 'R^2 is non-positive; Converged is not a pass',
     'fitting.warn_sentinel': 'Optimizer stopped on the failure sentinel: the solution never integrated, R^2 is meaningless.',
     'fitting.warn_bounds': 'Parameters pinned at bounds: {0} (that direction may be unidentifiable or the bounds unsuitable).',
     'fitting.warn_r2_nonpositive': 'Non-positive R^2: this model structure does not suit these state columns; Converged only means the optimizer finished.',
-    'fitting.none_available': 'No directly fittable model for the current data (too few usable state columns, or all are constant).',
+    'fitting.none_available': 'No directly fittable model for the current data (too few usable state columns, all constant, or the model lacks a native state mapping).',
     'fitting.models_failed': 'Could not load the model list (/api/models failed).',
     'charts.niche': 'Niche Space',
     'charts.niche_no_points': 'No niche points to plot: the economic or social dimension is missing.',
@@ -275,6 +275,8 @@ function setLang(lang) {
 let simData = null;
 let simRunId = null;
 let _runSeq = 0;
+let _networkTimer = null;
+let _networkSeq = 0;
 let lastFitResult = null;
 let lastFitModel = null;
 let lastFitContext = null;
@@ -425,6 +427,11 @@ function clearRunView() {
   ['chartTimeSeries', 'chartNiche', 'chartFit'].forEach(id => {
     if (typeof Plotly !== 'undefined') Plotly.purge(id);
   });
+  _networkSeq += 1;
+  if (_networkTimer) {
+    clearTimeout(_networkTimer);
+    _networkTimer = null;
+  }
   const networks = document.getElementById('networkCards');
   if (networks) networks.innerHTML = '';
 }
@@ -691,10 +698,13 @@ async function loadModelInfo() {
   const sel = document.getElementById('fitModel');
   const previousSelection = sel.value;
   const options = res.models.map(m => {
-    // 无法直接映射、且候选列不足以自动给出映射的模型：置灰不可选。
-    // 此前只标注"需人工指定"但页面上没有映射输入控件，等于给用户一个死路。
+    // 无法直接映射的模型（auto 候选或候选不足）一律置灰：页面上没有映射
+    // 确认/输入控件，不能静默把模型拟到语义无关的替代列上。
     if (m.needs_manual_mapping) {
-      return `<option value="${m.name}" disabled>${m.name}${t('fitting.manual_suffix')}</option>`;
+      const suffix = m.mapping_kind === 'auto'
+        ? t('fitting.mapping_auto_suffix')
+        : t('fitting.manual_suffix');
+      return `<option value="${m.name}" disabled>${m.name}${suffix}</option>`;
     }
     // 后缀必须区分"原生映射"与"自动选取的替代列"：两者此前共用「需映射」，
     // 而后者是字母序任取的，用户看不出模型被拟到了无关列上。
@@ -743,7 +753,8 @@ function currentStateMapping(modelName) {
   const info = modelInfo[modelName];
   if (!info) return null;
   if (info.directly_fittable) return null; // 走默认约定即可
-  if (info.needs_manual_mapping) return undefined; // 信号：必须人工指定
+  // auto 候选即使后端未标记 needs_manual_mapping 也不得静默提交：必须人工确认。
+  if (info.mapping_kind === 'auto' || info.needs_manual_mapping) return undefined;
   return info.suggested_mapping || null;
 }
 
@@ -1188,8 +1199,13 @@ async function buildNetwork() {
   warn.style.display = 'none';
 
   const requestRunId = simRunId;
+  const requestSeq = ++_networkSeq;
+  if (_networkTimer) {
+    clearTimeout(_networkTimer);
+    _networkTimer = null;
+  }
   const res = await api(withRunId('/api/network', requestRunId));
-  if (requestRunId !== simRunId) return;
+  if (requestRunId !== simRunId || requestSeq !== _networkSeq) return;
   if (res.error || !res.networks) {
     document.getElementById('networkCards').innerHTML = '';
     warn.textContent = res.error || t('network.failed');
@@ -1221,8 +1237,12 @@ async function buildNetwork() {
     return;
   }
 
-  setTimeout(() => {
+  _networkTimer = setTimeout(() => {
+    _networkTimer = null;
+    if (requestRunId !== simRunId || requestSeq !== _networkSeq) return;
     res.networks.forEach((net, i) => {
+      const chartId = 'networkChart' + i;
+      if (!document.getElementById(chartId)) return;
       const n = net.nodes.length;
       const nodeTrace = {
         x: [], y: [], text: [], type: 'scatter', mode: 'markers+text',
@@ -1249,7 +1269,7 @@ async function buildNetwork() {
         } : null;
       }).filter(Boolean);
 
-      Plotly.newPlot('networkChart' + i, [nodeTrace, ...edgeTraces], {
+      Plotly.newPlot(chartId, [nodeTrace, ...edgeTraces], {
         ...CHART_THEME, title: net.name,
         xaxis: { visible: false, range: [-1.3, 1.3] },
         yaxis: { visible: false, range: [-1.3, 1.3] },

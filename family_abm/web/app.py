@@ -370,13 +370,17 @@ def _api_run_impl(cfg: SimConfig) -> JSONResponse:
     sim = Simulation(env, scheduler=Scheduler('sequential'), seed=cfg.seed)
 
     for family_index, fam in enumerate(cfg.families):
-        hh = Household(name=f"{fam.name} Household", environment=env)
+        # Web 端不再让 Agent 自动生成 UUID：按家庭/成员序号派生稳定 ID，
+        # 同一配置跨运行可按 id 对齐同一家庭成员（数值轨迹已由 seed 复现）。
+        hh = Household(
+            name=f"{fam.name} Household",
+            household_id=f"family-{family_index}-household",
+            environment=env,
+        )
         env.add_agent(hh)
         for member_index, m in enumerate(fam.members):
             # exclude_none：personality=None 表示“未指定”，交给 FamilyMember
             # 自己生成；若原样传入会把 None 当成显式人格值。
-            # Web 端不再让 Agent 自动生成 UUID：按家庭/成员序号派生稳定 ID，
-            # 同一配置跨运行可按 id 对齐同一成员（数值轨迹已由 seed 复现）。
             member = FamilyMember(
                 environment=env,
                 agent_id=f"family-{family_index}-member-{member_index}",
@@ -526,13 +530,14 @@ async def api_models(agent_id: str | None = None, run_id: str | None = None):
     """列出可用模型及其状态名、以及相对当前数据的可映射性。
 
     前端据此决定下拉里哪些模型可以直接拟合；对不可直接映射的模型给出**候选**
-    state_mapping（由调用方核对语义后使用），避免"选了模型却永远 400"。
+    state_mapping，仅用于展示与人工核对，不代表可以直接提交。只有原生映射命中
+    （``directly_fittable=True``）才允许直接拟合；``auto`` 候选与无候选同样标记
+    ``needs_manual_mapping=True``，前端保持禁用，避免静默拟到无关状态列。
 
     候选列的选取必须排除**零方差列**：按字母序取前 N 个 ``state_`` 列会选中
     Household 专属的常量列（例如 state_cultural_level），把模型拟到常数列上会得到
     R²=0.0 却 converged=True，是比"静默猜列"更糟的误导（实测 logistic 命中）。
-    因此这里只提供"有变化"的列，并且当候选不足以覆盖状态数时明确标记
-    ``needs_manual_mapping``，不给出看似可用的建议。
+    因此这里只提供"有变化"的列。
 
     对"默认映射恰好命中常量列"的模型（例如某些数据下 happiness/stress 为常量），
     ``directly_fittable`` 也必须判为 False —— 否则用户点一下就会得到
@@ -581,7 +586,6 @@ async def api_models(agent_id: str | None = None, run_id: str | None = None):
             alternative = [c for c in usable if c not in expected.values()]
             suggested = ({s: alternative[i] for i, s in enumerate(state_names)}
                          if len(alternative) >= len(state_names) else None)
-        needs_manual = bool(missing) and suggested is None
 
         # mapping_kind 把三种情形显式区分开——此前前端只能看到 suggested_mapping
         # 非空，无法分辨"模型原生状态恰好就是这两列"与"这是从可用列里按字母序
@@ -594,6 +598,8 @@ async def api_models(agent_id: str | None = None, run_id: str | None = None):
             mapping_kind = 'auto'
         else:
             mapping_kind = 'none'
+        # auto 候选只用于展示/人工核对，不得被前端自动提交；与无候选一样需人工映射。
+        needs_manual = bool(missing) and (suggested is None or mapping_kind == 'auto')
 
         models.append({
             'name': name,

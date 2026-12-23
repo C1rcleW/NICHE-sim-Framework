@@ -317,7 +317,10 @@ def test_web_fit_accepts_explicit_state_mapping(sim_df: pd.DataFrame) -> None:
     models = client.get("/api/models").json()
     by_name = {m["name"]: m for m in models["models"]}
     assert by_name["wellbeing"]["directly_fittable"] is True
+    assert by_name["wellbeing"]["needs_manual_mapping"] is False
     assert by_name["square_law"]["directly_fittable"] is False
+    assert by_name["square_law"]["mapping_kind"] == "auto"
+    assert by_name["square_law"]["needs_manual_mapping"] is True
     assert by_name["square_law"]["missing_states"] == ["R1", "R2"]
 
     unmapped = client.post("/api/fit", json={"model_name": "square_law", "robust": False})
@@ -332,6 +335,31 @@ def test_web_fit_accepts_explicit_state_mapping(sim_df: pd.DataFrame) -> None:
     })
     assert mapped.status_code == 200, mapped.text
     assert mapped.json()["state_columns"] == {"R1": "state_happiness", "R2": "state_stress"}
+
+
+def test_api_models_does_not_allow_auto_mapping_auto_submit() -> None:
+    """auto 候选只能展示，不能被当作可直接提交的映射；wellbeing 原生路径保留。"""
+    fastapi_testclient = pytest.importorskip("fastapi.testclient")
+    from family_abm.web.app import app as web_app
+
+    client = fastapi_testclient.TestClient(web_app)
+    assert client.post("/api/run", json={"steps": 120}).status_code == 200
+    models = client.get("/api/models").json()["models"]
+    by_name = {m["name"]: m for m in models}
+
+    assert [m["name"] for m in models if m["directly_fittable"]] == ["wellbeing"]
+    wellbeing = by_name["wellbeing"]
+    assert wellbeing["mapping_kind"] == "default"
+    assert wellbeing["needs_manual_mapping"] is False
+
+    auto_models = [m for m in models if m["mapping_kind"] == "auto"]
+    assert {m["name"] for m in auto_models} == set(by_name) - {"wellbeing"}, (
+        "默认数据下其余 6 个抽象模型应保留 auto 候选供展示"
+    )
+    for model in auto_models:
+        assert model["directly_fittable"] is False
+        assert model["needs_manual_mapping"] is True, model
+        assert model["suggested_mapping"], f"{model['name']} 的 auto 候选应仅作为展示信息保留"
 
 
 def test_api_models_excludes_constant_columns_from_suggestions() -> None:
@@ -396,8 +424,9 @@ def test_models_endpoint_marks_needs_manual_mapping_when_candidates_run_out(
     assert not wellbeing["suggested_mapping"]
 
     logistic = next(m for m in body["models"] if m["name"] == "logistic")
-    # 需要 1 个状态、有 1 个候选 -> 可以给出建议
-    assert logistic["needs_manual_mapping"] is False
+    # 需要 1 个状态、有 1 个候选 -> 保留 auto 候选展示，但仍需人工确认，不得自动提交
+    assert logistic["mapping_kind"] == "auto"
+    assert logistic["needs_manual_mapping"] is True
     assert logistic["suggested_mapping"] == {"population": "state_only_changing"}
 
 
