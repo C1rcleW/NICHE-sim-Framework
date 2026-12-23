@@ -50,7 +50,8 @@ def test_derived_experiment_doc_matches_result_json() -> None:
     """docs/experiments.md 必须可由当前结果 JSON 重新生成（防止派生文件过期）。"""
     proc = subprocess.run(
         [sys.executable, "-X", "utf8", "tools/export_experiment_tables.py", "--check"],
-        cwd=str(REPO), capture_output=True, text=True, timeout=180,
+        cwd=str(REPO), capture_output=True, text=True,
+        encoding="utf-8", errors="replace", timeout=180,
     )
     assert proc.returncode == 0, (
         "docs/experiments.md 与 experiments/results/*.json 不一致——"
