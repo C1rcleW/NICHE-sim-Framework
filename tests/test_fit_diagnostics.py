@@ -92,6 +92,32 @@ def test_predict_rejects_invalid_inputs_and_returns_state_by_time(
         fitter.predict(t_pred, np.array([0.5, float("nan")]))
 
 
+def test_make_fitter_rejects_unknown_param_fix() -> None:
+    """拼错的固定参数名必须立即报错并列出可用参数，不能静默忽略。"""
+    with pytest.raises(ValueError, match="incme") as exc_info:
+        make_fitter("wellbeing", incme=1.0)
+    message = str(exc_info.value)
+    assert "wellbeing" in message
+    for name in ("p", "q", "r", "s", "income"):
+        assert name in message, f"错误信息应列出可用参数 {name}：{message}"
+
+    with pytest.raises(ValueError, match="k"):
+        make_fitter("logistic", r=0.5, k=1.0)
+
+
+def test_make_fitter_fixed_parameters_still_take_effect() -> None:
+    """合法的 param_fix 仍从自由参数中移除，并实际固定到模型调用中。"""
+    fitter = make_fitter("wellbeing", income=1.0)
+    assert fitter.n_params == 4
+    assert fitter.param_names == ["p", "q", "r", "s"]
+
+    # 自由参数顺序 p, q, r, s；income 固定为 1.0
+    derivatives = fitter.model_func(0.0, [0.5, 0.3], 1.0, 2.0, 3.0, 4.0)
+    # dH/dt = p*income - q*S*H = 1.0 - 0.3 = 0.7
+    # dS/dt = r*H*(1-S) - s*S = 3*0.5*0.7 - 4*0.3 = -0.15
+    assert derivatives == pytest.approx([0.7, -0.15])
+
+
 def test_resource_competition_can_recover_its_own_parameters() -> None:
     true_params = [0.4, 1.0, 0.35, 1.2, 0.05, 0.04]
     t = np.arange(0.0, 31.0, 1.0)
