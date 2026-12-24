@@ -14,7 +14,7 @@ from .lanchester import MODEL_PARAM_NAMES, MODEL_REGISTRY, MODEL_STATE_NAMES
 _STATE_PREFIX = 'state_'
 _RTOL = 1e-6
 _ATOL = 1e-8
-# 失败哨兵：见 P1-2，后续将改为 np.inf 并加发散闸门
+# 失败哨兵：积分失败或 MSE 非有限时目标函数返回该值，由 _objective_hit_sentinel 判定
 _SENTINEL = 1e12
 # 判定参数是否"贴边"的绝对容差
 _BOUND_TOL = 1e-6
@@ -189,10 +189,7 @@ class ABMFitter:
 
     def _r_squared(self, params: np.ndarray, t: np.ndarray,
                    y_true: np.ndarray, y0: np.ndarray) -> float | None:
-        """未截断的真实 R²（允许为负）；无法积分时返回 None。
-
-        P1-1 将在 _save_result 中改用本方法，并让 summary_json 同时暴露原始值。
-        """
+        """未截断的真实 R²（允许为负）；无法积分时返回 None。"""
         y_mean = np.mean(y_true, axis=0)
         ss_total = float(np.sum((y_true - y_mean) ** 2))
         if ss_total == 0:
@@ -534,12 +531,18 @@ def make_fitter(model_name: str, state_mapping: dict[str, str] | None = None,
                 **param_fix: float) -> ABMFitter:
     if model_name not in MODEL_REGISTRY:
         raise KeyError(f'Unknown model "{model_name}". Choose: {list(MODEL_REGISTRY)}')
-    all_params = list(MODEL_PARAM_NAMES[model_name])
+    known_params = list(MODEL_PARAM_NAMES[model_name])
+    unknown_params = sorted(set(param_fix) - set(known_params))
+    if unknown_params:
+        raise ValueError(
+            f'未知的固定参数：{unknown_params}（模型 "{model_name}"）。'
+            f'可用参数：{known_params}'
+        )
+    all_params = list(known_params)
     state_names = list(MODEL_STATE_NAMES[model_name])
     model_func = MODEL_REGISTRY[model_name]
     for k in param_fix:
-        if k in all_params:
-            all_params.remove(k)
+        all_params.remove(k)
     if state_mapping is None:
         state_mapping = {}
 
