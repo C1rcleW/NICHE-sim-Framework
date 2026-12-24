@@ -35,21 +35,58 @@ def plot_timeseries(
     figsize: tuple[float, float] = (10, 5),
     save_path: str | None = None,
 ) -> plt.Figure:
+    """绘制状态随时间变化的曲线。
+
+    多 agent 宽表按时间聚合均值绘制：每个请求的 state 列一条线，取该时间点
+    所有 agent 的有限值均值（NaN 与 ±inf 均视为缺失并跳过，例如 Household
+    没有成员状态），因此不会把同一时间不同 agent 的数值交替连成锯齿线；
+    某时间点全为缺失时保留 NaN（曲线在该处断开）。传入 ``agent_id`` 时保持
+    单 agent 路径：只绘制该 agent 自己的状态，每个 state 列一条线，图例为
+    状态名。若请求的 state 列中有任何一列不存在（或数据中没有任何 state 列），
+    抛出 ValueError 并列出可用的 state 列。
+    """
     if agent_id is not None:
         df = df[df["agent_id"] == agent_id].copy()
 
-    cols = state_columns or [c for c in df.columns if c.startswith("state_")]
-    df = df.sort_values("time")
+    requested = (
+        list(state_columns)
+        if state_columns is not None
+        else [c for c in df.columns if c.startswith("state_")]
+    )
+    available_states = [c for c in df.columns if c.startswith("state_")]
+    missing = [c for c in requested if c not in df.columns]
+    if missing:
+        raise ValueError(
+            f"找不到请求的 state 列：{missing}；可用的 state 列：{available_states}"
+        )
+    if not requested:
+        raise ValueError(f"没有可绘制的 state 列；可用的 state 列：{available_states}")
 
     fig, ax = plt.subplots(figsize=figsize)
-    for col in cols:
-        label = col.replace("state_", "")
-        ax.plot(df["time"].values, df[col].values, label=label, lw=1.5)
+    if agent_id is not None:
+        df = df.sort_values("time")
+        for col in requested:
+            label = col.replace("state_", "")
+            ax.plot(df["time"].values, df[col].values, label=label, lw=1.5)
+    else:
+        for col in requested:
+            numeric = pd.to_numeric(df[col], errors="coerce")
+            values = numeric.to_numpy(dtype=float, na_value=np.nan)
+            values = np.where(np.isfinite(values), values, np.nan)
+            series = (
+                pd.DataFrame({"time": df["time"].to_numpy(), "value": values})
+                .groupby("time", sort=True)["value"]
+                .mean()
+            )
+            label = col.replace("state_", "")
+            ax.plot(series.index.values, series.values, label=label, lw=1.5)
 
     ax.set_xlabel("Time step")
     ax.set_ylabel("Value")
     ax.set_title(title)
-    ax.legend(fontsize=9)
+    handles, _labels = ax.get_legend_handles_labels()
+    if handles:
+        ax.legend(fontsize=9)
     fig.tight_layout()
 
     if save_path:
