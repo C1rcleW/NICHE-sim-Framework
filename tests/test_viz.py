@@ -72,6 +72,26 @@ def test_single_agent_timeseries_keeps_original_behavior() -> None:
         plt.close(fig)
 
 
+def test_multi_agent_timeseries_ignores_non_finite_values() -> None:
+    """聚合均值只使用有限值：+inf/-inf 视为缺失，全非有限时间点保留 NaN。"""
+    df = pd.DataFrame({
+        "time": [0, 0, 0, 1, 1, 2, 2],
+        "agent_id": ["a", "b", "c", "a", "b", "a", "b"],
+        "state_x": [1.0, np.inf, 3.0, -np.inf, np.inf, np.nan, 5.0],
+    })
+    fig = plot_timeseries(df, state_columns=["state_x"])
+    try:
+        lines = fig.axes[0].lines
+        assert [line.get_label() for line in lines] == ["x"]
+        line = lines[0]
+        np.testing.assert_allclose(line.get_xdata(), [0.0, 1.0, 2.0])
+        np.testing.assert_allclose(
+            line.get_ydata(), [2.0, np.nan, 5.0], equal_nan=True,
+        )
+    finally:
+        plt.close(fig)
+
+
 def test_timeseries_all_missing_columns_raise_clear_error() -> None:
     """请求的列全部不存在时必须报出可用列，而不是原始 KeyError。"""
     df = _wide_df()
@@ -87,3 +107,13 @@ def test_timeseries_all_missing_columns_raise_clear_error() -> None:
     })
     with pytest.raises(ValueError, match="没有可绘制"):
         plot_timeseries(no_state_columns)
+
+
+def test_timeseries_partially_missing_columns_raise_clear_error() -> None:
+    """只要任一请求列不存在就报错，并列出可用列（与 docstring 一致）。"""
+    df = _wide_df()
+    with pytest.raises(ValueError, match="state_missing") as exc_info:
+        plot_timeseries(df, state_columns=["state_happiness", "state_missing"])
+    message = str(exc_info.value)
+    assert "state_happiness" in message
+    assert "state_stress" in message
