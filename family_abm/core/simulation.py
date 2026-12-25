@@ -188,8 +188,10 @@ class Simulation:
         **步初状态**的函数，使机制与调度顺序解耦，也让效果与"同步更新"一致。
 
         年龄在预计算前由调度器推进，因此易感性与成年判定使用本步记录一致的年龄。
-        预计算只保存候选量；只有本步实际被调度激活的成员在 ``step()`` 中应用并写入
-        ``influence_received``，未激活成员的记录保持 0。
+        候选量先写入 state 供 ``post_influence`` / ``pre_agent_step`` hooks 读取与
+        修改，在 hooks 结束后同步为内部待应用值并清空 state；只有本步实际被调度
+        激活的成员在 ``step()`` 中应用并写入 ``influence_received``，未激活成员的
+        记录保持 0。
 
         本方法单独成层，是为了让 core 不必了解 family 层的机制细节：它只调用
         环境暴露的钩子，没有家庭时自动跳过。
@@ -205,7 +207,19 @@ class Simulation:
                 member.set_state_value("influence_received", 0.0)
             pending = prepare_received_influence(agent, params, rng=self.environment.rng)
             for member in members.values():
-                member._pending_influence_received = pending.get(member.id, 0.0)
+                # 候选量放回 state：post_influence / pre_agent_step hooks 可读取或修改
+                member.set_state_value("influence_received", float(pending.get(member.id, 0.0)))
+
+    def _freeze_pending_influence(self) -> None:
+        """在 hook 阶段结束后冻结（可能被 hook 修改过的）影响量并复位 state。"""
+        for agent in self.environment.get_agents():
+            members = getattr(agent, "members", None)
+            if not isinstance(members, dict):
+                continue
+            for member in members.values():
+                value = member.get_state_value("influence_received", 0.0)
+                member._pending_influence_received = float(value or 0.0)
+                member.set_state_value("influence_received", 0.0)
 
     def _prepare_household_economics(self, params: dict[str, float]) -> None:
         """按步初成员收入预计算家庭总收入和成员共享的经济压力。"""
@@ -237,10 +251,16 @@ class Simulation:
         self._run_hooks("post_influence")
         self._prepare_household_economics(self._effective_params())
         self._run_hooks("pre_agent_step")
+        self._freeze_pending_influence()
         self.scheduler.step(self.environment, advance=False)
         for agent in self.environment.get_agents():
             if hasattr(agent, "_economics_precomputed_for_step"):
                 agent._economics_precomputed_for_step = False
+            members = getattr(agent, "members", None)
+            if isinstance(members, dict):
+                for member in members.values():
+                    if hasattr(member, "_pending_influence_received"):
+                        member._pending_influence_received = None
         self._run_hooks("post_agent_step")
         self._record_all()
         self._run_hooks("post_step")

@@ -254,41 +254,98 @@ def test_explicit_zero_adult_influence_stays_zero() -> None:
 
 def test_random_activation_records_only_applied_influence() -> None:
     """未激活成员的记录 influence_received 必须为 0；存量衰减仍按时间步发生。"""
-    _env, sim, _hh, members, rec = _build(
-        method="random_activation",
-        seed=2,
+    chosen = None
+    for seed in range(1, 60):
+        _env, sim, _household, members, rec = _build(
+            method="random_activation",
+            seed=seed,
+            params={"influence_strength": 1.0},
+            ages=(40, 38, 6),
+        )
+        called: set[str] = set()
+        for member in members:
+            original_step = member.step
+
+            def wrapped_step(original=original_step, member_id=member.id, called=called):
+                called.add(member_id)
+                original()
+
+            member.step = wrapped_step
+        sim.run(1)
+        if members[-1].id in called and len(called) < len(members):
+            chosen = (members, rec, called)
+            break
+    else:
+        pytest.fail("在 seed 1..59 中未找到部分激活且包含儿童的 random_activation 场景")
+
+    members, rec, called = chosen
+    df = rec.to_dataframe()
+    t1 = df[df["time"] == 1]
+    child_row = t1[t1["agent_id"] == members[-1].id].iloc[0]
+    assert abs(float(child_row["state_influence_received"])) > 0.0, (
+        "被激活的儿童应记录实际应用的影响量"
+    )
+
+    for member in members:
+        row = t1[t1["agent_id"] == member.id].iloc[0]
+        if member.id not in called:
+            assert float(row["state_influence_received"]) == 0.0, (
+                f"未激活成员 {member.id} 记录了未实际应用的影响量"
+            )
+            # 存量衰减不依赖激活：每个时间步对所有成员各执行一次
+            if member.get_attribute("age") >= ADULTHOOD_AGE:
+                assert float(row["state_influence"]) == pytest.approx(
+                    INITIAL_INFLUENCE * (1.0 - INFLUENCE_DECAY), abs=1e-12
+                )
+        assert getattr(member, "_pending_influence_received", None) is None, (
+            "一步结束后不得残留可被外部 step() 误用的 pending 影响量"
+        )
+
+def test_hooks_can_read_and_modify_influence_received() -> None:
+    """post_influence / pre_agent_step hooks 可读取候选量并覆盖最终应用值。"""
+    _env, sim_base, _hh, members_base, rec_base = _build(
         params={"influence_strength": 1.0},
         ages=(40, 38, 6),
     )
-    called: set[str] = set()
-    for member in members:
-        original_step = member.step
+    sim_base.run(1)
+    child_base = members_base[-1]
+    base_row = _member_rows(rec_base, child_base.id)
+    base_t1 = base_row[base_row["time"] == 1].iloc[0]
+    candidate = float(base_t1["state_influence_received"])
+    assert candidate > 0.0, "该场景应产生非零影响量"
 
-        def wrapped_step(original=original_step, member_id=member.id):
-            called.add(member_id)
-            original()
+    _env, sim, _hh, members, rec = _build(
+        params={"influence_strength": 1.0},
+        ages=(40, 38, 6),
+    )
+    child = members[-1]
+    seen: dict[str, float] = {}
 
-        member.step = wrapped_step
+    def post_hook(sim_obj):
+        value = float(child.get_state_value("influence_received", 0.0))
+        seen["post"] = value
+        child.set_state_value("influence_received", value * 0.5)
 
+    def pre_hook(sim_obj):
+        value = float(child.get_state_value("influence_received", 0.0))
+        seen["pre"] = value
+        child.set_state_value("influence_received", value * 0.5)
+
+    sim.add_hook("post_influence", post_hook)
+    sim.add_hook("pre_agent_step", pre_hook)
     sim.run(1)
-    df = rec.to_dataframe()
-    t1 = df[df["time"] == 1]
-    assert len(called) < len(members), "该 seed 应只激活部分成员，否则无法检验未激活路径"
-    assert members[-1].id in called, "该 seed 应激活儿童以检验已应用影响记录"
 
-    child_row = t1[t1["agent_id"] == members[-1].id].iloc[0]
-    assert abs(float(child_row["state_influence_received"])) > 0.0
-
-    for member in members[:-1]:
-        assert member.id not in called
-        row = t1[t1["agent_id"] == member.id].iloc[0]
-        assert float(row["state_influence_received"]) == 0.0, (
-            f"未激活成员 {member.id} 记录了未实际应用的影响量"
-        )
-        # 存量衰减不依赖激活：每个时间步对所有成员各执行一次
-        assert float(row["state_influence"]) == pytest.approx(
-            INITIAL_INFLUENCE * (1.0 - INFLUENCE_DECAY), abs=1e-12
-        )
+    hooked_row = _member_rows(rec, child.id)
+    hooked_t1 = hooked_row[hooked_row["time"] == 1].iloc[0]
+    assert seen["post"] == pytest.approx(candidate)
+    assert seen["pre"] == pytest.approx(candidate * 0.5)
+    assert float(hooked_t1["state_influence_received"]) == pytest.approx(candidate * 0.25)
+    # 两次运行除 hook 后的 received 外输入完全一致；happiness 差值应等于被削减的影响量
+    applied_without_hook = candidate
+    applied_with_hook = candidate * 0.25
+    assert float(base_t1["state_happiness"]) - float(hooked_t1["state_happiness"]) == pytest.approx(
+        applied_without_hook - applied_with_hook, abs=1e-12
+    )
 
 
 def test_influence_stock_decay_is_step_based_not_activation_dependent() -> None:
@@ -326,10 +383,12 @@ def test_family_member_direct_step_rejects_non_unit_dt_months() -> None:
     Simulation(env, seed=1)
     env.params = {"dt_months": 0.5}
     member = FamilyMember(name="M", age=30, environment=env)
+    initial_state = dict(member.get_state()["state"])
     with pytest.raises(ValueError, match="dt_months"):
         member.advance_time()
     with pytest.raises(ValueError, match="dt_months"):
         member.step()
+    assert member.get_state()["state"] == initial_state, "非法步长失败前不应修改成员状态"
 
 
 def test_unit_dt_months_remains_accepted() -> None:

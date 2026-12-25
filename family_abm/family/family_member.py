@@ -222,6 +222,8 @@ class FamilyMember(Agent):
     # ── Main step ────────────────────────────────────────────────────────
 
     def step(self) -> None:
+        # 先校验步长，保证非法配置失败时不产生任何状态写入。
+        dt_months = self._dt_months()
         age = self.get_attribute("age")
         # 独立调用 step()（绕过调度器 advance_time）时也保证易感性与当前年龄一致。
         self.refresh_susceptibility()
@@ -231,7 +233,6 @@ class FamilyMember(Agent):
         personality = self.get_attribute("personality")
         rng = self._rng().gauss
 
-        dt_months = self._dt_months()
         noise = self._p("randomness", 0.02)
 
         # ── Education (peaks early, plateaus) ──
