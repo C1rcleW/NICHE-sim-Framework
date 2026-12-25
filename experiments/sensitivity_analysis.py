@@ -17,10 +17,12 @@
 被检验的结论（来自机制验证实验）
 --------------------------------
 - P1  易感性呈阶梯下降且边界连续（确定性，只需检验曲线本身）
-- P2  效力比随发展阶段单调递减（阶段分箱随 stage_shift_years 平移）
+- P2  效力比随发展阶段单调递减（稳定强度；阶段分箱随 stage_shift_years 平移；成年阶段排除）
 - P3  易感性 < 0.50 的阶段，影响确实弱于恒定设定（同上）
-- P4  无边界钳位区间内，剂量-反应单调
+- P4  无边界钳位区间内，剂量-反应单调（阶段臂；4–16 为边界压力测试）
 - P5  早期影响在成年后仍可分辨（成年 SNR > 2 且衰减比 > 0；不是 SNR > 1）
+
+有效增益 >= 1 或触界比例过高的参数组合标记为失稳区间，排除出 P2/P3/P5 判定。
 
 用法
 ----
@@ -44,6 +46,8 @@ if str(REPO_ROOT) not in sys.path:
 # 复用机制验证实验的仿真与度量，避免两套实现漂移
 from experiments._console import configure_console
 from experiments.mechanism_validation import (
+    E2_STRENGTH,
+    E3_STRENGTHS,
     STEPS,
     e2_stage_profile,
     e3_dose_response,
@@ -95,41 +99,73 @@ def p1_curve_properties(shift: float, scale: float) -> dict:
     }
 
 
-def p2_p3_stage_ratios(seeds: list[int], shift: float, scale: float, strength: float,
-                       steps: int = STEPS) -> dict:
+def p2_p3_stage_ratios(seeds: list[int], shift: float, scale: float,
+                       strength: float = E2_STRENGTH, steps: int = STEPS) -> dict:
     """P2/P3：效力比是否随阶段单调递减、易感性<0.50 的阶段是否更弱。
 
     阶段分箱随 ``shift`` 平移，与易感性曲线的边界对齐；否则在平移条件下
     会用名义年龄段统计已经移动的阶段，产生看似"不稳健"的假失效。
+    成年阶段由 E2 标记为结构性 0 并从 ``ratios`` 链中排除。
+
+    若 E2 诊断显示有效增益 >=1 或触界比例过高（``unstable=True``），
+    该参数组合被标记为失稳区间，不计入 P2/P3 的判定或失效列表。
     """
     params = {"stage_shift_years": shift, "susceptibility_scale": scale}
     e2 = e2_stage_profile(seeds, strength=strength, extra_params=params, steps=steps)
-    p2_decreasing = bool(e2["ratio_decreasing"])
-    p3_weaker = bool(e2["weaker_when_openness_below_half"])
+    raw_p2_decreasing = bool(e2["ratio_decreasing"])
+    raw_p3_weaker = bool(e2["weaker_when_openness_below_half"])
+    unstable = not bool(e2.get("stable", True))
+    diagnostics = e2.get("diagnostics", {})
     failure_notes = []
-    if not p2_decreasing:
-        failure_notes.append("P2: ratios not monotonically decreasing")
-    if not p3_weaker:
-        failure_notes.append("P3: a stage with openness<0.50 is not weaker")
+    if unstable:
+        failure_notes.append(
+            "unstable: effective gain/clamping outside stable region; "
+            "excluded from P2/P3 verdict"
+        )
+    else:
+        if not raw_p2_decreasing:
+            failure_notes.append("P2: ratios not monotonically decreasing")
+        if not raw_p3_weaker:
+            failure_notes.append("P3: a stage with openness<0.50 is not weaker")
     return {
         "ratios": e2["ratios"],
         "stages": [row["stage"] for row in e2["per_stage"]],
+        "ratio_stages": [
+            row["stage"] for row in e2["per_stage"]
+            if row.get("ratio_included", True)
+        ],
+        "structural_zero_stages": [
+            row["stage"] for row in e2["per_stage"]
+            if row.get("structural_zero", False)
+        ],
         "age_ranges": [row["age_range"] for row in e2["per_stage"]],
         "stage_shift_years": e2["stage_shift_years"],
         "openness": [row["staged_openness"] for row in e2["per_stage"]],
-        "p2_decreasing": p2_decreasing,
-        "p3_weaker_below_half": p3_weaker,
+        "p2_decreasing": raw_p2_decreasing,
+        "p3_weaker_below_half": raw_p3_weaker,
+        "unstable": unstable,
+        "diagnostics": diagnostics,
         "failure_notes": failure_notes,
     }
 
 
 def p4_dose_response(seeds: list[int], shift: float, scale: float, steps: int = STEPS) -> dict:
-    """P4：无钳位区间内剂量-反应是否单调、可信强度上限是多少。"""
+    """P4：无钳位区间内剂量-反应是否单调、可信强度上限是多少。
+
+    E3 仅测试阶段易感性臂；4–16 的高强度点是边界钳位压力测试，不是
+    可信剂量-反应范围（可信范围见 ``clean_upper_bound``）。
+    """
     params = {"stage_shift_years": shift, "susceptibility_scale": scale}
-    e3 = e3_dose_response(seeds, [0.0, 0.5, 1.0, 2.0, 4.0, 8.0], extra_params=params, steps=steps)
-    best_snr = max((p["snr"] for p in e3["points"]), default=0.0)
+    e3 = e3_dose_response(seeds, list(E3_STRENGTHS), extra_params=params, steps=steps)
+    # 只在可信（无显著钳位）区间内评估信噪比，避免 8/16 边界压力点抬高判定。
+    clean_points = [p for p in e3["points"] if p["clamped_fraction"] < CLAMP_LIMIT]
+    best_snr = max((p["snr"] for p in clean_points), default=0.0)
     clamped = [p for p in e3["points"] if p["clamped_fraction"] >= CLAMP_LIMIT]
     return {
+        "arm": e3.get("arm", "staged"),
+        "applicability": e3.get("applicability"),
+        "boundary_test_strengths": e3.get("boundary_test_strengths", []),
+        "best_snr_scope": "clean (unclamped) points only",
         "monotone": e3["monotone"],
         "clean_upper_bound": e3["clean_upper_bound"],
         "best_snr": best_snr,
@@ -143,12 +179,20 @@ def p5_lagged(seeds: list[int], shift: float, scale: float, strength: float,
     """P5：早期影响在成年后是否仍可分辨。
 
     判据不是"SNR>1"的存在性，而是成年窗口 SNR > 2（与 E3 的显著性口径一致）
-    且效应衰减比 > 0；同时输出成年偏离、配对噪声与 SNR 供复核。
+    且效应衰减比 > 0；同时输出成年偏离、配对噪声、SNR 与 E4 稳定性诊断。
+    若 E4 诊断显示有效增益>=1 或触界比例过高，该组合标记 ``unstable=True``，
+    不参与通过率统计。
     """
     params = {"stage_shift_years": shift, "susceptibility_scale": scale}
     e4 = e4_lagged_effect(seeds, strength=strength, extra_params=params, steps=steps)
     adult = e4["adulthood"]
-    passed = bool(adult["snr"] > P5_SNR_THRESHOLD and e4["decay_ratio"] > 0.0)
+    diagnostics = e4.get("diagnostics", {})
+    unstable = bool(diagnostics and not diagnostics.get("stable", True))
+    passed = bool(
+        not unstable
+        and adult["snr"] > P5_SNR_THRESHOLD
+        and e4["decay_ratio"] > 0.0
+    )
     return {
         "childhood_snr": e4["childhood"]["snr"],
         "adulthood_snr": adult["snr"],
@@ -157,6 +201,8 @@ def p5_lagged(seeds: list[int], shift: float, scale: float, strength: float,
         "decay_ratio": e4["decay_ratio"],
         "snr_threshold": P5_SNR_THRESHOLD,
         "strict_snr_threshold": P5_STRICT_SNR_THRESHOLD,
+        "diagnostics": diagnostics,
+        "unstable": unstable,
         "passed": passed,
     }
 
@@ -207,39 +253,58 @@ def main(argv=None) -> int:
 
     print()
     print("=" * 82)
-    print("P2/P3  效力比的阶段结构（按 平移 × 缩放 扫描，强度=4）")
+    print(f"P2/P3  效力比的阶段结构（按 平移 × 缩放 扫描，稳定强度={E2_STRENGTH:g}；成年阶段结构性 0 已排除）")
     print("=" * 82)
-    print(f"  {'平移':>6}{'缩放':>7}{'效力比序列':>42}{'P2递减':>8}{'P3更弱':>8}")
+    print(f"  {'平移':>6}{'缩放':>7}{'效力比序列':>42}{'P2递减':>8}{'P3更弱':>8}{'稳定性':>8}")
     p23_results = []
     for shift, scale in itertools.product(SHIFTS, SCALES):
-        result = p2_p3_stage_ratios(seeds, shift, scale, strength=4.0, steps=args.steps)
+        result = p2_p3_stage_ratios(
+            seeds, shift, scale, strength=E2_STRENGTH, steps=args.steps,
+        )
         p23_results.append({"shift": shift, "scale": scale, **result})
         ratios = " ".join(f"{r:.3f}" for r in result["ratios"])
+        stability = "失稳" if result["unstable"] else "稳定"
         print(f"  {shift:>6.1f}{scale:>7.2f}{ratios:>42}"
               f"{'✓' if result['p2_decreasing'] else '✗':>8}"
-              f"{'✓' if result['p3_weaker_below_half'] else '✗':>8}")
+              f"{'✓' if result['p3_weaker_below_half'] else '✗':>8}"
+              f"{stability:>8}")
     report["p2_p3"] = p23_results
-    p2_all_pass = all(r["p2_decreasing"] for r in p23_results)
-    p3_all_pass = all(r["p3_weaker_below_half"] for r in p23_results)
+    p23_evaluable = [r for r in p23_results if not r["unstable"]]
+    p23_unstable = [r for r in p23_results if r["unstable"]]
+    p2_all_pass = bool(p23_evaluable) and all(r["p2_decreasing"] for r in p23_evaluable)
+    p3_all_pass = bool(p23_evaluable) and all(
+        r["p3_weaker_below_half"] for r in p23_evaluable
+    )
     p2_failures = [
         {"shift": row["shift"], "scale": row["scale"], "ratios": row["ratios"]}
-        for row in p23_results if not row["p2_decreasing"]
+        for row in p23_evaluable if not row["p2_decreasing"]
     ]
     p3_failures = [
         {"shift": row["shift"], "scale": row["scale"], "ratios": row["ratios"],
          "openness": row["openness"]}
-        for row in p23_results if not row["p3_weaker_below_half"]
+        for row in p23_evaluable if not row["p3_weaker_below_half"]
+    ]
+    p23_unstable_reports = [
+        {"shift": row["shift"], "scale": row["scale"], "ratios": row["ratios"],
+         "diagnostics": row["diagnostics"]}
+        for row in p23_unstable
     ]
     report["p2_failures"] = p2_failures
     report["p3_failures"] = p3_failures
+    report["p2_unstable"] = p23_unstable_reports
+    report["p3_unstable"] = p23_unstable_reports
     if p2_failures:
-        print("\n  P2 失效组合（比值序列未严格下降）：")
+        print("\n  P2 失效组合（稳定区间内比值序列未严格下降）：")
         for row in p2_failures:
             ratios = " ".join(f"{value:.3f}" for value in row["ratios"])
             print(f"    shift={row['shift']:+.1f} scale={row['scale']:.2f}: {ratios}")
     if p3_failures:
-        print("\n  P3 失效组合：")
+        print("\n  P3 失效组合（稳定区间内）：")
         for row in p3_failures:
+            print(f"    shift={row['shift']:+.1f} scale={row['scale']:.2f}")
+    if p23_unstable:
+        print("\n  失稳组合（有效增益>=1 或触界比例过高，已排除出 P2/P3 判定）：")
+        for row in p23_unstable:
             print(f"    shift={row['shift']:+.1f} scale={row['scale']:.2f}")
 
     print()
@@ -272,22 +337,32 @@ def main(argv=None) -> int:
     for shift, scale, strength in itertools.product(SHIFTS, SCALES, STRENGTHS):
         result = p5_lagged(seeds, shift, scale, strength, steps=args.steps)
         p5_results.append({"shift": shift, "scale": scale, "strength": strength, **result})
+        status = "失稳" if result["unstable"] else ("通过" if result["passed"] else "未通过")
         print(f"  {shift:>6.1f}{scale:>7.2f}{strength:>7.1f}"
               f"{result['childhood_snr']:>12.2f}{result['adulthood_snr']:>12.2f}"
-              f"{result['decay_ratio']:>10.4f}"
-              f"{'通过' if result['passed'] else '未通过':>8}")
+              f"{result['decay_ratio']:>10.4f}{status:>8}")
     report["p5"] = p5_results
-    p5_pass_rate = sum(1 for r in p5_results if r["passed"]) / max(1, len(p5_results))
-    adult_snrs = [r["adulthood_snr"] for r in p5_results if r.get("adulthood_snr") is not None]
+    p5_evaluable = [r for r in p5_results if not r["unstable"]]
+    p5_unstable = [r for r in p5_results if r["unstable"]]
+    p5_pass_rate = (
+        sum(1 for r in p5_evaluable if r["passed"]) / max(1, len(p5_evaluable))
+    )
+    adult_snrs = [r["adulthood_snr"] for r in p5_evaluable if r.get("adulthood_snr") is not None]
     p5_snr_stats = {
         "min": float(np.min(adult_snrs)) if adult_snrs else None,
         "median": float(np.median(adult_snrs)) if adult_snrs else None,
         "max": float(np.max(adult_snrs)) if adult_snrs else None,
     }
     p5_strict_pass_rate = (
-        sum(1 for r in p5_results if r["adulthood_snr"] > P5_STRICT_SNR_THRESHOLD)
-        / max(1, len(p5_results))
+        sum(1 for r in p5_evaluable if r["adulthood_snr"] > P5_STRICT_SNR_THRESHOLD)
+        / max(1, len(p5_evaluable))
     )
+    p5_unstable_reports = [
+        {"shift": r["shift"], "scale": r["scale"], "strength": r["strength"],
+         "diagnostics": r.get("diagnostics", {})}
+        for r in p5_unstable
+    ]
+    report["p5_unstable"] = p5_unstable_reports
 
     print()
     print("=" * 82)
@@ -295,10 +370,10 @@ def main(argv=None) -> int:
     print("=" * 82)
     summary = [
         ("P1 易感性阶梯单调且连续", f"{sum(1 for r in p1_results if r['passed'])}/{len(p1_results)}"),
-        ("P2 效力比随阶段单调递减", f"{sum(1 for r in p23_results if r['p2_decreasing'])}/{len(p23_results)}"),
-        ("P3 易感性<0.5 阶段影响更弱", f"{sum(1 for r in p23_results if r['p3_weaker_below_half'])}/{len(p23_results)}"),
+        ("P2 效力比随阶段单调递减", f"{sum(1 for r in p23_evaluable if r['p2_decreasing'])}/{len(p23_evaluable)}"),
+        ("P3 易感性<0.5 阶段影响更弱", f"{sum(1 for r in p23_evaluable if r['p3_weaker_below_half'])}/{len(p23_evaluable)}"),
         ("P4 剂量-反应单调且信噪比>2", f"{sum(1 for r in p4_results if r['passed'])}/{len(p4_results)}"),
-        ("P5 成年后留痕（成年 SNR>2）", f"{sum(1 for r in p5_results if r['passed'])}/{len(p5_results)}"),
+        ("P5 成年后留痕（成年 SNR>2）", f"{sum(1 for r in p5_evaluable if r['passed'])}/{len(p5_evaluable)}"),
     ]
     for label, tally in summary:
         print(f"  {label:<34}{tally:>10}")
@@ -306,6 +381,10 @@ def main(argv=None) -> int:
           f"median={_fmt(p5_snr_stats['median'])} max={_fmt(p5_snr_stats['max'])}")
     print(f"  P5 严格口径（SNR>{P5_STRICT_SNR_THRESHOLD:g}）通过率: "
           f"{p5_strict_pass_rate * 100:.0f}%（次要描述，不参与 verdict）")
+    if p23_unstable:
+        print(f"  P2/P3 失稳组合（已排除出判定）: {len(p23_unstable)}/{len(p23_results)}")
+    if p5_unstable:
+        print(f"  P5 失稳组合（已排除出判定）: {len(p5_unstable)}/{len(p5_results)}")
 
     bounds = sorted({r["clean_upper_bound"] for r in p4_results if r["clean_upper_bound"] is not None})
     print(f"\n  可信强度上限的取值范围: {bounds[0]:.1f} ~ {bounds[-1]:.1f}"
@@ -321,9 +400,13 @@ def main(argv=None) -> int:
     report["summary"] = {
         "robustness": robust,
         "tallies": dict(summary),
+        "e2_strength": E2_STRENGTH,
         "clean_upper_bound_range": bounds,
         "p2_failures": p2_failures,
         "p3_failures": p3_failures,
+        "p2_unstable": p23_unstable_reports,
+        "p3_unstable": p23_unstable_reports,
+        "p5_unstable": p5_unstable_reports,
         "p5_snr_threshold": P5_SNR_THRESHOLD,
         "p5_strict_snr_threshold": P5_STRICT_SNR_THRESHOLD,
         "p5_adult_snr": p5_snr_stats,
@@ -336,10 +419,10 @@ def main(argv=None) -> int:
     print("=" * 82)
     verdicts = [
         (f"P1 在全部 {len(p1_results)} 个参数组合下成立", p1_all_pass),
-        (f"P2 在全部 {len(p23_results)} 个参数组合下成立", p2_all_pass),
-        (f"P3 在全部 {len(p23_results)} 个参数组合下成立", p3_all_pass),
+        (f"P2 在全部 {len(p23_evaluable)} 个稳定参数组合下成立", p2_all_pass),
+        (f"P3 在全部 {len(p23_evaluable)} 个稳定参数组合下成立", p3_all_pass),
         (f"P4 在全部 {len(p4_results)} 个参数组合下成立", p4_all_pass),
-        (f"P5（成年 SNR>2）在 {p5_pass_rate * 100:.0f}% 的参数组合下成立", p5_pass_rate > 0.9),
+        (f"P5（成年 SNR>2）在 {p5_pass_rate * 100:.0f}% 的稳定参数组合下成立", p5_pass_rate > 0.9),
     ]
     for label, passed in verdicts:
         print(f"  [{'稳健' if passed else '不稳健'}] {label}")
@@ -354,6 +437,25 @@ def main(argv=None) -> int:
         print(f"结果图已写入 {args.plot}")
 
     return 0
+
+
+def _p5_pass_rates(p5_results: list[dict]) -> list[dict]:
+    """按强度汇总 P5 稳定组合通过率（失稳组合排除；全失稳强度跳过）。"""
+    strengths = sorted({float(row["strength"]) for row in p5_results})
+    summary = []
+    for strength in strengths:
+        subset = [row for row in p5_results if float(row["strength"]) == strength]
+        stable = [row for row in subset if not row.get("unstable", False)]
+        if not stable:
+            continue
+        summary.append({
+            "strength": strength,
+            "label": f"{strength:.1f}",
+            "pass_rate": sum(1 for row in stable if row.get("passed")) / len(stable),
+            "n_stable": len(stable),
+            "n_unstable": len(subset) - len(stable),
+        })
+    return summary
 
 
 def _plot(report: dict, path: Path) -> None:
@@ -372,21 +474,28 @@ def _plot(report: dict, path: Path) -> None:
     axes[0].set_xlabel("susceptibility scale")
     axes[0].set_ylabel("stage shift (years)")
 
-    # P2：效力比热图（最后一阶段，即成年早期）
+    # P2：效力比热图（最后一个进入 ratio 链的阶段；失稳组合遮罩为灰色）
     p23 = report["p2_p3"]
     scales = sorted({r["scale"] for r in p23})
     shifts = sorted({r["shift"] for r in p23})
     grid = np.full((len(shifts), len(scales)), np.nan)
+    unstable_grid = np.zeros((len(shifts), len(scales)), dtype=bool)
     for row in p23:
         i = shifts.index(row["shift"])
         j = scales.index(row["scale"])
+        if row.get("unstable", False):
+            unstable_grid[i, j] = True
+            continue
         grid[i, j] = row["ratios"][-1] if row["ratios"] else np.nan
-    image = axes[1].imshow(grid, aspect="auto", cmap="viridis", origin="lower")
+    cmap = plt.get_cmap("viridis").copy()
+    cmap.set_bad("lightgrey")
+    masked_grid = np.ma.masked_where(unstable_grid | np.isnan(grid), grid)
+    image = axes[1].imshow(masked_grid, aspect="auto", cmap=cmap, origin="lower")
     axes[1].set_xticks(range(len(scales)))
     axes[1].set_xticklabels([f"{s:.2f}" for s in scales])
     axes[1].set_yticks(range(len(shifts)))
     axes[1].set_yticklabels([f"{s:+.0f}" for s in shifts])
-    axes[1].set_title("P2  Realised ratio, early adulthood")
+    axes[1].set_title("P2  Realised ratio, last included stage (grey = unstable)")
     axes[1].set_xlabel("susceptibility scale")
     axes[1].set_ylabel("stage shift (years)")
     fig.colorbar(image, ax=axes[1], fraction=0.046)
@@ -399,16 +508,21 @@ def _plot(report: dict, path: Path) -> None:
     axes[2].set_xlabel("susceptibility scale")
     axes[2].set_ylabel("stage shift (years)")
 
-    # P5：通过率（按强度分组）
-    p5 = report["p5"]
-    strengths = sorted({r["strength"] for r in p5})
-    rates = []
-    for strength in strengths:
-        subset = [r for r in p5 if r["strength"] == strength]
-        rates.append(sum(1 for r in subset if r["passed"]) / max(1, len(subset)))
-    axes[3].bar([f"{s:.1f}" for s in strengths], rates, color="#55a868")
+    # P5：稳定组合通过率（按强度分组，失稳组合排除）
+    p5_rates = _p5_pass_rates(report.get("p5", []))
+    if p5_rates:
+        axes[3].bar(
+            [row["label"] for row in p5_rates],
+            [row["pass_rate"] for row in p5_rates],
+            color="#55a868",
+        )
+    else:
+        axes[3].text(
+            0.5, 0.5, "no stable combinations",
+            ha="center", va="center", transform=axes[3].transAxes,
+        )
     axes[3].set_ylim(0, 1.05)
-    axes[3].set_title(f"P5  Pass rate (adult SNR>{P5_SNR_THRESHOLD:g})")
+    axes[3].set_title(f"P5  Stable-only pass rate (adult SNR>{P5_SNR_THRESHOLD:g})")
     axes[3].set_xlabel("influence strength")
     axes[3].set_ylabel("pass rate")
 
