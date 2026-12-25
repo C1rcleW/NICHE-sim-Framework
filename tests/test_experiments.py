@@ -60,3 +60,47 @@ def test_sensitivity_helpers_honour_steps(monkeypatch: pytest.MonkeyPatch) -> No
     assert all(s == 40 for s in recorded), (
         f"sensitivity 未把 steps 传下去（护栏按 args.steps 判定、实际跑默认步数），收到 {recorded}"
     )
+
+
+def test_e2_runs_both_arms_at_stable_strength(monkeypatch: pytest.MonkeyPatch) -> None:
+    captured: list[dict] = []
+    real = mv.run_ensemble
+
+    def spy(seeds, params, steps=mv.STEPS):
+        captured.append(dict(params))
+        return real(seeds, params, steps=steps)
+
+    monkeypatch.setattr(mv, "run_ensemble", spy)
+    e2_stage_profile([1000], steps=40)
+
+    assert {params["use_life_stage_susceptibility"] for params in captured} == {0.0, 1.0}
+    assert all(params["influence_strength"] == mv.E2_STRENGTH for params in captured)
+
+
+def test_e3_is_staged_arm_only_and_marks_boundary_grid(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured: list[dict] = []
+    real = mv.run_ensemble
+
+    def spy(seeds, params, steps=mv.STEPS):
+        captured.append(dict(params))
+        return real(seeds, params, steps=steps)
+
+    monkeypatch.setattr(mv, "run_ensemble", spy)
+    result = e3_dose_response([1000], [0.0, 1.0, 4.0], steps=40)
+
+    assert captured, "e3 未调用 run_ensemble"
+    assert all(params["use_life_stage_susceptibility"] == 1.0 for params in captured)
+    assert all(params["role_switch"] == 1.0 for params in captured)
+    assert result["arm"] == "staged"
+    assert result["boundary_test_strengths"] == [4.0]
+
+
+def test_e4_reports_diagnostics_and_default_strength() -> None:
+    e4 = e4_lagged_effect([1000], steps=40)
+    assert e4["strength"] == pytest.approx(mv.E4_STRENGTH)
+    diagnostics = e4["diagnostics"]
+    assert diagnostics["arm"] == "staged"
+    assert "stable" in diagnostics and "clamped_fraction" in diagnostics
+    assert "max_effective_gain" in diagnostics

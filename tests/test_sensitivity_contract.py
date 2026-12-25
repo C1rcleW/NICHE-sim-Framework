@@ -10,7 +10,7 @@ from __future__ import annotations
 import pytest
 
 import experiments.sensitivity_analysis as sensitivity
-from experiments.mechanism_validation import e2_stage_profile
+from experiments.mechanism_validation import E2_STRENGTH, E3_STRENGTHS, e2_stage_profile
 
 
 def test_default_seed_count_matches_readme_baseline() -> None:
@@ -74,3 +74,107 @@ def test_p5_requires_adult_snr_above_two(monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setattr(sensitivity, "e4_lagged_effect", fake_e4_strong)
     strong = sensitivity.p5_lagged([1000], shift=0.0, scale=1.0, strength=4.0, steps=40)
     assert strong["passed"] is True
+
+
+def _fake_e2_payload(*, stable: bool = True, p2: bool = True, p3: bool = True) -> dict:
+    return {
+        "ratios": [0.9, 0.5],
+        "per_stage": [
+            {
+                "stage": "学前期", "age_range": [3, 6], "staged_openness": 0.7,
+                "ratio_included": True, "structural_zero": False,
+            },
+            {
+                "stage": "学龄期", "age_range": [6, 12], "staged_openness": 0.5,
+                "ratio_included": True, "structural_zero": False,
+            },
+            {
+                "stage": "成年早期", "age_range": [18, 40], "staged_openness": 0.15,
+                "ratio_included": False, "structural_zero": True,
+            },
+        ],
+        "ratio_decreasing": p2,
+        "weaker_when_openness_below_half": p3,
+        "stage_shift_years": 0.0,
+        "stable": stable,
+        "diagnostics": {
+            "constant": {"stable": stable},
+            "staged": {"stable": stable},
+        },
+    }
+
+
+def test_p2_uses_stable_strength_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    captured: dict[str, float] = {}
+
+    def fake_e2(_seeds, strength, extra_params=None, steps=sensitivity.STEPS):
+        captured["strength"] = strength
+        return _fake_e2_payload()
+
+    monkeypatch.setattr(sensitivity, "e2_stage_profile", fake_e2)
+    result = sensitivity.p2_p3_stage_ratios([1000], shift=0.0, scale=1.0, steps=40)
+
+    assert captured["strength"] == pytest.approx(E2_STRENGTH) == pytest.approx(1.0)
+    assert result["unstable"] is False
+    assert result["ratio_stages"] == ["学前期", "学龄期"]
+    assert result["structural_zero_stages"] == ["成年早期"]
+
+
+def test_p2_p3_marks_unstable_combinations_not_ratio_failures(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fake_e2(_seeds, strength, extra_params=None, steps=sensitivity.STEPS):
+        payload = _fake_e2_payload(stable=False, p2=False, p3=False)
+        payload["diagnostics"]["constant"]["clamped_fraction"] = 0.4
+        payload["diagnostics"]["staged"]["max_effective_gain"] = 2.0
+        return payload
+
+    monkeypatch.setattr(sensitivity, "e2_stage_profile", fake_e2)
+    result = sensitivity.p2_p3_stage_ratios(
+        [1000], shift=2.0, scale=1.3, strength=4.0, steps=40,
+    )
+
+    assert result["unstable"] is True
+    assert result["p2_decreasing"] is False
+    assert any("excluded from P2/P3 verdict" in note for note in result["failure_notes"])
+    assert not any(note.startswith("P2:") or note.startswith("P3:")
+                   for note in result["failure_notes"])
+    assert result["diagnostics"]["constant"]["clamped_fraction"] == pytest.approx(0.4)
+
+
+def test_p4_uses_e3_boundary_grid_and_reports_applicability(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    recorded: list[list[float]] = []
+    real_e3 = sensitivity.e3_dose_response
+
+    def spy_e3(seeds, strengths, extra_params=None, steps=sensitivity.STEPS):
+        recorded.append(list(strengths))
+        return real_e3(seeds, strengths, extra_params=extra_params, steps=steps)
+
+    monkeypatch.setattr(sensitivity, "e3_dose_response", spy_e3)
+    result = sensitivity.p4_dose_response([1000], shift=0.0, scale=1.0, steps=20)
+
+    assert recorded == [E3_STRENGTHS]
+    assert result["arm"] == "staged"
+    assert "boundary" in result["applicability"]
+    assert 4.0 in result["boundary_test_strengths"]
+    assert 16.0 in result["boundary_test_strengths"]
+
+
+def test_p5_flags_unstable_and_passes_diagnostics(monkeypatch: pytest.MonkeyPatch) -> None:
+    def fake_e4(*_args, **_kwargs):
+        return {
+            "childhood": {"snr": 5.0},
+            "adulthood": {"snr": 5.0, "mean_deviation": 0.02, "paired_noise": 0.001},
+            "decay_ratio": 0.2,
+            "diagnostics": {"stable": False, "clamped_fraction": 0.2,
+                            "max_effective_gain": 2.0},
+        }
+
+    monkeypatch.setattr(sensitivity, "e4_lagged_effect", fake_e4)
+    result = sensitivity.p5_lagged([1000], shift=0.0, scale=1.0, strength=4.0, steps=40)
+
+    assert result["unstable"] is True
+    assert result["passed"] is False
+    assert result["diagnostics"]["stable"] is False

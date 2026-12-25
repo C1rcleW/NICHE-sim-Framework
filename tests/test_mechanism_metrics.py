@@ -14,9 +14,12 @@ import numpy as np
 import pytest
 
 from experiments.mechanism_validation import (
+    CLAMP_LIMIT,
+    E2_STRENGTH,
     e1_susceptibility_staircase,
     e2_stage_profile,
     e3_dose_response,
+    e4_lagged_effect,
 )
 from family_abm.family.influence import ERIKSON_STAGES
 
@@ -100,3 +103,66 @@ def test_e3_separates_saturation_from_clamping() -> None:
         assert e3["first_clamped_strength"] in strengths
     else:
         assert e3["first_clamped_strength"] is None
+
+
+def test_e2_stable_strength_has_small_clamping_and_adult_structural_zero() -> None:
+    """E2 稳定强度下两臂均稳定；成年阶段结构性 0 且不参与 ratio 链。"""
+    e2 = e2_stage_profile([1000], strength=E2_STRENGTH, steps=180)
+    assert e2["stable"] is True
+    assert e2["strength"] == pytest.approx(E2_STRENGTH)
+    assert e2["ratio_decreasing"] is True
+
+    for arm in ("constant", "staged"):
+        diag = e2["diagnostics"][arm]
+        assert diag["clamped_fraction"] < CLAMP_LIMIT
+        assert diag["max_effective_gain"] < 1.0
+        assert diag["gain_unstable"] is False
+        assert diag["stable"] is True
+        assert diag["oscillation_fraction"] >= 0.0
+
+    adult = next(row for row in e2["per_stage"] if row["stage"] == "成年早期")
+    assert adult["is_adult_stage"] is True
+    assert adult["structural_zero"] is True
+    assert adult["ratio_included"] is False
+    assert adult["observed_ratio"] == 0.0
+    assert adult["per_seed_ratios"] == [0.0]
+    assert "成年早期" in e2["structural_zero_stages"]
+    assert "成年早期" not in e2["ratio_chain_stages"]
+    assert e2["ratios"] == [
+        row["observed_ratio"] for row in e2["per_stage"] if row["ratio_included"]
+    ]
+
+
+def test_e2_diagnostics_detect_unstable_high_strength_arm() -> None:
+    """旧的高强度设置（strength=4）应被诊断标记为触界/振荡失稳，而非正常结论。"""
+    e2 = e2_stage_profile([1000], strength=4.0, steps=180)
+    assert e2["stable"] is False
+    constant = e2["diagnostics"]["constant"]
+    assert constant["clamped_fraction"] >= CLAMP_LIMIT
+    assert constant["max_effective_gain"] >= 1.0
+    assert constant["gain_unstable"] is True
+    assert constant["oscillation_fraction"] > 0.3
+    assert constant["stable"] is False
+    assert e2["diagnostics"]["staged"]["max_effective_gain"] >= 1.0
+
+
+def test_e3_reports_staged_only_applicability() -> None:
+    e3 = e3_dose_response([1000], [0.0, 1.0, 4.0], steps=40)
+    assert e3["arm"] == "staged"
+    assert e3["arm_params"] == {
+        "use_life_stage_susceptibility": 1.0,
+        "role_switch": 1.0,
+    }
+    assert e3["strengths"] == [0.0, 1.0, 4.0]
+    assert e3["boundary_test_strengths"] == [4.0]
+    assert "staged" in e3["applicability"] and "boundary" in e3["applicability"]
+
+
+def test_e4_reports_stability_diagnostics() -> None:
+    e4 = e4_lagged_effect([1000], strength=1.0, steps=40)
+    diag = e4["diagnostics"]
+    assert e4["strength"] == pytest.approx(1.0)
+    assert diag["arm"] == "staged"
+    assert diag["max_effective_gain"] < 1.0
+    assert diag["clamped_fraction"] < CLAMP_LIMIT
+    assert diag["stable"] is True

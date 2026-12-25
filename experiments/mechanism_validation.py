@@ -8,9 +8,10 @@
 可观测量**：
 
     E1  易感性阶梯        易感性是否随埃里克森阶段呈阶梯下降
-    E2  影响量的年龄结构   子代实际承受的影响量是否随年龄递减、在哪个阶段降幅最大
-    E3  剂量-反应关系      影响强度提升是否单调放大子代轨迹偏离，是否饱和
-    E4  代际更新的滞后效应 父母影响力是否在子代成年后仍留下可测的差异
+    E2  影响量的年龄结构   稳定强度下阶段/恒定易感性的实际承受影响量之比；两臂触界/振荡诊断，
+                           成年阶段为结构性 0、不进入比值链
+    E3  剂量-反应关系      仅阶段易感性臂；0–16 网格含 4–16 边界钳位压力测试，可信范围另见 clean_upper_bound
+    E4  代际更新的滞后效应 父母影响力是否在子代成年后仍留下可测的差异（阶段臂稳定性诊断）
 
 E1 是确定性的（纯函数），E2–E4 用多种子系综取均值以降噪。
 
@@ -34,6 +35,7 @@ if str(REPO_ROOT) not in sys.path:
 
 import itertools
 
+from experiments._console import configure_console
 from family_abm import (
     Environment,
     FamilyMember,
@@ -42,7 +44,7 @@ from family_abm import (
     Simulation,
     StateRecorder,
 )
-from family_abm.family.influence import ADULTHOOD_AGE, ERIKSON_STAGES, susceptibility
+from family_abm.family.influence import ADULTHOOD_AGE, ERIKSON_STAGES, is_adult, susceptibility
 
 # ── 配置 ────────────────────────────────────────────────────────────────────
 
@@ -58,6 +60,15 @@ FAMILY = [
 # 关注的子代：用**最年幼**成员，才能覆盖从学前期到成年的完整阶段序列
 FOCUS_CHILD_INDEX = 4        # Toddler，4 岁起
 STEPS = 300                  # 25 年
+
+# E2/P2 的稳定区强度：有效增益 strength × openness × share 需 < 1，
+# 且无边界钳位。1.0 在全部阶段平移/缩放组合下保持稳定；4.0 仅用于 E3 边界压力测试。
+E2_STRENGTH = 1.0
+E4_STRENGTH = 1.0
+GAIN_STABILITY_LIMIT = 1.0
+CLAMP_EPS = 1e-9
+E3_STRENGTHS = [0.0, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0]
+E3_BOUNDARY_TEST_MIN = 4.0
 
 # 图表英文标签（图会被单独取出放进幻灯片，避免系统字体依赖：
 # DejaVu Sans 无 CJK 字形，中文标签会渲染成方块）
@@ -160,18 +171,30 @@ def e1_susceptibility_staircase() -> dict:
 def run_ensemble(seeds: list[int], params: dict, steps: int = STEPS) -> dict:
     """多种子系综：返回每个种子的子代轨迹（按 attr_name 索引）。"""
     output = {"child_happiness": [], "child_received": [], "child_influence": [],
-              "child_susceptibility": [], "child_age": [], "aggregate": []}
+              "child_susceptibility": [], "child_age": [], "minor_share": [], "aggregate": []}
     for seed in seeds:
         df = run_once(seed, params, steps=steps)
         child = df[df["attr_name"] == FAMILY[FOCUS_CHILD_INDEX][0]].sort_values("time")
         if child.empty:
             continue
+        times = child["time"].to_numpy()
         output["child_happiness"].append(child["state_happiness"].to_numpy(dtype=float))
         output["child_received"].append(child["state_influence_received"].to_numpy(dtype=float))
         output["child_influence"].append(child["state_influence"].to_numpy(dtype=float))
         output["child_susceptibility"].append(child["state_susceptibility"].to_numpy(dtype=float))
         output["child_age"].append(child["attr_age"].to_numpy(dtype=float))
         members = df[df["agent_type"] == "FamilyMember"]
+        minor_counts = (
+            members.assign(
+                _minor=members["attr_age"].map(lambda age: not is_adult(float(age))).astype(float)
+            )
+            .groupby("time")["_minor"]
+            .sum()
+            .reindex(times)
+            .fillna(0.0)
+            .to_numpy(dtype=float)
+        )
+        output["minor_share"].append(1.0 / np.maximum(1.0, minor_counts))
         output["aggregate"].append(
             members.groupby("time")["state_happiness"].mean().to_numpy(dtype=float)
         )
@@ -193,11 +216,140 @@ def stack_std(series_list: list[np.ndarray]) -> np.ndarray:
     return np.std(np.vstack([s[:length] for s in series_list]), axis=0)
 
 
+def _clamped_fraction(happiness_series: list[np.ndarray]) -> float:
+    """所有子代幸福帧中触界（≤1e-9 或 ≥1-1e-9）的比例。"""
+    clamped = 0
+    total = 0
+    for series in happiness_series:
+        array = np.asarray(series, dtype=float)
+        clamped += int(np.sum((array <= CLAMP_EPS) | (array >= 1.0 - CLAMP_EPS)))
+        total += int(array.size)
+    return float(clamped / total) if total else 0.0
+
+
+def _oscillation_fraction(received: np.ndarray, ages: np.ndarray,
+                          mask: np.ndarray | None = None) -> float:
+    """相邻非零影响量符号翻转的比例（默认只看未成年接收窗口）。
+
+    分母只计相邻且两者均非零的步对，避免零值（成年后结构性 0）夸大或稀释
+    振荡率；单个种子没有可比步对时返回 0。
+    """
+    values = np.asarray(received, dtype=float)
+    age_array = np.asarray(ages, dtype=float)
+    length = min(values.size, age_array.size)
+    values = values[:length]
+    age_array = age_array[:length]
+    if mask is None:
+        active_mask = np.array([not is_adult(float(age)) for age in age_array], dtype=bool)
+    else:
+        active_mask = np.asarray(mask, dtype=bool)[:length]
+    active = values[active_mask]
+    if active.size < 2:
+        return 0.0
+    signs = np.sign(active)
+    comparable = (signs[:-1] != 0) & (signs[1:] != 0)
+    denominator = int(comparable.sum())
+    if denominator == 0:
+        return 0.0
+    flips = int(np.sum(comparable & (signs[:-1] != signs[1:])))
+    return float(flips / denominator)
+
+
+def _arm_diagnostics(arm: dict, strength: float) -> dict:
+    """单臂稳定性诊断：触界比例、振荡比例、最大有效增益与失稳帧占比。"""
+    happiness_series = arm.get("child_happiness", [])
+    received_series = arm.get("child_received", [])
+    openness_series = arm.get("child_susceptibility", [])
+    age_series = arm.get("child_age", [])
+    share_series = arm.get("minor_share") or [
+        np.ones_like(np.asarray(series, dtype=float)) for series in received_series
+    ]
+    max_gain = 0.0
+    unstable_frames = 0
+    gain_frames = 0
+    oscillations: list[float] = []
+    for received, openness, ages, shares in zip(
+        received_series, openness_series, age_series, share_series, strict=False,
+    ):
+        received_array = np.asarray(received, dtype=float)
+        openness_array = np.asarray(openness, dtype=float)
+        age_array = np.asarray(ages, dtype=float)
+        share_array = np.asarray(shares, dtype=float)
+        length = min(
+            received_array.size, openness_array.size, age_array.size, share_array.size,
+        )
+        received_array = received_array[:length]
+        openness_array = openness_array[:length]
+        age_array = age_array[:length]
+        share_array = share_array[:length]
+        minor = np.array([not is_adult(float(age)) for age in age_array], dtype=bool)
+        if np.any(minor):
+            gains = strength * openness_array[minor] * share_array[minor]
+            max_gain = max(max_gain, float(np.max(gains)))
+            unstable_frames += int(np.sum(gains >= GAIN_STABILITY_LIMIT))
+            gain_frames += int(gains.size)
+        oscillations.append(_oscillation_fraction(received_array, age_array))
+    clamped_fraction = _clamped_fraction(happiness_series)
+    oscillation_fraction = float(np.mean(oscillations)) if oscillations else 0.0
+    unstable_fraction = float(unstable_frames / gain_frames) if gain_frames else 0.0
+    gain_unstable = max_gain >= GAIN_STABILITY_LIMIT
+    clamping_unstable = clamped_fraction >= CLAMP_LIMIT
+    return {
+        "clamped_fraction": clamped_fraction,
+        "oscillation_fraction": oscillation_fraction,
+        "max_effective_gain": float(max_gain),
+        "unstable_fraction": unstable_fraction,
+        "gain_unstable": bool(gain_unstable),
+        "clamping_unstable": bool(clamping_unstable),
+        "stable": bool(not gain_unstable and not clamping_unstable),
+    }
+
+
+def _stage_diagnostics(arm: dict, low: float, high: float) -> tuple[float, float]:
+    """阶段窗口内（触界比例, 振荡比例）：逐 seed 用实际年龄掩码计算。"""
+    clamped = 0
+    total = 0
+    oscillations: list[float] = []
+    for happiness, received, ages in zip(
+        arm.get("child_happiness", []),
+        arm.get("child_received", []),
+        arm.get("child_age", []),
+        strict=False,
+    ):
+        hap_array = np.asarray(happiness, dtype=float)
+        rec_array = np.asarray(received, dtype=float)
+        age_array = np.asarray(ages, dtype=float)
+        length = min(hap_array.size, rec_array.size, age_array.size)
+        hap_array = hap_array[:length]
+        rec_array = rec_array[:length]
+        age_array = age_array[:length]
+        mask = (age_array >= low) & (age_array < high)
+        if not np.any(mask):
+            continue
+        values = hap_array[mask]
+        clamped += int(np.sum((values <= CLAMP_EPS) | (values >= 1.0 - CLAMP_EPS)))
+        total += int(values.size)
+        signs = np.sign(rec_array[mask])
+        if signs.size >= 2:
+            comparable = (signs[:-1] != 0) & (signs[1:] != 0)
+            denominator = int(comparable.sum())
+            if denominator:
+                flips = int(np.sum(comparable & (signs[:-1] != signs[1:])))
+                oscillations.append(float(flips / denominator))
+            else:
+                oscillations.append(0.0)
+        else:
+            oscillations.append(0.0)
+    clamped_fraction = float(clamped / total) if total else 0.0
+    oscillation_fraction = float(np.mean(oscillations)) if oscillations else 0.0
+    return clamped_fraction, oscillation_fraction
+
+
 # ── E2 影响量的年龄结构 ─────────────────────────────────────────────────────
 
 
-def e2_stage_profile(seeds: list[int], strength: float, extra_params: dict | None = None,
-                     steps: int = STEPS) -> dict:
+def e2_stage_profile(seeds: list[int], strength: float = E2_STRENGTH,
+                     extra_params: dict | None = None, steps: int = STEPS) -> dict:
     """阶段易感性在各发展阶段的**实际效力**：承受影响量之比。
 
     注意（这是对最初假设的修正）
@@ -227,6 +379,16 @@ def e2_stage_profile(seeds: list[int], strength: float, extra_params: dict | Non
     （paired ratio）。``ratio_of_ensemble_means`` 保留"先平均再相除"的旧口径
     仅供对照，不再作为 ``ratios`` 的来源。阶段分箱随 ``stage_shift_years`` 平移，
     使 bin 与易感性曲线的阶段边界保持对齐。
+
+    稳定性与成年人排除
+    ------------------
+    ``role_switch=1`` 时成年阶段（名义起点 >= 18 岁）不接收影响，属于**结构性 0**：
+    这些行保留在 ``per_stage`` 中并标记 ``structural_zero=True`` /
+    ``ratio_included=False``，但不进入 ``ratios`` 单调性判定，也不参与
+    ``weaker_when_openness_below_half``。``diagnostics`` 对恒定性/阶段性两臂分别
+    报告触界比例、振荡比例、最大有效增益与失稳帧占比；有效增益
+    ``strength × susceptibility × share >= 1`` 或触界比例达到 ``CLAMP_LIMIT``
+    时 ``stable=False``，该条件的比值不应作为机制结论证据。
     """
     ensembles = {}
     for label, flag in (("constant", 0.0), ("staged", 1.0)):
@@ -239,6 +401,14 @@ def e2_stage_profile(seeds: list[int], strength: float, extra_params: dict | Non
 
     staged = ensembles["staged"]
     constant = ensembles["constant"]
+    diagnostics = {
+        "gain_threshold": GAIN_STABILITY_LIMIT,
+        "clamp_limit": CLAMP_LIMIT,
+        "constant": _arm_diagnostics(constant, strength),
+        "staged": _arm_diagnostics(staged, strength),
+    }
+    stable = bool(diagnostics["constant"]["stable"] and diagnostics["staged"]["stable"])
+
     ages = stack_mean(staged["child_age"])
     shift = float((extra_params or {}).get("stage_shift_years", 0.0))
     length = min(
@@ -267,7 +437,7 @@ def e2_stage_profile(seeds: list[int], strength: float, extra_params: dict | Non
             float(np.abs(np.asarray(series[:length])[mask]).mean())
             for series in constant["child_received"]
         ]
-        per_seed_ratios = [
+        raw_per_seed_ratios = [
             staged_value / max(constant_value, 1e-12)
             for staged_value, constant_value in zip(
                 staged_seed_means, constant_seed_means, strict=True,
@@ -275,51 +445,84 @@ def e2_stage_profile(seeds: list[int], strength: float, extra_params: dict | Non
         ]
         staged_ensemble_mean = float(staged_ensemble[mask].mean())
         constant_ensemble_mean = float(constant_ensemble[mask].mean())
-        observed_ratio = float(np.mean(per_seed_ratios))
-        observed_ratio_sd = (
-            float(np.std(per_seed_ratios, ddof=1)) if len(per_seed_ratios) > 1 else 0.0
-        )
+        is_adult_stage = bool(is_adult(start))
+        if is_adult_stage:
+            # 成年成员在 role_switch=1 下不接收影响：结构性 0，不参与比值链。
+            observed_ratio = 0.0
+            observed_ratio_sd = 0.0
+            per_seed_ratios = [0.0 for _ in raw_per_seed_ratios]
+            ratio_of_ensemble_means = 0.0
+            ratio_note = (
+                "structural zero: adults do not receive influence under role_switch=1; "
+                "excluded from ratio chain"
+            )
+        else:
+            observed_ratio = float(np.mean(raw_per_seed_ratios))
+            observed_ratio_sd = (
+                float(np.std(raw_per_seed_ratios, ddof=1))
+                if len(raw_per_seed_ratios) > 1 else 0.0
+            )
+            per_seed_ratios = raw_per_seed_ratios
+            ratio_of_ensemble_means = (
+                staged_ensemble_mean / constant_ensemble_mean
+                if constant_ensemble_mean > 1e-12 else 0.0
+            )
+            ratio_note = None
         stage_openness = float(openness[mask].mean())
+        staged_clamped, staged_oscillation = _stage_diagnostics(staged, low, high)
+        constant_clamped, constant_oscillation = _stage_diagnostics(constant, low, high)
         per_stage.append({
             "stage": label,
             "age_range": [float(low), float(high)],
             "nominal_age_range": [float(start), float(end)],
             "stage_shift_years": shift,
             "n_steps": int(mask.sum()),
-            "n_seeds": len(per_seed_ratios),
+            "n_seeds": len(raw_per_seed_ratios),
             "staged_openness": stage_openness,
             "constant_openness": 0.50,
             "openness_ratio": stage_openness / 0.50,
             "observed_ratio": observed_ratio,
             "observed_ratio_sd": observed_ratio_sd,
-            "ratio_of_ensemble_means": (
-                staged_ensemble_mean / constant_ensemble_mean
-                if constant_ensemble_mean > 1e-12 else 0.0
-            ),
+            "raw_observed_ratio": float(np.mean(raw_per_seed_ratios)),
+            "ratio_of_ensemble_means": ratio_of_ensemble_means,
             "per_seed_ratios": per_seed_ratios,
             "per_seed_staged_mean": staged_seed_means,
             "per_seed_constant_mean": constant_seed_means,
             "staged_mean_influence": staged_ensemble_mean,
             "constant_mean_influence": constant_ensemble_mean,
+            "is_adult_stage": is_adult_stage,
+            "structural_zero": is_adult_stage,
+            "ratio_included": not is_adult_stage,
+            "ratio_note": ratio_note,
+            "staged_clamped_fraction": staged_clamped,
+            "constant_clamped_fraction": constant_clamped,
+            "staged_oscillation_fraction": staged_oscillation,
+            "constant_oscillation_fraction": constant_oscillation,
         })
 
-    ratios = [row["observed_ratio"] for row in per_stage]
-    weakening = [row for row in per_stage if row["staged_openness"] < 0.50]
+    ratio_rows = [row for row in per_stage if row["ratio_included"]]
+    ratios = [row["observed_ratio"] for row in ratio_rows]
+    weakening = [row for row in ratio_rows if row["staged_openness"] < 0.50]
     return {
         "per_stage": per_stage,
         "ratios": ratios,
+        "ratio_chain_stages": [row["stage"] for row in ratio_rows],
+        "structural_zero_stages": [row["stage"] for row in per_stage if row["structural_zero"]],
         "n_seeds": len(staged["child_received"]),
+        "strength": float(strength),
         "stage_shift_years": shift,
         "estimator": (
             "within-seed ratio of stage mean |received| (staged / constant), "
-            "averaged over seeds"
+            "averaged over seeds; adult stages excluded as structural zero"
         ),
-        # 判据 1：效力随发展阶段单调下降
+        # 判据 1：效力随发展阶段单调下降（只含非成年阶段）
         "ratio_decreasing": all(b <= a * 1.05 + 1e-9 for a, b in itertools.pairwise(ratios)),
-        # 判据 2：易感性低于 0.50 的阶段，影响确实弱于恒定设定
+        # 判据 2：易感性低于 0.50 的非成年阶段，影响确实弱于恒定设定
         "weaker_when_openness_below_half": bool(
             weakening and all(row["observed_ratio"] < 1.0 for row in weakening)
         ),
+        "diagnostics": diagnostics,
+        "stable": stable,
         "amplification": [
             {"stage": row["stage"],
              "openness_ratio": row["openness_ratio"],
@@ -342,13 +545,23 @@ def e3_dose_response(seeds: list[int], strengths: list[float],
     [0, 1] 取值边界截断）分开：``saturation_observed`` 只在无钳位区间内
     检测；``clamping_observed`` / ``first_clamped_strength`` 单独报告。
 
+    **适用范围**：本函数只测试阶段易感性臂（``use_life_stage_susceptibility=1``
+    + ``role_switch=1``）。高强度（>=4，尤其 8/16）进入边界压力测试区间，
+    用于暴露状态钳位与可信上限，不代表可解释的剂量-反应效应范围；恒定
+    易感性对照臂不参与本函数的高强度边界测试（其稳定性由 E2 的
+    ``diagnostics`` 单独诊断）。
+
     **配对设计**：同一 seed 下比较"有影响"与"无影响"的子代轨迹，再对差值取
     系综均值。跨种子直接比较会把种子间方差（本模型约 0.03）当作噪声，
     而机制效应只有 0.02 量级——配对后噪声来自种子内的随机时间序列，
     量级小得多，信噪比才能反映真实可分辨性。
     """
-    baseline_by_seed = run_ensemble(seeds, {"influence_strength": 0.0,
-                                            **(extra_params or {})}, steps=steps)["child_happiness"]
+    baseline_by_seed = run_ensemble(seeds, {
+        "influence_strength": 0.0,
+        "use_life_stage_susceptibility": 1.0,
+        "role_switch": 1.0,
+        **(extra_params or {}),
+    }, steps=steps)["child_happiness"]
 
     points = []
     for strength in strengths:
@@ -405,6 +618,19 @@ def e3_dose_response(seeds: list[int], strengths: list[float],
         None,
     )
     return {
+        "arm": "staged",
+        "arm_params": {
+            "use_life_stage_susceptibility": 1.0,
+            "role_switch": 1.0,
+        },
+        "strengths": [float(strength) for strength in strengths],
+        "boundary_test_strengths": [
+            float(strength) for strength in strengths if float(strength) >= E3_BOUNDARY_TEST_MIN
+        ],
+        "applicability": (
+            "staged susceptibility arm only; strengths >= 4 are boundary-clamping "
+            "stress tests, not a credible dose-response range"
+        ),
         "points": points,
         "monotone": bool(monotone_clean),
         "clean_upper_bound": max((p["strength"] for p in clean), default=None),
@@ -421,7 +647,7 @@ def e3_dose_response(seeds: list[int], strengths: list[float],
 # ── E4 代际更新的滞后效应 ───────────────────────────────────────────────────
 
 
-def e4_lagged_effect(seeds: list[int], strength: float,
+def e4_lagged_effect(seeds: list[int], strength: float = E4_STRENGTH,
                      extra_params: dict | None = None, steps: int = STEPS) -> dict:
     """父母影响是否在子代成年后仍留下可测差异（滞后效应）。
 
@@ -429,6 +655,10 @@ def e4_lagged_effect(seeds: list[int], strength: float,
 
     本模型的幸福是均值回归的，因此早期扰动会随时间衰减——预期成年后的
     差异远小于童年期。这里如实测量衰减幅度，而不是假定它必然持久。
+
+    仅使用阶段易感性臂（``use_life_stage_susceptibility=1``、``role_switch=1``）；
+    ``diagnostics`` 输出该臂的触界比例、最大有效增益与稳定性，便于在失稳
+    强度/参数组合下识别滞后效应是否仍可信。
     """
     full = run_ensemble(seeds, {"influence_strength": strength,
                                 "use_life_stage_susceptibility": 1.0, "role_switch": 1.0,
@@ -467,9 +697,13 @@ def e4_lagged_effect(seeds: list[int], strength: float,
 
     childhood = summarize(child_mask)
     adulthood = summarize(adult_mask)
+    diagnostics = _arm_diagnostics(full, strength)
+    diagnostics["arm"] = "staged"
     return {
         "childhood": childhood,
         "adulthood": adulthood,
+        "strength": float(strength),
+        "diagnostics": diagnostics,
         "persists_into_adulthood": bool(adulthood["snr"] > 1.0),
         "decay_ratio": float(
             adulthood["mean_deviation"] / max(childhood["mean_deviation"], 1e-12)
@@ -481,6 +715,7 @@ def e4_lagged_effect(seeds: list[int], strength: float,
 
 
 def main(argv=None) -> int:
+    configure_console()
     parser = argparse.ArgumentParser(description="代际影响机制的验证实验")
     parser.add_argument("--seeds", type=int, default=6, help="系综种子数（降噪用）")
     parser.add_argument("--steps", type=int, default=STEPS)
@@ -508,7 +743,7 @@ def main(argv=None) -> int:
     print("=" * 78)
     print("E2  阶段易感性的实际效力（承受影响量之比 = 阶段/恒定）")
     print("=" * 78)
-    e2 = e2_stage_profile(seeds, strength=4.0, steps=args.steps)
+    e2 = e2_stage_profile(seeds, strength=E2_STRENGTH, steps=args.steps)
     report["e2"] = e2
     print(f"  {'阶段':<10}{'年龄区间':>12}{'步数':>6}{'易感性':>9}"
           f"{'易感性比':>10}{'效力比':>10}{'放大倍数':>11}")
@@ -519,14 +754,20 @@ def main(argv=None) -> int:
         print(f"  {row['stage']:<10}{age_range:>12}{row['n_steps']:>6}"
               f"{row['staged_openness']:>9.4f}{row['openness_ratio']:>10.3f}"
               f"{row['observed_ratio']:>10.3f}{factor_text:>11}")
-    print(f"  效力随发展阶段单调递减: {e2['ratio_decreasing']}")
+    print(f"  效力随发展阶段单调递减: {e2['ratio_decreasing']}（成年阶段结构性 0 已排除）")
     print(f"  易感性<0.50 的阶段影响确实更弱: {e2['weaker_when_openness_below_half']}")
+    for arm_label, arm_diag in (("恒定臂", e2["diagnostics"]["constant"]),
+                                ("阶段臂", e2["diagnostics"]["staged"])):
+        print(f"  {arm_label}: 触界比例={arm_diag['clamped_fraction'] * 100:.2f}%"
+              f"  振荡比例={arm_diag['oscillation_fraction'] * 100:.1f}%"
+              f"  最大有效增益={arm_diag['max_effective_gain']:.3f}"
+              f"  失稳={not arm_diag['stable']}")
 
     print()
     print("=" * 78)
     print("E3  剂量-反应关系（配对设计：同一 seed 下有无影响之差）")
     print("=" * 78)
-    strengths = [0.0, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0]
+    strengths = list(E3_STRENGTHS)
     e3 = e3_dose_response(seeds, strengths, steps=args.steps)
     report["e3"] = e3
     print(f"  {'强度':>8}{'平均偏离':>13}{'最大偏离':>13}{'配对噪声':>13}"
@@ -537,6 +778,7 @@ def main(argv=None) -> int:
               f"{point['snr']:>9.2f}{point['clamped_fraction'] * 100:>10.2f}%")
     print(f"  无钳位区间内的单调递增: {e3['monotone']}"
           f"   可信强度上限: {e3['clean_upper_bound']}")
+    print(f"  适用范围: {e3['applicability']}")
     saturation = e3["saturation_strength"]
     print(f"  机制饱和是否观测到: {e3['saturation_observed']}"
           + (f"（饱和强度 {saturation:g}）" if saturation is not None else ""))
@@ -549,7 +791,7 @@ def main(argv=None) -> int:
     print("=" * 78)
     print("E4  代际更新的滞后效应（配对设计）")
     print("=" * 78)
-    e4 = e4_lagged_effect(seeds, strength=4.0, steps=args.steps)
+    e4 = e4_lagged_effect(seeds, strength=E4_STRENGTH, steps=args.steps)
     report["e4"] = e4
     child = e4["childhood"]
     adult = e4["adulthood"]
@@ -561,6 +803,10 @@ def main(argv=None) -> int:
     print(f"  信噪比:     童年={child['snr']:.2f}  成年后={adult['snr']:.2f}")
     print(f"  效应衰减比（成年后/童年）: {e4['decay_ratio']:.4f}")
     print(f"  差异在成年后仍可分辨: {e4['persists_into_adulthood']}")
+    e4_diag = e4["diagnostics"]
+    print(f"  阶段臂稳定性: 触界比例={e4_diag['clamped_fraction'] * 100:.2f}%"
+          f"  最大有效增益={e4_diag['max_effective_gain']:.3f}"
+          f"  稳定={e4_diag['stable']}")
 
     print()
     print("=" * 78)
@@ -570,8 +816,9 @@ def main(argv=None) -> int:
     verdicts = [
         ("E1 易感性呈阶梯下降且边界连续", e1["monotone_violations"] == 0
          and e1["max_boundary_jump"] < 1e-3),
-        ("E2 效力随发展阶段单调递减", e2["ratio_decreasing"]),
-        ("E2 易感性<0.50 的阶段影响更弱", e2["weaker_when_openness_below_half"]),
+        ("E2 两臂均处于稳定区间（有效增益<1 且无显著触界）", e2["stable"]),
+        ("E2 效力随发展阶段单调递减（成年阶段结构性 0 已排除）", e2["ratio_decreasing"]),
+        ("E2 易感性<0.50 的非成年阶段影响更弱", e2["weaker_when_openness_below_half"]),
         ("E3 无钳位区间内剂量-反应单调", e3["monotone"]),
         ("E3 效应显著高于配对噪声（信噪比>2）", best_snr > 2.0),
         ("E4 影响在成年后仍留痕（信噪比>1）", e4["persists_into_adulthood"]),
@@ -620,8 +867,8 @@ def _plot(report: dict, path: Path) -> None:
     axes[0].set_ylabel("susceptibility")
     axes[0].set_ylim(0, 1)
 
-    # E2 阶段易感性的效力（承受影响量之比 vs 易感性之比）
-    stages = report["e2"]["per_stage"]
+    # E2 阶段易感性的效力（承受影响量之比 vs 易感性之比）；成年结构性 0 不画入比值链
+    stages = [row for row in report["e2"]["per_stage"] if row.get("ratio_included", True)]
     positions = np.arange(len(stages))
     axes[1].bar(positions - 0.2, [r["openness_ratio"] for r in stages], 0.4,
                 label="openness ratio", color="#4c72b0")
