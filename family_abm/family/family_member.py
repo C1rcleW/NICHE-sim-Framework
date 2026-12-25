@@ -5,9 +5,27 @@ import random
 from typing import Any
 
 from ..core.agent import Agent
-from .influence import initial_influence_stock, susceptibility
+from .influence import effective_susceptibility, initial_influence_stock
 
 PERSONALITY_DIMENSIONS = ["openness", "conscientiousness", "extraversion", "agreeableness", "neuroticism"]
+
+SUPPORTED_DT_MONTHS = 1.0
+
+
+def validate_dt_months(value: float) -> float:
+    """校验时间步长：当前动力学只实现月度步长 ``dt_months=1.0``。
+
+    关系随机游走、压力/幸福/能量松弛与影响存量衰减并未按其它步长缩放；
+    接受任意小数步长会得到互相矛盾的动力学，因此在入口拒绝并明确说明。
+    """
+    dt_months = float(value)
+    if not math.isfinite(dt_months) or dt_months != SUPPORTED_DT_MONTHS:
+        raise ValueError(
+            f'不支持的 dt_months={value!r}：当前动力学只实现了 dt_months=1.0（月度步长）；'
+            '关系游走、压力/幸福/能量松弛与存量衰减未按其它步长缩放。'
+        )
+    return dt_months
+
 
 # ── Default simulation parameters ──────────────────────────────────────────
 #
@@ -117,12 +135,15 @@ class FamilyMember(Agent):
         self.set_state_value("education", max(0.0, min(1.0, age * 0.012 + rng.gauss(0, 0.05))))
         self.set_state_value("income", 0.0)
         # 代际影响相关状态：influence 为养育能力存量（成年人初始 0.80），
-        # susceptibility 为当前易感性，influence_received 由 Simulation 每步预计算。
+        # susceptibility 为当前易感性（按环境有效参数计算），
+        # influence_received 由 Simulation 每步预计算并与实际应用保持一致。
         self.set_state_value("influence", initial_influence_stock(age))
-        self.set_state_value("susceptibility", susceptibility(age))
-        # 家庭层面的经济压力（由 Household.step 写入；独立运行时保持 0）
+        self._influence_initialized = initial_influence_stock(age) > 0.0
+        self.set_state_value("susceptibility", effective_susceptibility(age, self._params_dict()))
+        # 家庭层面的经济压力（由 Household.update_economic_state / Simulation 步前预计算写入；独立运行时保持 0）
         self.set_state_value("economic_pressure", 0.0)
         self.set_state_value("influence_received", 0.0)
+        self._pending_influence_received: float | None = None
 
     # ── Helpers ──────────────────────────────────────────────────────────
 
@@ -168,6 +189,16 @@ class FamilyMember(Agent):
         elif age < 65:   return "adult"
         else:           return "elder"
 
+    def _dt_months(self) -> float:
+        return validate_dt_months(self._p("dt_months", 1.0))
+
+    def refresh_susceptibility(self, params: dict[str, float] | None = None) -> float:
+        """按当前年龄与有效参数刷新 ``susceptibility`` 状态并返回该值。"""
+        effective_params = self._params_dict() if params is None else params
+        value = effective_susceptibility(self.get_attribute("age"), effective_params)
+        self.set_state_value("susceptibility", value)
+        return value
+
     def advance_time(self) -> None:
         """推进年龄（由调度器在每个时间步对**所有存活成员**调用）。
 
@@ -182,20 +213,26 @@ class FamilyMember(Agent):
         **不覆盖 role**——role 是声明的家庭角色，生命阶段由 ``step()`` 按当前
         年龄实时推导，不需要（也不应该）再存一份。
         """
-        dt_months = self._p("dt_months", 1.0)
+        dt_months = self._dt_months()
         self.set_attribute("age", self.get_attribute("age") + dt_months / 12)
+        # 年龄推进后立即刷新易感性，使记录中的 state_susceptibility 与 attr_age 同一时点；
+        # 不依赖 strength、是否成年或本步是否被激活。
+        self.refresh_susceptibility()
 
     # ── Main step ────────────────────────────────────────────────────────
 
     def step(self) -> None:
+        # 先校验步长，保证非法配置失败时不产生任何状态写入。
+        dt_months = self._dt_months()
         age = self.get_attribute("age")
+        # 独立调用 step()（绕过调度器 advance_time）时也保证易感性与当前年龄一致。
+        self.refresh_susceptibility()
         # 生命阶段由年龄实时推导（收入乘数、工作压力用它）。
         # 唯一真源是 age，不读 role 属性——那是指定的家庭角色，两者词表不同。
         stage = self._role_at_age(age)
         personality = self.get_attribute("personality")
         rng = self._rng().gauss
 
-        dt_months = self._p("dt_months", 1.0)
         noise = self._p("randomness", 0.02)
 
         # ── Education (peaks early, plateaus) ──
@@ -258,9 +295,11 @@ class FamilyMember(Agent):
         st_change = (st_base + st_work) * (1 + neuro_sens * neuro) - st_decay * st
         st_change += pressure * age_sensitivity * st_pressure
         st_change += rng(0, noise * 0.5) * (st + 0.1)
-        self.set_state_value("stress", max(0.0, min(1.0, st + st_change)))
+        st = max(0.0, min(1.0, st + st_change))
+        self.set_state_value("stress", st)
 
         # ── Happiness (target-based, mean-reverting) ──
+        # 目标值与本步已更新的 health/income/education 保持一致，也使用本步更新后的 stress。
         ha = self.get_state_value("happiness")
         h_base = self._p("happiness_baseline", 0.35)
         h_health = self._p("happiness_health_weight", 0.20) * hp
@@ -280,8 +319,14 @@ class FamilyMember(Agent):
         # ── 代际影响（Friedkin–Johnsen 式：影响力 × 易感性）──
         # 影响量由 Simulation._prepare_influence 在步进前按**步初状态**预计算，
         # 因此这里只做应用，不重新计算 —— 否则会引入依赖调度顺序的"边更新边读"。
-        # 放在最后应用：作用在本步已更新的幸福状态上。
-        received = float(self.get_state_value("influence_received", 0.0) or 0.0)
+        # 未激活成员不会进入本函数，其 influence_received 保持 0（与"实际应用量"一致）。
+        pending = getattr(self, "_pending_influence_received", None)
+        if pending is not None:
+            received = float(pending)
+            self._pending_influence_received = None
+            self.set_state_value("influence_received", received)
+        else:
+            received = float(self.get_state_value("influence_received", 0.0) or 0.0)
         if received:
             ha = self.get_state_value("happiness") + received
             self.set_state_value("happiness", max(0.0, min(1.0, ha)))

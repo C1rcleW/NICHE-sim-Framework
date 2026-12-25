@@ -135,6 +135,17 @@ def test_hook_stages_run_in_fixed_order() -> None:
     assert order == list(HOOK_STAGES)
 
 
+def test_unknown_hook_stage_is_rejected() -> None:
+    """拼错的 hook stage 必须立即报错并列出可用阶段，而不是静默忽略。"""
+    _, sim, _, _ = _build()
+    with pytest.raises(ValueError, match="pre_agentstep") as exc_info:
+        sim.add_hook("pre_agentstep", lambda _sim: None)
+    message = str(exc_info.value)
+    assert "pre_agent_step" in message
+    for stage in HOOK_STAGES:
+        assert stage in message, f"错误信息应列出可用阶段 {stage}：{message}"
+
+
 def test_unknown_kind_is_audited_before_failing() -> None:
     _, sim, _, _ = _build()
     recorder = StateRecorder(record_agents=True)
