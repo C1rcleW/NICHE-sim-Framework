@@ -155,50 +155,92 @@ class Simulation:
             ))
 
     def add_hook(self, stage: str, func: Callable) -> None:
-        if stage in self.hooks:
-            self.hooks[stage].append(func)
+        if stage not in self.hooks:
+            raise ValueError(
+                f"未知的 hook stage: {stage!r}；可用阶段：{list(HOOK_STAGES)}"
+            )
+        self.hooks[stage].append(func)
 
     def _run_hooks(self, stage: str) -> None:
         for hook in self.hooks.get(stage, []):
             hook(self)
 
-    def _prepare_influence(self) -> None:
+    def _effective_params(self) -> dict[str, float]:
+        from ..family.family_member import DEFAULT_PARAMS, validate_dt_months
+
+        params = dict(DEFAULT_PARAMS)
+        params.update(getattr(self.environment, "params", None) or {})
+        validate_dt_months(params.get("dt_months", 1.0))
+        return params
+
+    def _refresh_susceptibility(self, params: dict[str, float]) -> None:
+        """在记录初始状态前按当前有效参数刷新易感性。"""
+        for agent in self.environment.get_agents():
+            refresh = getattr(agent, "refresh_susceptibility", None)
+            if callable(refresh):
+                refresh(params)
+
+    def _prepare_influence(self, params: dict[str, float]) -> None:
         """在步进前预计算各家庭成员的"本步接受影响量"。
 
         必要性：影响量依赖同一步内其它成员的状态。若在各成员 ``step()`` 里边算边用，
         结果会取决于调度顺序（后更新者读到已被更新的兄弟状态）。预计算把影响量固定为
         **步初状态**的函数，使机制与调度顺序解耦，也让效果与"同步更新"一致。
 
+        年龄在预计算前由调度器推进，因此易感性与成年判定使用本步记录一致的年龄。
+        预计算只保存候选量；只有本步实际被调度激活的成员在 ``step()`` 中应用并写入
+        ``influence_received``，未激活成员的记录保持 0。
+
         本方法单独成层，是为了让 core 不必了解 family 层的机制细节：它只调用
         环境暴露的钩子，没有家庭时自动跳过。
         """
-        from ..family.family_member import DEFAULT_PARAMS
         from ..family.influence import prepare_received_influence
 
-        params = dict(DEFAULT_PARAMS)
-        params.update(getattr(self.environment, "params", None) or {})
         for agent in self.environment.get_agents():
             members = getattr(agent, "members", None)
             if not isinstance(members, dict) or not members:
                 continue
+            for member in members.values():
+                member._pending_influence_received = None
+                member.set_state_value("influence_received", 0.0)
             pending = prepare_received_influence(agent, params, rng=self.environment.rng)
             for member in members.values():
-                member.set_state_value("influence_received", pending.get(member.id, 0.0))
+                member._pending_influence_received = pending.get(member.id, 0.0)
+
+    def _prepare_household_economics(self, params: dict[str, float]) -> None:
+        """按步初成员收入预计算家庭总收入和成员共享的经济压力。"""
+        for agent in self.environment.get_agents():
+            members = getattr(agent, "members", None)
+            if not isinstance(members, dict):
+                continue
+            update = getattr(agent, "update_economic_state", None)
+            if callable(update):
+                update(params)
+                agent._economics_precomputed_for_step = True
 
     def step(self) -> None:
+        # 入口先校验参数（尤其 dt_months），避免记录/状态发生一半才失败。
+        initial_params = self._effective_params()
         # 首个步进（或 reset 之后）先落盘初始状态，使时间轴从 0 开始
         if self._needs_initial_recording:
             self._needs_initial_recording = False
+            self._refresh_susceptibility(initial_params)
             self._record_all()
         self._run_hooks("pre_step")
         self._run_hooks("pre_interventions")
         self._apply_interventions()
         self._run_hooks("post_interventions")
+        # 年龄先于步前预计算推进：影响判定/易感性与本步记录使用同一时点年龄。
+        self.scheduler.advance_time(self.environment)
         self._run_hooks("pre_influence")
-        self._prepare_influence()
+        self._prepare_influence(self._effective_params())
         self._run_hooks("post_influence")
+        self._prepare_household_economics(self._effective_params())
         self._run_hooks("pre_agent_step")
-        self.scheduler.step(self.environment)
+        self.scheduler.step(self.environment, advance=False)
+        for agent in self.environment.get_agents():
+            if hasattr(agent, "_economics_precomputed_for_step"):
+                agent._economics_precomputed_for_step = False
         self._run_hooks("post_agent_step")
         self._record_all()
         self._run_hooks("post_step")

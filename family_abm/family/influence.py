@@ -51,6 +51,9 @@ INFLUENCE_DECAY = 0.01
 
 # 成年阈值：跨过之后影响方向由"受影响"转为"施加影响"
 ADULTHOOD_AGE = 18.0
+# 年龄按月累加会产生 ~1e-14 的浮点误差（例如 17.5 + 6/12 = 17.999999999999993）；
+# 阈值判定留 1e-9 容差，避免名义上刚满 18 岁的成员多出一个非零受影响边界帧。
+_ADULTHOOD_AGE_TOL = 1e-9
 
 # 成年成员的初始养育能力存量
 INITIAL_INFLUENCE = 0.80
@@ -119,13 +122,36 @@ def _smooth_step(age: float, boundary: float, half_width: float) -> float:
     return min(1.0, max(0.0, raw))
 
 
+def effective_susceptibility(age: float, params: dict[str, float] | None = None) -> float:
+    """按当前参数计算年龄对应的有效易感性。
+
+    ``use_life_stage_susceptibility < 0.5`` 时使用消融口径的恒定 0.50；
+    否则使用 ``susceptibility(age, scale=..., shift=...)``。参数读取不加
+    ``or`` 兜底，确保显式 0 值（如 scale=0）不会被静默改写。
+    """
+    params = params or {}
+    use_stages = float(params.get("use_life_stage_susceptibility", 1.0)) >= 0.5
+    if not use_stages:
+        return 0.50
+    return susceptibility(
+        age,
+        scale=float(params.get("susceptibility_scale", 1.0)),
+        shift=float(params.get("stage_shift_years", 0.0)),
+    )
+
+
+def is_adult(age: float) -> bool:
+    """是否达到成年阈值（对逐月累加的浮点误差留 1e-9 容差）。"""
+    return age >= ADULTHOOD_AGE - _ADULTHOOD_AGE_TOL
+
+
 def is_influencing(age: float, role_switch: bool = True) -> bool:
     """该成员当前是"施加影响"一方还是"接受影响"一方。
 
     ``role_switch=False`` 时始终接受影响（用于消融实验 C2）；
     开启后，成年成员转为施加影响（子代成年后反过来影响父母）。
     """
-    return bool(role_switch) and age >= ADULTHOOD_AGE
+    return bool(role_switch) and is_adult(age)
 
 
 def select_sources(member: Any, household: Any, role_switch: bool = True) -> list[Any]:
@@ -142,7 +168,7 @@ def select_sources(member: Any, household: Any, role_switch: bool = True) -> lis
         other_age = other.get_attribute("age")
         if other_age <= my_age:
             continue
-        if role_switch and other_age < ADULTHOOD_AGE:
+        if role_switch and not is_adult(other_age):
             continue
         sources.append(other)
     return sources
@@ -170,7 +196,7 @@ def source_weight(member: Any, source: Any, household: Any) -> float:
 
 def initial_influence_stock(age: float) -> float:
     """成年成员的初始影响存量（养育能力），未成年为 0（尚无影响力）。"""
-    return 0.80 if age >= ADULTHOOD_AGE else 0.0
+    return INITIAL_INFLUENCE if is_adult(age) else 0.0
 
 
 def apply_influence(
@@ -216,6 +242,11 @@ def apply_influence(
     role_switch = float(params.get("role_switch", 1.0)) >= 0.5
     age = member.get_attribute("age")
 
+    # 易感性每步按当前年龄与有效参数刷新，不受 strength/成年/角色切换影响；
+    # 这样记录中的 state_susceptibility 始终等于当前 attr_age 的真实设定值。
+    openness = effective_susceptibility(age, params)
+    member.set_state_value("susceptibility", openness)
+
     # 存量演化与"是否接收影响"解耦：每个家庭成员每步恰好调用一次。
     # 未成年成员归零；成年成员按年龄规则初始化/衰减，role_switch 不参与。
     if household is not None:
@@ -224,18 +255,6 @@ def apply_influence(
     if household is None or strength <= 0.0 or is_influencing(age, role_switch):
         # 无家庭、影响被关闭、或本人处于"施加影响"一方：不接收影响
         return 0.0
-
-    use_stages = float(params.get("use_life_stage_susceptibility", 1.0)) >= 0.5
-    openness = (
-        susceptibility(
-            age,
-            scale=float(params.get("susceptibility_scale", 1.0)),
-            shift=float(params.get("stage_shift_years", 0.0)),
-        )
-        if use_stages
-        else 0.50
-    )
-    member.set_state_value("susceptibility", openness)
 
     sources = select_sources(member, household, role_switch)
     if not sources:
@@ -260,7 +279,7 @@ def apply_influence(
     # 不应同时改变"每个孩子分到多少"的口径。
     minor_recipients = sum(
         1 for other in household.members.values()
-        if other.get_attribute("age") < ADULTHOOD_AGE
+        if not is_adult(other.get_attribute("age"))
     )
     share = 1.0 / max(1, minor_recipients)
 
@@ -278,11 +297,13 @@ def apply_influence(
 def _decay_own_stock(member: Any) -> None:
     """施加影响一方的存量演化。
 
-    两条规则：
+    三条规则：
     1. **刚跨过成年阈值**时获得初始养育能力（构造时未成年，存量为 0）。
        没有这一步，子代成年后永远是"零影响力"，角色切换形同虚设。
     2. 之后随"持续养育投入"缓慢衰减——投入有代价，这正是"年长成员的影响能力
        随时间被消耗"的机制之一。
+    3. **初始化与显式清零区分**：通过 ``_influence_initialized`` 标记只初始化
+       一次；成年后显式设为 0（含干预/耗尽）后保持 0，不再被复活为 0.8。
 
     衰减率是独立常量、**不乘以 strength**：strength 衡量影响传导的强弱，
     不是存量的消耗速度；混在一起会让 strength 较大时衰减因子越界（曾经的实际 bug）。
@@ -290,14 +311,24 @@ def _decay_own_stock(member: Any) -> None:
     注意：这里按**年龄**判断是否成年，不使用 ``role_switch``。后者只控制
     "成年成员是否仍会被影响"这一方向性设定；存量衰减与接收方向解耦，
     因此 ``role_switch=0`` 时成年成员的存量仍按同一规则演化。
-    本函数由 :func:`apply_influence` 在每个时间步对每个家庭成员调用一次。
+    本函数由 :func:`apply_influence` 在每个时间步对每个家庭成员调用一次；
+    调用与是否被调度器激活无关，存量按时间步衰减。
     """
-    if member.get_attribute("age") < ADULTHOOD_AGE:
+    age = member.get_attribute("age")
+    if not is_adult(age):
         member.set_state_value("influence", 0.0)
+        member._influence_initialized = False
         return
-    stock = float(member.get_state_value("influence", 0.0))
-    if stock <= 0.0:
-        stock = initial_influence_stock(member.get_attribute("age"))
+    initialized = getattr(member, "_influence_initialized", None)
+    if initialized is None:
+        # 兼容没有标记的旧对象：已有正存量视为已初始化；零存量视作待初始化。
+        initialized = float(member.get_state_value("influence", 0.0)) > 0.0
+        member._influence_initialized = initialized
+    if not initialized:
+        stock = initial_influence_stock(age)
+        member._influence_initialized = True
+    else:
+        stock = float(member.get_state_value("influence", 0.0))
     stock *= (1.0 - INFLUENCE_DECAY)
     member.set_state_value("influence", max(0.0, min(1.0, stock)))
 
@@ -315,10 +346,13 @@ def prepare_received_influence(
     （也就是"边更新边读"）。预计算把影响量固定为**步初状态**的函数，
     使机制与调度顺序解耦。
 
+    存量衰减与易感性刷新对家庭中所有成员每步执行，与调度器是否激活该成员
+    无关（时间步语义）；返回的候选影响量只会在成员本步实际 ``step()`` 时应用。
+
     Returns
     -------
     dict[str, float]
-        ``agent_id -> 本步接受的影响量``
+        ``agent_id -> 本步候选影响量``
     """
     params = dict(params or {})
     received: dict[str, float] = {}

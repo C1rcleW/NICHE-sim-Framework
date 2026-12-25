@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..core.agent import Agent
-from .family_member import FamilyMember
+from .family_member import FamilyMember, validate_dt_months
 from .influence import FAMILY_RELATION_TYPES
 from .relationships import Relationship
 
@@ -44,6 +44,8 @@ class Household(Agent):
         self.set_state_value("neighborhood_quality", 0.5)
         self.set_state_value("cultural_level", 0.5)
         self.set_state_value("social_capital", 0.5)
+        # Simulation 步前预计算后会置位，step() 时避免按已更新的成员收入重复计算。
+        self._economics_precomputed_for_step = False
 
     def _rng(self) -> Any:
         """取环境注入的随机数发生器；未接入环境时回退全局 ``random``。"""
@@ -158,13 +160,18 @@ class Household(Agent):
 
         return float((env_params or {}).get(key, DEFAULT_PARAMS.get(key, default)))
 
-    def step(self) -> None:
-        for rel in self._unique_relationships():
-            rel.update_dynamics()
+    def update_economic_state(self, params: dict[str, float] | None = None) -> None:
+        """按当前成员收入刷新家庭总收入与经济压力（并同步给成员）。
+
+        该方法是步前预计算（与代际影响一致）与独立调用 ``Household.step()`` 的
+        共同入口：读取调用时刻的成员收入，因此 Simulation 在成员行动前调用
+        可保证 ``sequential`` / ``random`` / ``random_activation`` 的压力时序一致。
+        """
+        source = params or {}
+        support = float(source.get("income_support", self._p("income_support", 0.0)))
 
         # 政策杠杆：收入支持直接提高家庭可支配收入（例如儿童津贴），
         # 而不是抬高"够用"的门槛——后者会让支持越多、测得的压力越大。
-        support = self._p("income_support", 0.0)
         total_income = sum(
             (m.get_state_value("income", 0.0) or 0.0)
             for m in self.members.values()
@@ -175,12 +182,23 @@ class Household(Agent):
         # 此前 total_income 只写不读：家庭算出了聚合量却无人消费，使"家庭"在
         # 动力学上等同于一个命名空间。这里把它变成共同压力源：人均收入低于
         # 基准时产生压力，由成员各自读取（Family Stress Model 的入口）。
-        baseline = self._p("income_baseline", 0.08)
+        baseline = float(source.get("income_baseline", self._p("income_baseline", 0.25)))
         perceived = total_income / max(1, len(self.members))
         pressure = 0.0 if baseline <= 0 else max(0.0, (baseline - perceived) / baseline)
         self.set_state_value("economic_pressure", pressure)
         for member in self.members.values():
             member.set_state_value("economic_pressure", pressure)
+
+    def step(self) -> None:
+        validate_dt_months(self._p("dt_months", 1.0))
+        for rel in self._unique_relationships():
+            rel.update_dynamics()
+
+        if getattr(self, "_economics_precomputed_for_step", False):
+            # 本步经济状态已由 Simulation 在成员行动前按步初状态预计算并写入。
+            self._economics_precomputed_for_step = False
+            return
+        self.update_economic_state()
 
     def get_state(self) -> dict[str, Any]:
         return {
