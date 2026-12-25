@@ -382,9 +382,12 @@ def e2_stage_profile(seeds: list[int], strength: float = E2_STRENGTH,
 
     稳定性与成年人排除
     ------------------
-    ``role_switch=1`` 时成年阶段（名义起点 >= 18 岁）不接收影响，属于**结构性 0**：
-    这些行保留在 ``per_stage`` 中并标记 ``structural_zero=True`` /
-    ``ratio_included=False``，但不进入 ``ratios`` 单调性判定，也不参与
+    ``role_switch=1`` 时实际年龄 >= 18 岁的成员不接收影响，属于**结构性 0**。
+    当 ``stage_shift_years`` 使阶段 bin 跨过实际成年阈值时，该 bin 按实际年龄
+    拆成未成年段与成年段两行（如 ``青春期（未成年段）`` / ``青春期（成年段）``）：
+    未成年段进入 ``ratios`` 链，成年段标记 ``structural_zero=True`` /
+    ``ratio_included=False``；未跨阈值的成年阶段（如默认 ``成年早期``）整行
+    标记结构性 0，不进入 ``ratios`` 单调性判定，也不参与
     ``weaker_when_openness_below_half``。``diagnostics`` 对恒定性/阶段性两臂分别
     报告触界比例、振荡比例、最大有效增益与失稳帧占比；有效增益
     ``strength × susceptibility × share >= 1`` 或触界比例达到 ``CLAMP_LIMIT``
@@ -423,82 +426,107 @@ def e2_stage_profile(seeds: list[int], strength: float = E2_STRENGTH,
     constant_ensemble = np.abs(stack_mean(constant["child_received"]))[:length]
 
     per_stage = []
+    adult_by_age = np.array([is_adult(float(age)) for age in ages], dtype=bool)
     for start, end, _expected, _source, label in ERIKSON_STAGES:
         low = start + shift
         high = end + shift
-        mask = (ages >= low) & (ages < high)
-        if not np.any(mask):
+        shifted_mask = (ages >= low) & (ages < high)
+        if not np.any(shifted_mask):
             continue
-        staged_seed_means = [
-            float(np.abs(np.asarray(series[:length])[mask]).mean())
-            for series in staged["child_received"]
-        ]
-        constant_seed_means = [
-            float(np.abs(np.asarray(series[:length])[mask]).mean())
-            for series in constant["child_received"]
-        ]
-        raw_per_seed_ratios = [
-            staged_value / max(constant_value, 1e-12)
-            for staged_value, constant_value in zip(
-                staged_seed_means, constant_seed_means, strict=True,
+        # 平移后的阶段 bin 可能跨过实际成年阈值（18 岁）：按实际年龄切分，
+        # 未成年段仍接收影响并进入 ratio 链，成年段才是结构性 0。
+        segments: list[tuple[str, float, float, np.ndarray]] = []
+        minor_mask = shifted_mask & ~adult_by_age
+        if np.any(minor_mask):
+            segments.append(("minor", low, min(high, ADULTHOOD_AGE), minor_mask))
+        adult_mask = shifted_mask & adult_by_age
+        if np.any(adult_mask):
+            segments.append(("adult", max(low, ADULTHOOD_AGE), high, adult_mask))
+        split_segment = len(segments) > 1
+
+        for segment, seg_low, seg_high, mask in segments:
+            is_adult_stage = segment == "adult"
+            if split_segment:
+                stage_name = f"{label}（{'成年段' if is_adult_stage else '未成年段'}）"
+            else:
+                stage_name = label
+            staged_seed_means = [
+                float(np.abs(np.asarray(series[:length])[mask]).mean())
+                for series in staged["child_received"]
+            ]
+            constant_seed_means = [
+                float(np.abs(np.asarray(series[:length])[mask]).mean())
+                for series in constant["child_received"]
+            ]
+            raw_per_seed_ratios = [
+                staged_value / max(constant_value, 1e-12)
+                for staged_value, constant_value in zip(
+                    staged_seed_means, constant_seed_means, strict=True,
+                )
+            ]
+            staged_ensemble_mean = float(staged_ensemble[mask].mean())
+            constant_ensemble_mean = float(constant_ensemble[mask].mean())
+            if is_adult_stage:
+                # 成年成员在 role_switch=1 下不接收影响：结构性 0，不参与比值链。
+                observed_ratio = 0.0
+                observed_ratio_sd = 0.0
+                per_seed_ratios = [0.0 for _ in raw_per_seed_ratios]
+                ratio_of_ensemble_means = 0.0
+                ratio_note = (
+                    "structural zero: adults do not receive influence under role_switch=1; "
+                    "excluded from ratio chain"
+                )
+            else:
+                observed_ratio = float(np.mean(raw_per_seed_ratios))
+                observed_ratio_sd = (
+                    float(np.std(raw_per_seed_ratios, ddof=1))
+                    if len(raw_per_seed_ratios) > 1 else 0.0
+                )
+                per_seed_ratios = raw_per_seed_ratios
+                ratio_of_ensemble_means = (
+                    staged_ensemble_mean / constant_ensemble_mean
+                    if constant_ensemble_mean > 1e-12 else 0.0
+                )
+                ratio_note = None
+            stage_openness = float(openness[mask].mean())
+            staged_clamped, staged_oscillation = _stage_diagnostics(
+                staged, seg_low, seg_high,
             )
-        ]
-        staged_ensemble_mean = float(staged_ensemble[mask].mean())
-        constant_ensemble_mean = float(constant_ensemble[mask].mean())
-        is_adult_stage = bool(is_adult(start))
-        if is_adult_stage:
-            # 成年成员在 role_switch=1 下不接收影响：结构性 0，不参与比值链。
-            observed_ratio = 0.0
-            observed_ratio_sd = 0.0
-            per_seed_ratios = [0.0 for _ in raw_per_seed_ratios]
-            ratio_of_ensemble_means = 0.0
-            ratio_note = (
-                "structural zero: adults do not receive influence under role_switch=1; "
-                "excluded from ratio chain"
+            constant_clamped, constant_oscillation = _stage_diagnostics(
+                constant, seg_low, seg_high,
             )
-        else:
-            observed_ratio = float(np.mean(raw_per_seed_ratios))
-            observed_ratio_sd = (
-                float(np.std(raw_per_seed_ratios, ddof=1))
-                if len(raw_per_seed_ratios) > 1 else 0.0
-            )
-            per_seed_ratios = raw_per_seed_ratios
-            ratio_of_ensemble_means = (
-                staged_ensemble_mean / constant_ensemble_mean
-                if constant_ensemble_mean > 1e-12 else 0.0
-            )
-            ratio_note = None
-        stage_openness = float(openness[mask].mean())
-        staged_clamped, staged_oscillation = _stage_diagnostics(staged, low, high)
-        constant_clamped, constant_oscillation = _stage_diagnostics(constant, low, high)
-        per_stage.append({
-            "stage": label,
-            "age_range": [float(low), float(high)],
-            "nominal_age_range": [float(start), float(end)],
-            "stage_shift_years": shift,
-            "n_steps": int(mask.sum()),
-            "n_seeds": len(raw_per_seed_ratios),
-            "staged_openness": stage_openness,
-            "constant_openness": 0.50,
-            "openness_ratio": stage_openness / 0.50,
-            "observed_ratio": observed_ratio,
-            "observed_ratio_sd": observed_ratio_sd,
-            "raw_observed_ratio": float(np.mean(raw_per_seed_ratios)),
-            "ratio_of_ensemble_means": ratio_of_ensemble_means,
-            "per_seed_ratios": per_seed_ratios,
-            "per_seed_staged_mean": staged_seed_means,
-            "per_seed_constant_mean": constant_seed_means,
-            "staged_mean_influence": staged_ensemble_mean,
-            "constant_mean_influence": constant_ensemble_mean,
-            "is_adult_stage": is_adult_stage,
-            "structural_zero": is_adult_stage,
-            "ratio_included": not is_adult_stage,
-            "ratio_note": ratio_note,
-            "staged_clamped_fraction": staged_clamped,
-            "constant_clamped_fraction": constant_clamped,
-            "staged_oscillation_fraction": staged_oscillation,
-            "constant_oscillation_fraction": constant_oscillation,
-        })
+            per_stage.append({
+                "stage": stage_name,
+                "parent_stage": label,
+                "stage_segment": segment,
+                "split_at_adulthood": split_segment,
+                "age_range": [float(seg_low), float(seg_high)],
+                "nominal_age_range": [float(start), float(end)],
+                "shifted_stage_range": [float(low), float(high)],
+                "stage_shift_years": shift,
+                "n_steps": int(mask.sum()),
+                "n_seeds": len(raw_per_seed_ratios),
+                "staged_openness": stage_openness,
+                "constant_openness": 0.50,
+                "openness_ratio": stage_openness / 0.50,
+                "observed_ratio": observed_ratio,
+                "observed_ratio_sd": observed_ratio_sd,
+                "raw_observed_ratio": float(np.mean(raw_per_seed_ratios)),
+                "ratio_of_ensemble_means": ratio_of_ensemble_means,
+                "per_seed_ratios": per_seed_ratios,
+                "per_seed_staged_mean": staged_seed_means,
+                "per_seed_constant_mean": constant_seed_means,
+                "staged_mean_influence": staged_ensemble_mean,
+                "constant_mean_influence": constant_ensemble_mean,
+                "is_adult_stage": is_adult_stage,
+                "structural_zero": is_adult_stage,
+                "ratio_included": not is_adult_stage,
+                "ratio_note": ratio_note,
+                "staged_clamped_fraction": staged_clamped,
+                "constant_clamped_fraction": constant_clamped,
+                "staged_oscillation_fraction": staged_oscillation,
+                "constant_oscillation_fraction": constant_oscillation,
+            })
 
     ratio_rows = [row for row in per_stage if row["ratio_included"]]
     ratios = [row["observed_ratio"] for row in ratio_rows]
@@ -655,6 +683,8 @@ def e4_lagged_effect(seeds: list[int], strength: float = E4_STRENGTH,
 
     本模型的幸福是均值回归的，因此早期扰动会随时间衰减——预期成年后的
     差异远小于童年期。这里如实测量衰减幅度，而不是假定它必然持久。
+    ``persists_into_adulthood`` 使用存在性阈值 SNR>1；敏感性 P5 另行采用更严格
+    的 SNR>2 判据，两者差异为有意设计。
 
     仅使用阶段易感性臂（``use_life_stage_susceptibility=1``、``role_switch=1``）；
     ``diagnostics`` 输出该臂的触界比例、最大有效增益与稳定性，便于在失稳
@@ -704,6 +734,8 @@ def e4_lagged_effect(seeds: list[int], strength: float = E4_STRENGTH,
         "adulthood": adulthood,
         "strength": float(strength),
         "diagnostics": diagnostics,
+        # E4 只检验“成年后是否仍可分辨”（SNR>1）；敏感性 P5 使用更严格的 SNR>2 判据。
+        "persistence_snr_threshold": 1.0,
         "persists_into_adulthood": bool(adulthood["snr"] > 1.0),
         "decay_ratio": float(
             adulthood["mean_deviation"] / max(childhood["mean_deviation"], 1e-12)
@@ -876,7 +908,14 @@ def _plot(report: dict, path: Path) -> None:
                 label="realised influence ratio", color="#dd8452")
     axes[1].axhline(1.0, color="black", linewidth=0.8, linestyle=":")
     axes[1].set_xticks(positions)
-    axes[1].set_xticklabels([STAGE_EN.get(r["stage"], r["stage"]) for r in stages], rotation=20)
+
+    def _stage_plot_label(row: dict) -> str:
+        base = STAGE_EN.get(row.get("parent_stage", row["stage"]), row["stage"])
+        if row.get("split_at_adulthood"):
+            return f"{base} ({row.get('stage_segment', 'minor')})"
+        return base
+
+    axes[1].set_xticklabels([_stage_plot_label(r) for r in stages], rotation=20)
     axes[1].set_title("E2  Stage susceptibility: realised effect")
     axes[1].set_ylabel("ratio (staged / constant)")
     axes[1].legend(fontsize=8)

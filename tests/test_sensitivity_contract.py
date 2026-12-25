@@ -178,3 +178,59 @@ def test_p5_flags_unstable_and_passes_diagnostics(monkeypatch: pytest.MonkeyPatc
     assert result["unstable"] is True
     assert result["passed"] is False
     assert result["diagnostics"]["stable"] is False
+
+
+def test_p5_plot_rates_exclude_unstable_combinations(tmp_path) -> None:
+    results = [
+        {"shift": 0.0, "scale": 1.0, "strength": 1.0, "passed": True, "unstable": False},
+        {"shift": 0.0, "scale": 1.3, "strength": 1.0, "passed": False, "unstable": True},
+        {"shift": 0.0, "scale": 1.0, "strength": 2.0, "passed": False, "unstable": True},
+        {"shift": 2.0, "scale": 1.3, "strength": 2.0, "passed": True, "unstable": False},
+        {"shift": 0.0, "scale": 1.0, "strength": 4.0, "passed": True, "unstable": False},
+        {"shift": 2.0, "scale": 1.3, "strength": 4.0, "passed": False, "unstable": False},
+        {"shift": 0.0, "scale": 1.0, "strength": 8.0, "passed": False, "unstable": True},
+    ]
+    rates = sensitivity._p5_pass_rates(results)
+    assert [
+        (row["strength"], row["n_stable"], row["n_unstable"], row["pass_rate"])
+        for row in rates
+    ] == [
+        (1.0, 1, 1, 1.0),
+        (2.0, 1, 1, 1.0),
+        (4.0, 2, 0, 0.5),
+    ], "全失稳强度应跳过，失稳组合不得进入通过率分母"
+
+    report = {
+        "p1": [{"shift": 0.0, "scale": 1.0, "monotone_violations": 0}],
+        "p2_p3": [
+            {"shift": 0.0, "scale": 1.0, "ratios": [0.5], "unstable": False},
+            {"shift": 2.0, "scale": 1.3, "ratios": [0.5], "unstable": True},
+        ],
+        "p4": [{"shift": 0.0, "scale": 1.0, "clean_upper_bound": 2.0}],
+        "p5": results,
+    }
+    out = tmp_path / "sensitivity.png"
+    sensitivity._plot(report, out)
+    assert out.is_file() and out.stat().st_size > 0
+
+
+def test_p4_best_snr_ignores_clamped_points(monkeypatch: pytest.MonkeyPatch) -> None:
+    def fake_e3(_seeds, strengths, extra_params=None, steps=sensitivity.STEPS):
+        return {
+            "arm": "staged",
+            "applicability": "staged susceptibility arm only; boundary tests",
+            "boundary_test_strengths": [4.0, 8.0],
+            "points": [
+                {"strength": 1.0, "snr": 1.5, "clamped_fraction": 0.0},
+                {"strength": 8.0, "snr": 10.0, "clamped_fraction": 0.5},
+            ],
+            "monotone": True,
+            "clean_upper_bound": 1.0,
+        }
+
+    monkeypatch.setattr(sensitivity, "e3_dose_response", fake_e3)
+    result = sensitivity.p4_dose_response([1000], shift=0.0, scale=1.0, steps=20)
+
+    assert result["best_snr"] == pytest.approx(1.5), "best_snr 不得被 8 的高钳位点抬高"
+    assert result["passed"] is False
+    assert result["best_snr_scope"] == "clean (unclamped) points only"

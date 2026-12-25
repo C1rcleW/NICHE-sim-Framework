@@ -157,12 +157,15 @@ def p4_dose_response(seeds: list[int], shift: float, scale: float, steps: int = 
     """
     params = {"stage_shift_years": shift, "susceptibility_scale": scale}
     e3 = e3_dose_response(seeds, list(E3_STRENGTHS), extra_params=params, steps=steps)
-    best_snr = max((p["snr"] for p in e3["points"]), default=0.0)
+    # 只在可信（无显著钳位）区间内评估信噪比，避免 8/16 边界压力点抬高判定。
+    clean_points = [p for p in e3["points"] if p["clamped_fraction"] < CLAMP_LIMIT]
+    best_snr = max((p["snr"] for p in clean_points), default=0.0)
     clamped = [p for p in e3["points"] if p["clamped_fraction"] >= CLAMP_LIMIT]
     return {
         "arm": e3.get("arm", "staged"),
         "applicability": e3.get("applicability"),
         "boundary_test_strengths": e3.get("boundary_test_strengths", []),
+        "best_snr_scope": "clean (unclamped) points only",
         "monotone": e3["monotone"],
         "clean_upper_bound": e3["clean_upper_bound"],
         "best_snr": best_snr,
@@ -436,6 +439,25 @@ def main(argv=None) -> int:
     return 0
 
 
+def _p5_pass_rates(p5_results: list[dict]) -> list[dict]:
+    """按强度汇总 P5 稳定组合通过率（失稳组合排除；全失稳强度跳过）。"""
+    strengths = sorted({float(row["strength"]) for row in p5_results})
+    summary = []
+    for strength in strengths:
+        subset = [row for row in p5_results if float(row["strength"]) == strength]
+        stable = [row for row in subset if not row.get("unstable", False)]
+        if not stable:
+            continue
+        summary.append({
+            "strength": strength,
+            "label": f"{strength:.1f}",
+            "pass_rate": sum(1 for row in stable if row.get("passed")) / len(stable),
+            "n_stable": len(stable),
+            "n_unstable": len(subset) - len(stable),
+        })
+    return summary
+
+
 def _plot(report: dict, path: Path) -> None:
     """四张图：P1 通过数、P2 效力比热图、P4 可信上限、P5 通过率。"""
     import matplotlib
@@ -452,21 +474,28 @@ def _plot(report: dict, path: Path) -> None:
     axes[0].set_xlabel("susceptibility scale")
     axes[0].set_ylabel("stage shift (years)")
 
-    # P2：效力比热图（最后一阶段，即成年早期）
+    # P2：效力比热图（最后一个进入 ratio 链的阶段；失稳组合遮罩为灰色）
     p23 = report["p2_p3"]
     scales = sorted({r["scale"] for r in p23})
     shifts = sorted({r["shift"] for r in p23})
     grid = np.full((len(shifts), len(scales)), np.nan)
+    unstable_grid = np.zeros((len(shifts), len(scales)), dtype=bool)
     for row in p23:
         i = shifts.index(row["shift"])
         j = scales.index(row["scale"])
+        if row.get("unstable", False):
+            unstable_grid[i, j] = True
+            continue
         grid[i, j] = row["ratios"][-1] if row["ratios"] else np.nan
-    image = axes[1].imshow(grid, aspect="auto", cmap="viridis", origin="lower")
+    cmap = plt.get_cmap("viridis").copy()
+    cmap.set_bad("lightgrey")
+    masked_grid = np.ma.masked_where(unstable_grid | np.isnan(grid), grid)
+    image = axes[1].imshow(masked_grid, aspect="auto", cmap=cmap, origin="lower")
     axes[1].set_xticks(range(len(scales)))
     axes[1].set_xticklabels([f"{s:.2f}" for s in scales])
     axes[1].set_yticks(range(len(shifts)))
     axes[1].set_yticklabels([f"{s:+.0f}" for s in shifts])
-    axes[1].set_title("P2  Realised ratio, last included stage")
+    axes[1].set_title("P2  Realised ratio, last included stage (grey = unstable)")
     axes[1].set_xlabel("susceptibility scale")
     axes[1].set_ylabel("stage shift (years)")
     fig.colorbar(image, ax=axes[1], fraction=0.046)
@@ -479,16 +508,21 @@ def _plot(report: dict, path: Path) -> None:
     axes[2].set_xlabel("susceptibility scale")
     axes[2].set_ylabel("stage shift (years)")
 
-    # P5：通过率（按强度分组）
-    p5 = report["p5"]
-    strengths = sorted({r["strength"] for r in p5})
-    rates = []
-    for strength in strengths:
-        subset = [r for r in p5 if r["strength"] == strength]
-        rates.append(sum(1 for r in subset if r["passed"]) / max(1, len(subset)))
-    axes[3].bar([f"{s:.1f}" for s in strengths], rates, color="#55a868")
+    # P5：稳定组合通过率（按强度分组，失稳组合排除）
+    p5_rates = _p5_pass_rates(report.get("p5", []))
+    if p5_rates:
+        axes[3].bar(
+            [row["label"] for row in p5_rates],
+            [row["pass_rate"] for row in p5_rates],
+            color="#55a868",
+        )
+    else:
+        axes[3].text(
+            0.5, 0.5, "no stable combinations",
+            ha="center", va="center", transform=axes[3].transAxes,
+        )
     axes[3].set_ylim(0, 1.05)
-    axes[3].set_title(f"P5  Pass rate (adult SNR>{P5_SNR_THRESHOLD:g})")
+    axes[3].set_title(f"P5  Stable-only pass rate (adult SNR>{P5_SNR_THRESHOLD:g})")
     axes[3].set_xlabel("influence strength")
     axes[3].set_ylabel("pass rate")
 

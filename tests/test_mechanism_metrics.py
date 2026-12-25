@@ -21,7 +21,7 @@ from experiments.mechanism_validation import (
     e3_dose_response,
     e4_lagged_effect,
 )
-from family_abm.family.influence import ERIKSON_STAGES
+from family_abm.family.influence import ADULTHOOD_AGE, ERIKSON_STAGES
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -166,3 +166,65 @@ def test_e4_reports_stability_diagnostics() -> None:
     assert diag["max_effective_gain"] < 1.0
     assert diag["clamped_fraction"] < CLAMP_LIMIT
     assert diag["stable"] is True
+
+
+@pytest.mark.parametrize("shift", [-3.0, -2.0, 2.0, 3.0])
+def test_e2_splits_shifted_bins_at_actual_adulthood(shift: float) -> None:
+    """平移后的阶段 bin 跨过成年阈值时必须切分，不能整段按名义起点判定。"""
+    e2 = e2_stage_profile(
+        [1000],
+        strength=E2_STRENGTH,
+        extra_params={"stage_shift_years": shift},
+        steps=180,
+    )
+    rows = e2["per_stage"]
+    assert len({row["stage"] for row in rows}) == len(rows), "阶段行名称必须唯一"
+    for row in rows:
+        low, high = row["age_range"]
+        assert low < high
+        assert not (low < ADULTHOOD_AGE < high), f"行跨越 18 岁阈值却未切分：{row}"
+        if low < ADULTHOOD_AGE:
+            assert row["is_adult_stage"] is False
+            assert row["structural_zero"] is False
+            assert row["ratio_included"] is True
+            assert row["stage_segment"] == "minor"
+            assert row["observed_ratio"] == pytest.approx(row["raw_observed_ratio"])
+        else:
+            assert row["is_adult_stage"] is True
+            assert row["structural_zero"] is True
+            assert row["ratio_included"] is False
+            assert row["stage_segment"] == "adult"
+            assert row["observed_ratio"] == 0.0
+    assert e2["ratio_chain_stages"] == [
+        row["stage"] for row in rows if row["ratio_included"]
+    ]
+    assert e2["structural_zero_stages"] == [
+        row["stage"] for row in rows if row["structural_zero"]
+    ]
+
+    parent = "成年早期" if shift < 0 else "青春期"
+    crossing = [
+        row for row in rows if row["parent_stage"] == parent and row["split_at_adulthood"]
+    ]
+    assert len(crossing) == 2, f"shift={shift} 的 {parent} 应拆为未成年段与成年段"
+    minor = next(row for row in crossing if row["stage_segment"] == "minor")
+    adult = next(row for row in crossing if row["stage_segment"] == "adult")
+    expected_nominal = next(
+        stage for stage in ERIKSON_STAGES if stage[4] == parent
+    )
+    assert minor["age_range"] == pytest.approx(
+        [expected_nominal[0] + shift, ADULTHOOD_AGE]
+    )
+    assert adult["age_range"] == pytest.approx(
+        [ADULTHOOD_AGE, expected_nominal[1] + shift]
+    )
+    assert minor["ratio_included"] is True
+    assert minor["raw_observed_ratio"] > 0.0, "未成年段仍接收影响，真实观测不能被清零"
+    assert minor["observed_ratio"] == pytest.approx(minor["raw_observed_ratio"])
+    assert minor["stage"] in e2["ratio_chain_stages"]
+    assert adult["is_adult_stage"] is True
+    assert adult["structural_zero"] is True
+    assert adult["ratio_included"] is False
+    assert adult["raw_observed_ratio"] == pytest.approx(0.0, abs=1e-12)
+    assert adult["stage"] in e2["structural_zero_stages"]
+    assert adult["stage"] not in e2["ratio_chain_stages"]
