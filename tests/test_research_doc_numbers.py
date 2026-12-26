@@ -37,20 +37,29 @@ def test_research_doc_cites_current_mechanism_numbers() -> None:
     e3 = mech["e3"]
     clean = [
         point for point in e3["points"]
-        if point["clamped_fraction"] == 0.0 and point["strength"] > 0
+        if point["clamped_fraction"] < e3.get("clamp_limit", 0.01) and point["strength"] > 0
     ]
     assert clean, "E3 没有无钳位点"
     snrs = [point["snr"] for point in clean]
     assert f"强度 ≤ {e3['clean_upper_bound']:g}" in text
     assert f"信噪比在 {_fmt(min(snrs), 2)}–{_fmt(max(snrs), 2)} 之间" in text
 
-    clamped = next((point for point in e3["points"] if point["clamped_fraction"] > 0), None)
+    clamped = next(
+        (point for point in e3["points"]
+         if point["clamped_fraction"] >= e3.get("clamp_limit", 0.01)),
+        None,
+    )
     assert clamped is not None
     assert f"{clamped['clamped_fraction']:.0%} 的时间步" in text
 
     e4 = mech["e4"]
-    assert f"信噪比 {_fmt(e4['adulthood']['snr'], 2)} > 1" in text
+    threshold = e4.get("persistence_snr_threshold", 1.0)
+    if e4.get("persists_into_adulthood"):
+        assert f"信噪比 {_fmt(e4['adulthood']['snr'], 2)} > {threshold:g}" in text
+    else:
+        assert f"信噪比 {_fmt(e4['adulthood']['snr'], 2)}" in text
     assert f"**{e4['decay_ratio']:.1%}**" in text
+    assert "结构性 0" in text and "进入比值链" in text
 
 
 def test_research_doc_cites_current_sensitivity_tallies() -> None:
@@ -68,6 +77,15 @@ def test_research_doc_cites_current_sensitivity_tallies() -> None:
     for failure in summary.get("p2_failures") or []:
         marker = f"shift={failure['shift']:+.1f}/scale={failure['scale']:.2f}"
         assert marker in text, f"研究设计未列出 P2 失效组合 {marker}"
+    p2_unstable = summary.get("p2_unstable") or []
+    for item in p2_unstable:
+        marker = f"shift={item['shift']:+.1f}/scale={item['scale']:.2f}"
+        assert marker in text, f"研究设计未列出 P2/P3 失稳组合 {marker}"
+    p5_unstable = summary.get("p5_unstable") or []
+    if p5_unstable:
+        assert f"{len(p5_unstable)}/{len(_load('sensitivity_analysis')['p5'])}" in text, (
+            "研究设计未说明 P5 失稳排除比例"
+        )
 
 
 def test_research_doc_cites_current_reducibility_medians() -> None:
@@ -82,6 +100,18 @@ def test_research_doc_cites_current_reducibility_medians() -> None:
     for item in reducibility.get("weak_fit_windows") or []:
         marker = f"{item['condition']} {item['window']}={_fmt(item['r_squared'], 3)}"
         assert marker in text, f"研究设计未列出弱拟合窗口 {marker}"
+    overall = {
+        code: cond.get("influence", {}).get("overall", {})
+        for code, cond in reducibility["conditions"].items()
+    }
+    if any(isinstance(values.get("temporal_std"), (int, float))
+           for values in overall.values()):
+        assert "temporal_std" in text and "cross_sectional_std" in text
+        for code, values in overall.items():
+            if isinstance(values.get("temporal_std"), (int, float)):
+                assert f"{code}（时间σ={_fmt(values['temporal_std'], 4)}" in text, (
+                    f"研究设计未引用 {code} 的时间变异"
+                )
 
 
 def test_shared_docs_drop_stale_unsourced_claims() -> None:
@@ -94,7 +124,7 @@ def test_shared_docs_drop_stale_unsourced_claims() -> None:
     assert "这个否定结果本身是一个结论" not in research
     assert "R² 约 0.4" not in readme
     assert "0.38–0.90" not in research and "0.38–0.90" not in readme
-    assert "R²≈0.89" in readme, "README 应给出当前默认 Dashboard 聚合拟合的口径"
+    assert "R²≈0.88" in readme, "README 应给出当前默认 Dashboard 聚合拟合的口径"
 
 
 def test_reproduction_commands_are_runnable_from_the_documented_environment() -> None:

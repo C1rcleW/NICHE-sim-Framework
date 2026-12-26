@@ -65,7 +65,7 @@ def test_e2_uses_seed_paired_ratios() -> None:
 
 
 def test_e2_derived_table_labels_constant_and_ratio() -> None:
-    """派生表必须把 0.50（恒定易感性）与 1.445（易感性之比）分列，并展示 SD。"""
+    """派生表必须把恒定易感性与易感性之比分列，并标明比值链与稳定性诊断。"""
     from tools import export_experiment_tables as tables
 
     data = json.loads(
@@ -73,17 +73,28 @@ def test_e2_derived_table_labels_constant_and_ratio() -> None:
     )
     text = tables.mechanism_section(data)
     e2_text = text.split("### E2", 1)[1].split("### E3", 1)[0]
-    header = next(line for line in e2_text.splitlines() if line.startswith("| 阶段 | 阶段化易感性"))
-    assert "恒定易感性" in header
-    assert "易感性之比" in header
-    assert "效力比 SD" in header
+    header = next(line for line in e2_text.splitlines()
+                  if line.startswith("| 阶段 | 进入比值链 |"))
+    for column in ("恒定易感性", "易感性之比", "效力比 SD", "原始效力比",
+                   "阶段触界", "恒定触界", "阶段振荡", "恒定振荡"):
+        assert column in header
 
     first = data["e2"]["per_stage"][0]
     row = next(line for line in e2_text.splitlines() if line.startswith(f"| {first['stage']} |"))
     cells = [cell.strip() for cell in row.strip("|").split("|")]
-    assert cells[2] == f"{first['constant_openness']:.4f}"
-    assert cells[3] == f"{first['openness_ratio']:.4f}"
-    assert cells[5] == f"{first['observed_ratio_sd']:.3f}"
+    assert cells[1] == "是"
+    assert cells[3] == f"{first['constant_openness']:.4f}"
+    assert cells[4] == f"{first['openness_ratio']:.4f}"
+    assert cells[5] == f"**{first['observed_ratio']:.3f}**"
+    assert cells[6] == f"{first['observed_ratio_sd']:.3f}"
+    assert cells[7] == f"{first['raw_observed_ratio']:.3f}"
+    adult = data["e2"]["per_stage"][-1]
+    if adult.get("structural_zero"):
+        adult_row = next(line for line in e2_text.splitlines()
+                         if line.startswith(f"| {adult['stage']} |"))
+        adult_cells = [cell.strip() for cell in adult_row.strip("|").split("|")]
+        assert adult_cells[1] == "否（结构性 0）"
+        assert "触界比例" in e2_text and "振荡比例" in e2_text
 
 
 def test_e3_separates_saturation_from_clamping() -> None:

@@ -229,144 +229,195 @@
     "per_stage": [
       {
         "stage": "学前期",
+        "parent_stage": "学前期",
+        "stage_segment": "minor",
+        "split_at_adulthood": false,
         "age_range": [
           3.0,
           6.0
         ],
         "nominal_age_range": [
+          3.0,
+          6.0
+        ],
+        "shifted_stage_range": [
           3.0,
           6.0
         ],
         "stage_shift_years": 0.0,
         "n_steps": 25,
         "n_seeds": 6,
-        "staged_openness": 0.7225000000000003,
+        "staged_openness": 0.7175000000000002,
         "constant_openness": 0.5,
-        "openness_ratio": 1.4450000000000005,
-        "observed_ratio": 1.6502115526703818,
-        "observed_ratio_sd": 0.34885693348251734,
-        "ratio_of_ensemble_means": 1.1393693820603692,
+        "openness_ratio": 1.4350000000000005,
+        "observed_ratio": 1.1472978396335314,
+        "observed_ratio_sd": 0.04147151072618783,
+        "raw_observed_ratio": 1.1472978396335314,
+        "ratio_of_ensemble_means": 1.1031109339934921,
         "per_seed_ratios": [
-          1.3915218950131263,
-          1.4353254098260864,
-          1.2874632328990387,
-          1.6641893368506187,
-          2.1743026923571245,
-          1.9484667490762952
+          1.124607246885108,
+          1.11232311003633,
+          1.17301744956309,
+          1.1025901490513024,
+          1.2107560778162454,
+          1.1604930044491129
         ],
         "per_seed_staged_mean": [
-          0.01400531972188514,
-          0.020142203662113885,
-          0.016081304081948303,
-          0.026117609804669147,
-          0.02563193811471691,
-          0.03373978585804551
+          0.007076024145173748,
+          0.009713144820346185,
+          0.007703917430109614,
+          0.012126723350056833,
+          0.006066415827140295,
+          0.009855050742875623
         ],
         "per_seed_constant_mean": [
-          0.010064749805286412,
-          0.014033196600730736,
-          0.01249068996381148,
-          0.01569389325261223,
-          0.011788578565815859,
-          0.01731606960911211
+          0.0062919958632426,
+          0.008732305148302583,
+          0.006567606844194063,
+          0.010998396240426223,
+          0.005010435989784051,
+          0.008492124213668848
         ],
-        "staged_mean_influence": 0.010078421898138477,
-        "constant_mean_influence": 0.00884561412376489
+        "staged_mean_influence": 0.007276850524359197,
+        "constant_mean_influence": 0.0065966624934225586,
+        "is_adult_stage": false,
+        "structural_zero": false,
+        "ratio_included": true,
+        "ratio_note": null,
+        "staged_clamped_fraction": 0.0,
+        "constant_clamped_fraction": 0.0,
+        "staged_oscillation_fraction": 0.08695652173913043,
+        "constant_oscillation_fraction": 0.07246376811594202
       },
       {
         "stage": "学龄期",
+        "parent_stage": "学龄期",
+        "stage_segment": "minor",
+        "split_at_adulthood": false,
         "age_range": [
           6.0,
           12.0
         ],
         "nominal_age_range": [
+          6.0,
+          12.0
+        ],
+        "shifted_stage_range": [
           6.0,
           12.0
         ],
         "stage_shift_years": 0.0,
         "n_steps": 71,
         "n_seeds": 6,
-        "staged_openness": 0.5043427230046947,
+        "staged_openness": 0.501161971830986,
         "constant_openness": 0.5,
-        "openness_ratio": 1.0086854460093895,
-        "observed_ratio": 0.8070117909015361,
-        "observed_ratio_sd": 0.16904188701326428,
-        "ratio_of_ensemble_means": 0.837908056464663,
+        "openness_ratio": 1.002323943661972,
+        "observed_ratio": 0.9847149845503713,
+        "observed_ratio_sd": 0.0030887128803509063,
+        "raw_observed_ratio": 0.9847149845503713,
+        "ratio_of_ensemble_means": 0.9831933819185641,
         "per_seed_ratios": [
-          0.7251361512017593,
-          1.043592081148442,
-          0.6329792158703031,
-          0.9766728572704508,
-          0.6617392204742444,
-          0.8019512194440176
+          0.9821231479293882,
+          0.9874936550822758,
+          0.9811977863198321,
+          0.9867092972416343,
+          0.9825526724155368,
+          0.9882133483135599
         ],
         "per_seed_staged_mean": [
-          0.044257113527747236,
-          0.029687970389650157,
-          0.04579441422508146,
-          0.021613205466131373,
-          0.04040362397442891,
-          0.03893436121802984
+          0.010618281742509224,
+          0.010123559265624872,
+          0.008545705276373964,
+          0.010209635809653641,
+          0.008864834827715018,
+          0.009482183026027036
         ],
         "per_seed_constant_mean": [
-          0.06103283287476491,
-          0.028447868593425345,
-          0.0723474216481457,
-          0.02212942164332765,
-          0.0610567164894248,
-          0.04854953801931061
+          0.010811558372181498,
+          0.010251771455464591,
+          0.008709462450405894,
+          0.010347156795010328,
+          0.009022248960884147,
+          0.009595279240266184
         ],
-        "staged_mean_influence": 0.017744287344331065,
-        "constant_mean_influence": 0.021176890719010997
+        "staged_mean_influence": 0.009553656570312487,
+        "constant_mean_influence": 0.009716965905191373,
+        "is_adult_stage": false,
+        "structural_zero": false,
+        "ratio_included": true,
+        "ratio_note": null,
+        "staged_clamped_fraction": 0.0,
+        "constant_clamped_fraction": 0.0,
+        "staged_oscillation_fraction": 0.047619047619047616,
+        "constant_oscillation_fraction": 0.04523809523809524
       },
       {
         "stage": "青春期",
+        "parent_stage": "青春期",
+        "stage_segment": "minor",
+        "split_at_adulthood": false,
         "age_range": [
           12.0,
           18.0
         ],
         "nominal_age_range": [
+          12.0,
+          18.0
+        ],
+        "shifted_stage_range": [
           12.0,
           18.0
         ],
         "stage_shift_years": 0.0,
         "n_steps": 72,
         "n_seeds": 6,
-        "staged_openness": 0.2874479166666661,
+        "staged_openness": 0.28496527777777725,
         "constant_openness": 0.5,
-        "openness_ratio": 0.5748958333333322,
-        "observed_ratio": 0.014766212205377978,
-        "observed_ratio_sd": 0.001001307429228894,
-        "ratio_of_ensemble_means": 0.026150510120953614,
+        "openness_ratio": 0.5699305555555545,
+        "observed_ratio": 0.8166929262346175,
+        "observed_ratio_sd": 0.024843742517443854,
+        "raw_observed_ratio": 0.8166929262346175,
+        "ratio_of_ensemble_means": 0.8921797269100812,
         "per_seed_ratios": [
-          0.014671145922570456,
-          0.015919246006715206,
-          0.014203187458008611,
-          0.015878209807817664,
-          0.013318578189316721,
-          0.014606905847839203
+          0.8323785917788298,
+          0.8008130199077382,
+          0.7739178847116127,
+          0.8407489781865349,
+          0.8256049182230998,
+          0.8266941645998892
         ],
         "per_seed_staged_mean": [
-          0.013533057423681251,
-          0.01273611754763735,
-          0.012474210006791608,
-          0.011288702953870744,
-          0.011532152660462206,
-          0.011247422687514733
+          0.007302700603992675,
+          0.005699651404479242,
+          0.00523734996718669,
+          0.006022943694009408,
+          0.0049126440198773635,
+          0.005870997893231932
         ],
         "per_seed_constant_mean": [
-          0.92242674806074,
-          0.800045274899633,
-          0.8782683495286756,
-          0.7109556486848242,
-          0.86586965189066,
-          0.7700072010239295
+          0.008773292196747254,
+          0.007117331090765606,
+          0.006767319984003598,
+          0.007163783543336181,
+          0.0059503570187669835,
+          0.007101777349636223
         ],
-        "staged_mean_influence": 0.007303921020075408,
-        "constant_mean_influence": 0.2793031947098805
+        "staged_mean_influence": 0.0055664169893309395,
+        "constant_mean_influence": 0.006239120685480397,
+        "is_adult_stage": false,
+        "structural_zero": false,
+        "ratio_included": true,
+        "ratio_note": null,
+        "staged_clamped_fraction": 0.0,
+        "constant_clamped_fraction": 0.0,
+        "staged_oscillation_fraction": 0.0868544600938967,
+        "constant_oscillation_fraction": 0.20892018779342722
       },
       {
         "stage": "成年早期",
+        "parent_stage": "成年早期",
+        "stage_segment": "adult",
+        "split_at_adulthood": false,
         "age_range": [
           18.0,
           40.0
@@ -375,82 +426,146 @@
           18.0,
           40.0
         ],
+        "shifted_stage_range": [
+          18.0,
+          40.0
+        ],
         "stage_shift_years": 0.0,
         "n_steps": 133,
         "n_seeds": 6,
-        "staged_openness": 0.22041666666666562,
+        "staged_openness": 0.15317669172932327,
         "constant_openness": 0.5,
-        "openness_ratio": 0.44083333333333125,
-        "observed_ratio": 0.007261308799024572,
-        "observed_ratio_sd": 0.0061753648751267185,
-        "ratio_of_ensemble_means": 0.015018581605682512,
+        "openness_ratio": 0.30635338345864654,
+        "observed_ratio": 0.0,
+        "observed_ratio_sd": 0.0,
+        "raw_observed_ratio": 0.0,
+        "ratio_of_ensemble_means": 0.0,
         "per_seed_ratios": [
-          0.0004065445924113254,
-          0.004715511004655448,
-          0.0031893878389963786,
-          0.017836667412431763,
-          0.007194720300938703,
-          0.010225021644713814
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
         ],
         "per_seed_staged_mean": [
-          2.827803301708054e-06,
-          3.128876146299044e-05,
-          2.1927083152728872e-05,
-          0.0001351021012766061,
-          5.2236573861186014e-05,
-          7.093932676332295e-05
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
         ],
         "per_seed_constant_mean": [
-          0.006955702657205675,
-          0.006635285429744563,
-          0.006875013093305323,
-          0.007574402670223189,
-          0.007260403695522486,
-          0.006937816782030729
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
         ],
-        "staged_mean_influence": 3.46483267645173e-05,
-        "constant_mean_influence": 0.002307030562154256
+        "staged_mean_influence": 0.0,
+        "constant_mean_influence": 0.0,
+        "is_adult_stage": true,
+        "structural_zero": true,
+        "ratio_included": false,
+        "ratio_note": "structural zero: adults do not receive influence under role_switch=1; excluded from ratio chain",
+        "staged_clamped_fraction": 0.0,
+        "constant_clamped_fraction": 0.0,
+        "staged_oscillation_fraction": 0.0,
+        "constant_oscillation_fraction": 0.0
       }
     ],
     "ratios": [
-      1.6502115526703818,
-      0.8070117909015361,
-      0.014766212205377978,
-      0.007261308799024572
+      1.1472978396335314,
+      0.9847149845503713,
+      0.8166929262346175
+    ],
+    "ratio_chain_stages": [
+      "学前期",
+      "学龄期",
+      "青春期"
+    ],
+    "structural_zero_stages": [
+      "成年早期"
     ],
     "n_seeds": 6,
+    "strength": 1.0,
     "stage_shift_years": 0.0,
-    "estimator": "within-seed ratio of stage mean |received| (staged / constant), averaged over seeds",
+    "estimator": "within-seed ratio of stage mean |received| (staged / constant), averaged over seeds; adult stages excluded as structural zero",
     "ratio_decreasing": true,
     "weaker_when_openness_below_half": true,
+    "diagnostics": {
+      "gain_threshold": 1.0,
+      "clamp_limit": 0.01,
+      "constant": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.12048192771084339,
+        "max_effective_gain": 0.5,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true
+      },
+      "staged": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.07228915662650603,
+        "max_effective_gain": 0.5,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true
+      }
+    },
+    "stable": true,
     "amplification": [
       {
         "stage": "学前期",
-        "openness_ratio": 1.4450000000000005,
-        "observed_ratio": 1.6502115526703818,
-        "amplification_factor": 0.8756453059983087
+        "openness_ratio": 1.4350000000000005,
+        "observed_ratio": 1.1472978396335314,
+        "amplification_factor": 1.2507650153497776
       },
       {
         "stage": "学龄期",
-        "openness_ratio": 1.0086854460093895,
-        "observed_ratio": 0.8070117909015361,
-        "amplification_factor": 1.24990174540394
+        "openness_ratio": 1.002323943661972,
+        "observed_ratio": 0.9847149845503713,
+        "amplification_factor": 1.0178822901934828
       },
       {
         "stage": "青春期",
-        "openness_ratio": 0.5748958333333322,
-        "observed_ratio": 0.014766212205377978,
-        "amplification_factor": 38.933195956912385
+        "openness_ratio": 0.5699305555555545,
+        "observed_ratio": 0.8166929262346175,
+        "amplification_factor": 0.6978517105360923
       },
       {
         "stage": "成年早期",
-        "openness_ratio": 0.44083333333333125,
-        "observed_ratio": 0.007261308799024572,
-        "amplification_factor": 60.70990031336353
+        "openness_ratio": 0.30635338345864654,
+        "observed_ratio": 0.0,
+        "amplification_factor": null
       }
     ]
   },
   "e3": {
+    "arm": "staged",
+    "arm_params": {
+      "use_life_stage_susceptibility": 1.0,
+      "role_switch": 1.0
+    },
+    "strengths": [
+      0.0,
+      0.5,
+      1.0,
+      2.0,
+      4.0,
+      8.0,
+      16.0
+    ],
+    "boundary_test_strengths": [
+      4.0,
+      8.0,
+      16.0
+    ],
+    "applicability": "staged susceptibility arm only; strengths >= 4 are boundary-clamping stress tests, not a credible dose-response range",
     "points": [
       {
         "strength": 0.0,
@@ -463,57 +578,57 @@
       },
       {
         "strength": 0.5,
-        "mean_abs_deviation": 0.04261112976286053,
-        "max_abs_deviation": 0.11248859740459377,
-        "final_deviation": 8.155198928938567e-07,
-        "paired_noise": 0.009250083300450088,
-        "snr": 4.60656713878319,
+        "mean_abs_deviation": 0.04281946734112526,
+        "max_abs_deviation": 0.11241557368364663,
+        "final_deviation": 7.646053725070731e-07,
+        "paired_noise": 0.008934424256526213,
+        "snr": 4.7926386873611335,
         "clamped_fraction": 0.0
       },
       {
         "strength": 1.0,
-        "mean_abs_deviation": 0.05213863281764895,
-        "max_abs_deviation": 0.14241039315952958,
-        "final_deviation": 9.98136148455675e-07,
-        "paired_noise": 0.01187131581845572,
-        "snr": 4.391984310331607,
+        "mean_abs_deviation": 0.052367609835087814,
+        "max_abs_deviation": 0.14220209832973937,
+        "final_deviation": 9.326131299817556e-07,
+        "paired_noise": 0.011493661124209388,
+        "snr": 4.556216619679573,
         "clamped_fraction": 0.0
       },
       {
         "strength": 2.0,
-        "mean_abs_deviation": 0.05885440497186761,
-        "max_abs_deviation": 0.16445584346326855,
-        "final_deviation": 1.1505146444712455e-06,
-        "paired_noise": 0.013922632655032427,
-        "snr": 4.227246845487538,
+        "mean_abs_deviation": 0.059095804236584094,
+        "max_abs_deviation": 0.16468886296861113,
+        "final_deviation": 1.0768659837364265e-06,
+        "paired_noise": 0.013517084984878833,
+        "snr": 4.371934059946566,
         "clamped_fraction": 0.0
       },
       {
         "strength": 4.0,
-        "mean_abs_deviation": 0.06297338501927369,
-        "max_abs_deviation": 0.17948574411173635,
-        "final_deviation": 1.2459155439570324e-06,
-        "paired_noise": 0.017652828656587433,
-        "snr": 3.567325454992969,
+        "mean_abs_deviation": 0.06328637534433326,
+        "max_abs_deviation": 0.17946920140511893,
+        "final_deviation": 1.191503925005814e-06,
+        "paired_noise": 0.017588448561184064,
+        "snr": 3.598178379644008,
         "clamped_fraction": 0.0
       },
       {
         "strength": 8.0,
-        "mean_abs_deviation": 0.07794932179529292,
-        "max_abs_deviation": 0.18555773636261907,
-        "final_deviation": 1.3255974755192283e-06,
-        "paired_noise": 0.28551997845502536,
-        "snr": 0.2730082925092801,
-        "clamped_fraction": 0.49224806201550386
+        "mean_abs_deviation": 0.07794090872513365,
+        "max_abs_deviation": 0.1859469468100976,
+        "final_deviation": 1.1876614123644085e-06,
+        "paired_noise": 0.2839692656813426,
+        "snr": 0.2744695223904808,
+        "clamped_fraction": 0.4944629014396456
       },
       {
         "strength": 16.0,
-        "mean_abs_deviation": 0.09463440106758124,
-        "max_abs_deviation": 0.35222440302928576,
-        "final_deviation": 7.55364391304599e-07,
-        "paired_noise": 0.28104990894857795,
-        "snr": 0.33671742297164714,
-        "clamped_fraction": 0.5542635658914729
+        "mean_abs_deviation": 0.1038425726434458,
+        "max_abs_deviation": 0.3526136134767643,
+        "final_deviation": 4.406738083356787e-06,
+        "paired_noise": 0.27887718809387424,
+        "snr": 0.37235950833128323,
+        "clamped_fraction": 0.5509413067552602
       }
     ],
     "monotone": true,
@@ -527,22 +642,34 @@
   "e4": {
     "childhood": {
       "n": 168,
-      "mean_deviation": 0.10724146192215252,
-      "max_deviation": 0.17948574411173635,
-      "signed_mean": 0.10724146192215252,
-      "paired_noise": 0.029828736333862585,
-      "snr": 3.5952398627228606
+      "mean_deviation": 0.08964408675792927,
+      "max_deviation": 0.14220209832973937,
+      "signed_mean": 0.08964408675792927,
+      "paired_noise": 0.019254309357045345,
+      "snr": 4.655793417234547
     },
     "adulthood": {
       "n": 133,
-      "mean_deviation": 0.007055814194584643,
-      "max_deviation": 0.07507500927268122,
-      "signed_mean": 0.007055814194584643,
-      "paired_noise": 0.002272734748450398,
-      "snr": 3.1045480337709703
+      "mean_deviation": 0.005281533722024919,
+      "max_deviation": 0.056196376806424725,
+      "signed_mean": 0.005281533722024919,
+      "paired_noise": 0.0016907370406271276,
+      "snr": 3.1238055328023653
     },
+    "strength": 1.0,
+    "diagnostics": {
+      "clamped_fraction": 0.0,
+      "oscillation_fraction": 0.07228915662650603,
+      "max_effective_gain": 0.5,
+      "unstable_fraction": 0.0,
+      "gain_unstable": false,
+      "clamping_unstable": false,
+      "stable": true,
+      "arm": "staged"
+    },
+    "persistence_snr_threshold": 1.0,
     "persists_into_adulthood": true,
-    "decay_ratio": 0.06579371511837948
+    "decay_ratio": 0.05891669950620309
   },
   "verdicts": [
     {
@@ -550,11 +677,15 @@
       "passed": true
     },
     {
-      "claim": "E2 效力随发展阶段单调递减",
+      "claim": "E2 两臂均处于稳定区间（有效增益<1 且无显著触界）",
       "passed": true
     },
     {
-      "claim": "E2 易感性<0.50 的阶段影响更弱",
+      "claim": "E2 效力随发展阶段单调递减（成年阶段结构性 0 已排除）",
+      "passed": true
+    },
+    {
+      "claim": "E2 易感性<0.50 的非成年阶段影响更弱",
       "passed": true
     },
     {

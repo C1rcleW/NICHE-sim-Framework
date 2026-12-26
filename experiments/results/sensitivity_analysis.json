@@ -241,14 +241,23 @@
       "shift": -3.0,
       "scale": 0.7,
       "ratios": [
-        0.8515596662246776,
-        0.024525159843399338,
-        0.006933421547541794
+        0.8708984009132793,
+        0.7370512461794663,
+        0.599406453202606
       ],
       "stages": [
         "学龄期",
         "青春期",
-        "成年早期"
+        "成年早期（未成年段）",
+        "成年早期（成年段）"
+      ],
+      "ratio_stages": [
+        "学龄期",
+        "青春期",
+        "成年早期（未成年段）"
+      ],
+      "structural_zero_stages": [
+        "成年早期（成年段）"
       ],
       "age_ranges": [
         [
@@ -261,31 +270,68 @@
         ],
         [
           15.0,
+          18.0
+        ],
+        [
+          18.0,
           37.0
         ]
       ],
       "stage_shift_years": -3.0,
       "openness": [
-        0.34961475409836074,
-        0.20011208920187773,
-        0.10704166666666652
+        0.34179508196721314,
+        0.19844014084507017,
+        0.11321527777777719,
+        0.10500000000000001
       ],
       "p2_decreasing": true,
       "p3_weaker_below_half": true,
+      "unstable": false,
+      "diagnostics": {
+        "gain_threshold": 1.0,
+        "clamp_limit": 0.01,
+        "constant": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.12048192771084339,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        },
+        "staged": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.030120481927710843,
+          "max_effective_gain": 0.196,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        }
+      },
       "failure_notes": []
     },
     {
       "shift": -3.0,
       "scale": 0.85,
       "ratios": [
-        0.9139328819218796,
-        0.027337218327598528,
-        0.007430330172184671
+        0.9345044910302202,
+        0.7829557209154631,
+        0.6484096101624216
       ],
       "stages": [
         "学龄期",
         "青春期",
-        "成年早期"
+        "成年早期（未成年段）",
+        "成年早期（成年段）"
+      ],
+      "ratio_stages": [
+        "学龄期",
+        "青春期",
+        "成年早期（未成年段）"
+      ],
+      "structural_zero_stages": [
+        "成年早期（成年段）"
       ],
       "age_ranges": [
         [
@@ -298,31 +344,68 @@
         ],
         [
           15.0,
+          18.0
+        ],
+        [
+          18.0,
           37.0
         ]
       ],
       "stage_shift_years": -3.0,
       "openness": [
-        0.42189754098360666,
-        0.2429932511737088,
-        0.12997916666666645
+        0.41503688524590177,
+        0.24096302816901385,
+        0.13747569444444377,
+        0.12749999999999997
       ],
       "p2_decreasing": true,
       "p3_weaker_below_half": true,
+      "unstable": false,
+      "diagnostics": {
+        "gain_threshold": 1.0,
+        "clamp_limit": 0.01,
+        "constant": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.12048192771084339,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        },
+        "staged": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.0321285140562249,
+          "max_effective_gain": 0.23800000000000002,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        }
+      },
       "failure_notes": []
     },
     {
       "shift": -3.0,
       "scale": 1.0,
       "ratios": [
-        0.9926588749439569,
-        0.030890040871880173,
-        0.007967886247444633
+        0.9856829812023334,
+        0.8198073412731768,
+        0.6890438474041046
       ],
       "stages": [
         "学龄期",
         "青春期",
-        "成年早期"
+        "成年早期（未成年段）",
+        "成年早期（成年段）"
+      ],
+      "ratio_stages": [
+        "学龄期",
+        "青春期",
+        "成年早期（未成年段）"
+      ],
+      "structural_zero_stages": [
+        "成年早期（成年段）"
       ],
       "age_ranges": [
         [
@@ -335,31 +418,68 @@
         ],
         [
           15.0,
+          18.0
+        ],
+        [
+          18.0,
           37.0
         ]
       ],
       "stage_shift_years": -3.0,
       "openness": [
-        0.49418032786885274,
-        0.2858744131455397,
-        0.15291666666666645
+        0.48827868852459033,
+        0.28348591549295754,
+        0.1617361111111103,
+        0.15000000000000002
       ],
       "p2_decreasing": true,
       "p3_weaker_below_half": true,
+      "unstable": false,
+      "diagnostics": {
+        "gain_threshold": 1.0,
+        "clamp_limit": 0.01,
+        "constant": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.12048192771084339,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        },
+        "staged": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.04417670682730923,
+          "max_effective_gain": 0.28,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        }
+      },
       "failure_notes": []
     },
     {
       "shift": -3.0,
       "scale": 1.15,
       "ratios": [
-        1.0903218645551933,
-        0.03562816114316677,
-        0.008602662387426371
+        1.0292442711648853,
+        0.8520224452230144,
+        0.7238344174435314
       ],
       "stages": [
         "学龄期",
         "青春期",
-        "成年早期"
+        "成年早期（未成年段）",
+        "成年早期（成年段）"
+      ],
+      "ratio_stages": [
+        "学龄期",
+        "青春期",
+        "成年早期（未成年段）"
+      ],
+      "structural_zero_stages": [
+        "成年早期（成年段）"
       ],
       "age_ranges": [
         [
@@ -372,31 +492,68 @@
         ],
         [
           15.0,
+          18.0
+        ],
+        [
+          18.0,
           37.0
         ]
       ],
       "stage_shift_years": -3.0,
       "openness": [
-        0.5664631147540987,
-        0.32875557511737064,
-        0.1758541666666664
+        0.5615204918032789,
+        0.3260088028169011,
+        0.1859965277777768,
+        0.17249999999999996
       ],
       "p2_decreasing": true,
       "p3_weaker_below_half": true,
+      "unstable": false,
+      "diagnostics": {
+        "gain_threshold": 1.0,
+        "clamp_limit": 0.01,
+        "constant": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.12048192771084339,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        },
+        "staged": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.05823293172690763,
+          "max_effective_gain": 0.322,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        }
+      },
       "failure_notes": []
     },
     {
       "shift": -3.0,
       "scale": 1.3,
       "ratios": [
-        1.2249056663435602,
-        0.042143909494169,
-        0.009347327235163917
+        1.0665798417079688,
+        0.8817653053336397,
+        0.7543399008841235
       ],
       "stages": [
         "学龄期",
         "青春期",
-        "成年早期"
+        "成年早期（未成年段）",
+        "成年早期（成年段）"
+      ],
+      "ratio_stages": [
+        "学龄期",
+        "青春期",
+        "成年早期（未成年段）"
+      ],
+      "structural_zero_stages": [
+        "成年早期（成年段）"
       ],
       "age_ranges": [
         [
@@ -409,31 +566,68 @@
         ],
         [
           15.0,
+          18.0
+        ],
+        [
+          18.0,
           37.0
         ]
       ],
       "stage_shift_years": -3.0,
       "openness": [
-        0.6387459016393444,
-        0.37163673708920153,
-        0.19879166666666645
+        0.6347622950819675,
+        0.36853169014084475,
+        0.21025694444444343,
+        0.19500000000000003
       ],
       "p2_decreasing": true,
       "p3_weaker_below_half": true,
+      "unstable": false,
+      "diagnostics": {
+        "gain_threshold": 1.0,
+        "clamp_limit": 0.01,
+        "constant": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.12048192771084339,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        },
+        "staged": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.08433734939759036,
+          "max_effective_gain": 0.36400000000000005,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        }
+      },
       "failure_notes": []
     },
     {
       "shift": -2.0,
       "scale": 0.7,
       "ratios": [
-        0.858368409840986,
-        0.017501987737158536,
-        0.006580528677790717
+        0.8857580570679114,
+        0.7413743538156606,
+        0.5830682716210345
       ],
       "stages": [
         "学龄期",
         "青春期",
-        "成年早期"
+        "成年早期（未成年段）",
+        "成年早期（成年段）"
+      ],
+      "ratio_stages": [
+        "学龄期",
+        "青春期",
+        "成年早期（未成年段）"
+      ],
+      "structural_zero_stages": [
+        "成年早期（成年段）"
       ],
       "age_ranges": [
         [
@@ -446,31 +640,68 @@
         ],
         [
           16.0,
+          18.0
+        ],
+        [
+          18.0,
           38.0
         ]
       ],
       "stage_shift_years": -2.0,
       "openness": [
-        0.35855324074074085,
-        0.20121354166666633,
-        0.10719771762208054
+        0.3520173611111112,
+        0.1994756944444441,
+        0.11732291666666583,
+        0.10500000000000001
       ],
       "p2_decreasing": true,
       "p3_weaker_below_half": true,
+      "unstable": false,
+      "diagnostics": {
+        "gain_threshold": 1.0,
+        "clamp_limit": 0.01,
+        "constant": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.12048192771084339,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        },
+        "staged": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.0321285140562249,
+          "max_effective_gain": 0.27299999999999996,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        }
+      },
       "failure_notes": []
     },
     {
       "shift": -2.0,
       "scale": 0.85,
       "ratios": [
-        0.9341033219365508,
-        0.01974268020272049,
-        0.007259986336436473
+        0.9468788997923842,
+        0.7864592713458229,
+        0.6318844001627627
       ],
       "stages": [
         "学龄期",
         "青春期",
-        "成年早期"
+        "成年早期（未成年段）",
+        "成年早期（成年段）"
+      ],
+      "ratio_stages": [
+        "学龄期",
+        "青春期",
+        "成年早期（未成年段）"
+      ],
+      "structural_zero_stages": [
+        "成年早期（成年段）"
       ],
       "age_ranges": [
         [
@@ -483,31 +714,68 @@
         ],
         [
           16.0,
+          18.0
+        ],
+        [
+          18.0,
           38.0
         ]
       ],
       "stage_shift_years": -2.0,
       "openness": [
-        0.4331539351851852,
-        0.24433072916666632,
-        0.13016865711252631
+        0.4274496527777778,
+        0.24222048611111072,
+        0.14246354166666564,
+        0.12749999999999997
       ],
       "p2_decreasing": true,
       "p3_weaker_below_half": true,
+      "unstable": false,
+      "diagnostics": {
+        "gain_threshold": 1.0,
+        "clamp_limit": 0.01,
+        "constant": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.12048192771084339,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        },
+        "staged": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.040160642570281124,
+          "max_effective_gain": 0.3315,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        }
+      },
       "failure_notes": []
     },
     {
       "shift": -2.0,
       "scale": 1.0,
       "ratios": [
-        1.0311725549977873,
-        0.022785013772711558,
-        0.007975006930730095
+        0.9974391144765362,
+        0.8238837911479894,
+        0.6729505076651532
       ],
       "stages": [
         "学龄期",
         "青春期",
-        "成年早期"
+        "成年早期（未成年段）",
+        "成年早期（成年段）"
+      ],
+      "ratio_stages": [
+        "学龄期",
+        "青春期",
+        "成年早期（未成年段）"
+      ],
+      "structural_zero_stages": [
+        "成年早期（成年段）"
       ],
       "age_ranges": [
         [
@@ -520,31 +788,68 @@
         ],
         [
           16.0,
+          18.0
+        ],
+        [
+          18.0,
           38.0
         ]
       ],
       "stage_shift_years": -2.0,
       "openness": [
-        0.5077546296296297,
-        0.28744791666666625,
-        0.1531395966029722
+        0.5028819444444446,
+        0.28496527777777736,
+        0.16760416666666553,
+        0.15000000000000002
       ],
       "p2_decreasing": true,
       "p3_weaker_below_half": true,
+      "unstable": false,
+      "diagnostics": {
+        "gain_threshold": 1.0,
+        "clamp_limit": 0.01,
+        "constant": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.12048192771084339,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        },
+        "staged": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.05823293172690763,
+          "max_effective_gain": 0.39,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        }
+      },
       "failure_notes": []
     },
     {
       "shift": -2.0,
       "scale": 1.15,
       "ratios": [
-        1.1621415821951746,
-        0.02705118960768192,
-        0.008820809124882286
+        1.0401957945623146,
+        0.8562873614920092,
+        0.7077532383588293
       ],
       "stages": [
         "学龄期",
         "青春期",
-        "成年早期"
+        "成年早期（未成年段）",
+        "成年早期（成年段）"
+      ],
+      "ratio_stages": [
+        "学龄期",
+        "青春期",
+        "成年早期（未成年段）"
+      ],
+      "structural_zero_stages": [
+        "成年早期（成年段）"
       ],
       "age_ranges": [
         [
@@ -557,31 +862,68 @@
         ],
         [
           16.0,
+          18.0
+        ],
+        [
+          18.0,
           38.0
         ]
       ],
       "stage_shift_years": -2.0,
       "openness": [
-        0.5823553240740743,
-        0.3305651041666662,
-        0.17611053609341798
+        0.5783142361111113,
+        0.3277100694444439,
+        0.19274479166666528,
+        0.17249999999999996
       ],
       "p2_decreasing": true,
       "p3_weaker_below_half": true,
+      "unstable": false,
+      "diagnostics": {
+        "gain_threshold": 1.0,
+        "clamp_limit": 0.01,
+        "constant": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.12048192771084339,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        },
+        "staged": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.07028112449799197,
+          "max_effective_gain": 0.44849999999999995,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        }
+      },
       "failure_notes": []
     },
     {
       "shift": -2.0,
       "scale": 1.3,
       "ratios": [
-        1.3577656568445422,
-        0.034405908350077404,
-        0.00976427727277408
+        1.0774338670501997,
+        0.886721485335746,
+        0.7386931896584943
       ],
       "stages": [
         "学龄期",
         "青春期",
-        "成年早期"
+        "成年早期（未成年段）",
+        "成年早期（成年段）"
+      ],
+      "ratio_stages": [
+        "学龄期",
+        "青春期",
+        "成年早期（未成年段）"
+      ],
+      "structural_zero_stages": [
+        "成年早期（成年段）"
       ],
       "age_ranges": [
         [
@@ -594,32 +936,67 @@
         ],
         [
           16.0,
+          18.0
+        ],
+        [
+          18.0,
           38.0
         ]
       ],
       "stage_shift_years": -2.0,
       "openness": [
-        0.6569560185185187,
-        0.3736822916666661,
-        0.19908147558386388
+        0.653746527777778,
+        0.37045486111111053,
+        0.2178854166666652,
+        0.19500000000000003
       ],
       "p2_decreasing": true,
       "p3_weaker_below_half": true,
+      "unstable": false,
+      "diagnostics": {
+        "gain_threshold": 1.0,
+        "clamp_limit": 0.01,
+        "constant": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.12048192771084339,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        },
+        "staged": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.09036144578313253,
+          "max_effective_gain": 0.507,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        }
+      },
       "failure_notes": []
     },
     {
       "shift": 0.0,
       "scale": 0.7,
       "ratios": [
-        1.015613987644562,
-        0.33940704845986924,
-        0.010883121670852864,
-        0.005664165553301255
+        0.9941220483415223,
+        0.893853759764205,
+        0.7301469997294281
       ],
       "stages": [
         "学前期",
         "学龄期",
         "青春期",
+        "成年早期"
+      ],
+      "ratio_stages": [
+        "学前期",
+        "学龄期",
+        "青春期"
+      ],
+      "structural_zero_stages": [
         "成年早期"
       ],
       "age_ranges": [
@@ -642,28 +1019,58 @@
       ],
       "stage_shift_years": 0.0,
       "openness": [
-        0.5147500000000002,
-        0.3530399061032864,
-        0.20121354166666622,
-        0.15429166666666597
+        0.5022500000000002,
+        0.3508133802816902,
+        0.19947569444444402,
+        0.1072236842105263
       ],
       "p2_decreasing": true,
       "p3_weaker_below_half": true,
+      "unstable": false,
+      "diagnostics": {
+        "gain_threshold": 1.0,
+        "clamp_limit": 0.01,
+        "constant": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.12048192771084339,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        },
+        "staged": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.04618473895582329,
+          "max_effective_gain": 0.35,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        }
+      },
       "failure_notes": []
     },
     {
       "shift": 0.0,
       "scale": 0.85,
       "ratios": [
-        1.235227717116078,
-        0.41276265609677315,
-        0.01250456511560171,
-        0.006163758625141094
+        1.077330145960567,
+        0.9441048098366837,
+        0.7760487876431706
       ],
       "stages": [
         "学前期",
         "学龄期",
         "青春期",
+        "成年早期"
+      ],
+      "ratio_stages": [
+        "学前期",
+        "学龄期",
+        "青春期"
+      ],
+      "structural_zero_stages": [
         "成年早期"
       ],
       "age_ranges": [
@@ -686,28 +1093,58 @@
       ],
       "stage_shift_years": 0.0,
       "openness": [
-        0.6186250000000002,
-        0.4286913145539906,
-        0.2443307291666662,
-        0.1873541666666658
+        0.6098750000000003,
+        0.425987676056338,
+        0.24222048611111063,
+        0.13020018796992472
       ],
       "p2_decreasing": true,
       "p3_weaker_below_half": true,
+      "unstable": false,
+      "diagnostics": {
+        "gain_threshold": 1.0,
+        "clamp_limit": 0.01,
+        "constant": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.12048192771084339,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        },
+        "staged": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.06224899598393574,
+          "max_effective_gain": 0.425,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        }
+      },
       "failure_notes": []
     },
     {
       "shift": 0.0,
       "scale": 1.0,
       "ratios": [
-        1.6502115526703818,
-        0.8070117909015361,
-        0.014766212205377978,
-        0.007261308799024572
+        1.1472978396335314,
+        0.9847149845503713,
+        0.8166929262346175
       ],
       "stages": [
         "学前期",
         "学龄期",
         "青春期",
+        "成年早期"
+      ],
+      "ratio_stages": [
+        "学前期",
+        "学龄期",
+        "青春期"
+      ],
+      "structural_zero_stages": [
         "成年早期"
       ],
       "age_ranges": [
@@ -730,28 +1167,58 @@
       ],
       "stage_shift_years": 0.0,
       "openness": [
-        0.7225000000000003,
-        0.5043427230046947,
-        0.2874479166666661,
-        0.22041666666666562
+        0.7175000000000002,
+        0.501161971830986,
+        0.28496527777777725,
+        0.15317669172932327
       ],
       "p2_decreasing": true,
       "p3_weaker_below_half": true,
+      "unstable": false,
+      "diagnostics": {
+        "gain_threshold": 1.0,
+        "clamp_limit": 0.01,
+        "constant": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.12048192771084339,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        },
+        "staged": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.07228915662650603,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        }
+      },
       "failure_notes": []
     },
     {
       "shift": 0.0,
       "scale": 1.15,
       "ratios": [
-        2.7990302621875833,
-        4.358271030292717,
-        0.07683433752453754,
-        0.00875843201101721
+        1.207295409383842,
+        1.019409303381684,
+        0.8550146777424855
       ],
       "stages": [
         "学前期",
         "学龄期",
         "青春期",
+        "成年早期"
+      ],
+      "ratio_stages": [
+        "学前期",
+        "学龄期",
+        "青春期"
+      ],
+      "structural_zero_stages": [
         "成年早期"
       ],
       "age_ranges": [
@@ -774,30 +1241,58 @@
       ],
       "stage_shift_years": 0.0,
       "openness": [
-        0.8263750000000002,
-        0.5799941314553991,
-        0.330565104166666,
-        0.25347916666666553
+        0.8251250000000003,
+        0.5763362676056338,
+        0.3277100694444438,
+        0.17615319548872171
       ],
-      "p2_decreasing": false,
+      "p2_decreasing": true,
       "p3_weaker_below_half": true,
-      "failure_notes": [
-        "P2: ratios not monotonically decreasing"
-      ]
+      "unstable": false,
+      "diagnostics": {
+        "gain_threshold": 1.0,
+        "clamp_limit": 0.01,
+        "constant": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.12048192771084339,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        },
+        "staged": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.09638554216867469,
+          "max_effective_gain": 0.575,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        }
+      },
+      "failure_notes": []
     },
     {
       "shift": 0.0,
       "scale": 1.3,
       "ratios": [
-        10.615359782385383,
-        7.067702425387229,
-        0.15676695494441603,
-        0.010711787907738517
+        1.2614053534288945,
+        1.052026646497071,
+        0.8920097957502846
       ],
       "stages": [
         "学前期",
         "学龄期",
         "青春期",
+        "成年早期"
+      ],
+      "ratio_stages": [
+        "学前期",
+        "学龄期",
+        "青春期"
+      ],
+      "structural_zero_stages": [
         "成年早期"
       ],
       "age_ranges": [
@@ -820,30 +1315,63 @@
       ],
       "stage_shift_years": 0.0,
       "openness": [
-        0.9302500000000004,
-        0.6556455399061034,
-        0.37368229166666594,
-        0.2865416666666654
+        0.9327500000000003,
+        0.6515105633802817,
+        0.3704548611111104,
+        0.19912969924812027
       ],
       "p2_decreasing": true,
       "p3_weaker_below_half": true,
+      "unstable": false,
+      "diagnostics": {
+        "gain_threshold": 1.0,
+        "clamp_limit": 0.01,
+        "constant": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.12048192771084339,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        },
+        "staged": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.12048192771084337,
+          "max_effective_gain": 0.65,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        }
+      },
       "failure_notes": []
     },
     {
       "shift": 2.0,
       "scale": 0.7,
       "ratios": [
-        1.194078100606062,
-        1.010931006220399,
-        0.06745461947580508,
-        0.009752423367338654,
-        0.0
+        1.0950037698042556,
+        0.9917415196193925,
+        0.8894533462284201,
+        0.7356358687301355
       ],
       "stages": [
         "幼儿期",
         "学前期",
         "学龄期",
-        "青春期",
+        "青春期（未成年段）",
+        "青春期（成年段）",
+        "成年早期"
+      ],
+      "ratio_stages": [
+        "幼儿期",
+        "学前期",
+        "学龄期",
+        "青春期（未成年段）"
+      ],
+      "structural_zero_stages": [
+        "青春期（成年段）",
         "成年早期"
       ],
       "age_ranges": [
@@ -861,6 +1389,10 @@
         ],
         [
           14.0,
+          18.0
+        ],
+        [
+          18.0,
           20.0
         ],
         [
@@ -870,31 +1402,65 @@
       ],
       "stage_shift_years": 2.0,
       "openness": [
-        0.5921153846153845,
-        0.5179513888888893,
-        0.3530399061032864,
-        0.20399885844748814,
-        0.19600000000000006
+        0.5775,
+        0.5145486111111115,
+        0.35081338028169007,
+        0.2064270833333327,
+        0.18417000000000017,
+        0.10731712962962973
       ],
       "p2_decreasing": true,
       "p3_weaker_below_half": true,
+      "unstable": false,
+      "diagnostics": {
+        "gain_threshold": 1.0,
+        "clamp_limit": 0.01,
+        "constant": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.12048192771084339,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        },
+        "staged": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.060240963855421686,
+          "max_effective_gain": 0.35,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        }
+      },
       "failure_notes": []
     },
     {
       "shift": 2.0,
       "scale": 0.85,
       "ratios": [
-        1.624133366139495,
-        1.1562144898042461,
-        0.09394891132711701,
-        0.011395358055167773,
-        0.0
+        1.2406399819930654,
+        1.0451253765747155,
+        0.9359655303204657,
+        0.785163964711867
       ],
       "stages": [
         "幼儿期",
         "学前期",
         "学龄期",
-        "青春期",
+        "青春期（未成年段）",
+        "青春期（成年段）",
+        "成年早期"
+      ],
+      "ratio_stages": [
+        "幼儿期",
+        "学前期",
+        "学龄期",
+        "青春期（未成年段）"
+      ],
+      "structural_zero_stages": [
+        "青春期（成年段）",
         "成年早期"
       ],
       "age_ranges": [
@@ -912,6 +1478,10 @@
         ],
         [
           14.0,
+          18.0
+        ],
+        [
+          18.0,
           20.0
         ],
         [
@@ -921,31 +1491,65 @@
       ],
       "stage_shift_years": 2.0,
       "openness": [
-        0.7066346153846155,
-        0.6289409722222227,
-        0.4286913145539904,
-        0.2477128995433785,
-        0.23800000000000002
+        0.70125,
+        0.6248090277777782,
+        0.4259876760563378,
+        0.2506614583333326,
+        0.22363500000000017,
+        0.1303136574074075
       ],
       "p2_decreasing": true,
       "p3_weaker_below_half": true,
+      "unstable": false,
+      "diagnostics": {
+        "gain_threshold": 1.0,
+        "clamp_limit": 0.01,
+        "constant": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.12048192771084339,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        },
+        "staged": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.08433734939759036,
+          "max_effective_gain": 0.425,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        }
+      },
       "failure_notes": []
     },
     {
       "shift": 2.0,
       "scale": 1.0,
       "ratios": [
-        2.5878746209648797,
-        1.4881476958309612,
-        0.9229901559926691,
-        0.019917282787859897,
-        0.0
+        1.3727328615232925,
+        1.0864850264380406,
+        0.9782601291406395,
+        0.8293442639724707
       ],
       "stages": [
         "幼儿期",
         "学前期",
         "学龄期",
-        "青春期",
+        "青春期（未成年段）",
+        "青春期（成年段）",
+        "成年早期"
+      ],
+      "ratio_stages": [
+        "幼儿期",
+        "学前期",
+        "学龄期",
+        "青春期（未成年段）"
+      ],
+      "structural_zero_stages": [
+        "青春期（成年段）",
         "成年早期"
       ],
       "age_ranges": [
@@ -963,6 +1567,10 @@
         ],
         [
           14.0,
+          18.0
+        ],
+        [
+          18.0,
           20.0
         ],
         [
@@ -972,31 +1580,65 @@
       ],
       "stage_shift_years": 2.0,
       "openness": [
-        0.8211538461538463,
-        0.739930555555556,
-        0.5043427230046947,
-        0.2914269406392689,
-        0.28000000000000014
+        0.8250000000000001,
+        0.735069444444445,
+        0.5011619718309858,
+        0.29489583333333247,
+        0.2631000000000003,
+        0.15331018518518527
       ],
       "p2_decreasing": true,
       "p3_weaker_below_half": true,
+      "unstable": false,
+      "diagnostics": {
+        "gain_threshold": 1.0,
+        "clamp_limit": 0.01,
+        "constant": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.12048192771084339,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        },
+        "staged": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.09839357429718876,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        }
+      },
       "failure_notes": []
     },
     {
       "shift": 2.0,
       "scale": 1.15,
       "ratios": [
-        6.716734382737631,
-        3.7553914078326027,
-        2.525473602308194,
-        0.09214508377100043,
-        0.0
+        1.4969384758763018,
+        1.1193513761904017,
+        1.0171803464815234,
+        0.8691097751030948
       ],
       "stages": [
         "幼儿期",
         "学前期",
         "学龄期",
-        "青春期",
+        "青春期（未成年段）",
+        "青春期（成年段）",
+        "成年早期"
+      ],
+      "ratio_stages": [
+        "幼儿期",
+        "学前期",
+        "学龄期",
+        "青春期（未成年段）"
+      ],
+      "structural_zero_stages": [
+        "青春期（成年段）",
         "成年早期"
       ],
       "age_ranges": [
@@ -1014,6 +1656,10 @@
         ],
         [
           14.0,
+          18.0
+        ],
+        [
+          18.0,
           20.0
         ],
         [
@@ -1023,31 +1669,65 @@
       ],
       "stage_shift_years": 2.0,
       "openness": [
-        0.935673076923077,
-        0.8509201388888896,
-        0.5799941314553989,
-        0.33514098173515916,
-        0.3220000000000001
+        0.94875,
+        0.8453298611111119,
+        0.5763362676056336,
+        0.33913020833333235,
+        0.3025650000000003,
+        0.17630671296296305
       ],
       "p2_decreasing": true,
       "p3_weaker_below_half": true,
+      "unstable": false,
+      "diagnostics": {
+        "gain_threshold": 1.0,
+        "clamp_limit": 0.01,
+        "constant": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.12048192771084339,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        },
+        "staged": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.11044176706827309,
+          "max_effective_gain": 0.575,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        }
+      },
       "failure_notes": []
     },
     {
       "shift": 2.0,
       "scale": 1.3,
       "ratios": [
-        10.696524400774296,
-        40.21164238167523,
-        3.4569503451912085,
-        0.19296235301803222,
-        0.0
+        1.5490821226650446,
+        1.1489696652629366,
+        1.0564892443334426,
+        0.9057638697511096
       ],
       "stages": [
         "幼儿期",
         "学前期",
         "学龄期",
-        "青春期",
+        "青春期（未成年段）",
+        "青春期（成年段）",
+        "成年早期"
+      ],
+      "ratio_stages": [
+        "幼儿期",
+        "学前期",
+        "学龄期",
+        "青春期（未成年段）"
+      ],
+      "structural_zero_stages": [
+        "青春期（成年段）",
         "成年早期"
       ],
       "age_ranges": [
@@ -1065,6 +1745,10 @@
         ],
         [
           14.0,
+          18.0
+        ],
+        [
+          18.0,
           20.0
         ],
         [
@@ -1074,33 +1758,65 @@
       ],
       "stage_shift_years": 2.0,
       "openness": [
-        0.9807692307692307,
-        0.9572337962962971,
-        0.6556455399061031,
-        0.37885502283104944,
-        0.3639999999999998
+        1.0,
+        0.9520254629629635,
+        0.6515105633802813,
+        0.3833645833333323,
+        0.3420300000000004,
+        0.19930324074074093
       ],
-      "p2_decreasing": false,
+      "p2_decreasing": true,
       "p3_weaker_below_half": true,
-      "failure_notes": [
-        "P2: ratios not monotonically decreasing"
-      ]
+      "unstable": false,
+      "diagnostics": {
+        "gain_threshold": 1.0,
+        "clamp_limit": 0.01,
+        "constant": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.12048192771084339,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        },
+        "staged": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.13453815261044175,
+          "max_effective_gain": 0.65,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        }
+      },
+      "failure_notes": []
     },
     {
       "shift": 3.0,
       "scale": 0.7,
       "ratios": [
-        1.20408810407502,
-        1.0211402658184785,
-        0.039464590752325494,
-        0.00932167791118737,
-        0.0
+        1.0707871159346338,
+        0.9972229543561838,
+        0.8752917161690265,
+        0.7555283815226911
       ],
       "stages": [
         "幼儿期",
         "学前期",
         "学龄期",
-        "青春期",
+        "青春期（未成年段）",
+        "青春期（成年段）",
+        "成年早期"
+      ],
+      "ratio_stages": [
+        "幼儿期",
+        "学前期",
+        "学龄期",
+        "青春期（未成年段）"
+      ],
+      "structural_zero_stages": [
+        "青春期（成年段）",
         "成年早期"
       ],
       "age_ranges": [
@@ -1118,6 +1834,10 @@
         ],
         [
           15.0,
+          18.0
+        ],
+        [
+          18.0,
           21.0
         ],
         [
@@ -1127,31 +1847,65 @@
       ],
       "stage_shift_years": 3.0,
       "openness": [
-        0.6026,
-        0.5179513888888894,
-        0.35303990610328617,
-        0.20399885844748802,
-        0.19599999999999998
+        0.5950000000000001,
+        0.5145486111111115,
+        0.35081338028168985,
+        0.20990277777777674,
+        0.18800675675675707,
+        0.10760677083333353
       ],
       "p2_decreasing": true,
       "p3_weaker_below_half": true,
+      "unstable": false,
+      "diagnostics": {
+        "gain_threshold": 1.0,
+        "clamp_limit": 0.01,
+        "constant": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.12048192771084339,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        },
+        "staged": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.07630522088353413,
+          "max_effective_gain": 0.35,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        }
+      },
       "failure_notes": []
     },
     {
       "shift": 3.0,
       "scale": 0.85,
       "ratios": [
-        1.6704396289261731,
-        1.1751556844552788,
-        0.058784331903529045,
-        0.011038696922653204,
-        0.0
+        1.1537770846818212,
+        1.0475334052022567,
+        0.926798314530941,
+        0.8033404386653894
       ],
       "stages": [
         "幼儿期",
         "学前期",
         "学龄期",
-        "青春期",
+        "青春期（未成年段）",
+        "青春期（成年段）",
+        "成年早期"
+      ],
+      "ratio_stages": [
+        "幼儿期",
+        "学前期",
+        "学龄期",
+        "青春期（未成年段）"
+      ],
+      "structural_zero_stages": [
+        "青春期（成年段）",
         "成年早期"
       ],
       "age_ranges": [
@@ -1169,6 +1923,10 @@
         ],
         [
           15.0,
+          18.0
+        ],
+        [
+          18.0,
           21.0
         ],
         [
@@ -1178,31 +1936,65 @@
       ],
       "stage_shift_years": 3.0,
       "openness": [
-        0.7253000000000002,
-        0.6289409722222228,
-        0.4286913145539902,
-        0.2477128995433784,
-        0.23800000000000002
+        0.7225000000000001,
+        0.6248090277777781,
+        0.4259876760563375,
+        0.2548819444444432,
+        0.22829391891891937,
+        0.13066536458333355
       ],
       "p2_decreasing": true,
       "p3_weaker_below_half": true,
+      "unstable": false,
+      "diagnostics": {
+        "gain_threshold": 1.0,
+        "clamp_limit": 0.01,
+        "constant": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.12048192771084339,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        },
+        "staged": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.09236947791164658,
+          "max_effective_gain": 0.425,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        }
+      },
       "failure_notes": []
     },
     {
       "shift": 3.0,
       "scale": 1.0,
       "ratios": [
-        3.220200629215796,
-        1.4708602107304112,
-        0.9721515862388493,
-        0.023905747343180295,
-        0.0
+        1.2233145590743313,
+        1.086829755039382,
+        0.9763284024032437,
+        0.8425898946497052
       ],
       "stages": [
         "幼儿期",
         "学前期",
         "学龄期",
-        "青春期",
+        "青春期（未成年段）",
+        "青春期（成年段）",
+        "成年早期"
+      ],
+      "ratio_stages": [
+        "幼儿期",
+        "学前期",
+        "学龄期",
+        "青春期（未成年段）"
+      ],
+      "structural_zero_stages": [
+        "青春期（成年段）",
         "成年早期"
       ],
       "age_ranges": [
@@ -1220,6 +2012,10 @@
         ],
         [
           15.0,
+          18.0
+        ],
+        [
+          18.0,
           21.0
         ],
         [
@@ -1229,31 +2025,65 @@
       ],
       "stage_shift_years": 3.0,
       "openness": [
-        0.8480000000000001,
-        0.7399305555555561,
-        0.5043427230046944,
-        0.2914269406392687,
-        0.2800000000000001
+        0.8500000000000001,
+        0.735069444444445,
+        0.5011619718309854,
+        0.29986111111110964,
+        0.2685810810810816,
+        0.1537239583333336
       ],
       "p2_decreasing": true,
       "p3_weaker_below_half": true,
+      "unstable": false,
+      "diagnostics": {
+        "gain_threshold": 1.0,
+        "clamp_limit": 0.01,
+        "constant": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.12048192771084339,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        },
+        "staged": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.10441767068273093,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        }
+      },
       "failure_notes": []
     },
     {
       "shift": 3.0,
       "scale": 1.15,
       "ratios": [
-        18.092624938331998,
-        5.5912795236922745,
-        2.0065167056676576,
-        0.11774559109226505,
-        0.0
+        1.2805475054010154,
+        1.1188718193873088,
+        1.0237119449910004,
+        0.8765473453747142
       ],
       "stages": [
         "幼儿期",
         "学前期",
         "学龄期",
-        "青春期",
+        "青春期（未成年段）",
+        "青春期（成年段）",
+        "成年早期"
+      ],
+      "ratio_stages": [
+        "幼儿期",
+        "学前期",
+        "学龄期",
+        "青春期（未成年段）"
+      ],
+      "structural_zero_stages": [
+        "青春期（成年段）",
         "成年早期"
       ],
       "age_ranges": [
@@ -1271,6 +2101,10 @@
         ],
         [
           15.0,
+          18.0
+        ],
+        [
+          18.0,
           21.0
         ],
         [
@@ -1280,31 +2114,65 @@
       ],
       "stage_shift_years": 3.0,
       "openness": [
-        0.9648666666666668,
-        0.8509201388888895,
-        0.5799941314553986,
-        0.335140981735159,
-        0.322
+        0.9716666666666669,
+        0.8453298611111116,
+        0.5763362676056333,
+        0.3448402777777761,
+        0.3088682432432438,
+        0.1767825520833336
       ],
       "p2_decreasing": true,
       "p3_weaker_below_half": true,
+      "unstable": false,
+      "diagnostics": {
+        "gain_threshold": 1.0,
+        "clamp_limit": 0.01,
+        "constant": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.12048192771084339,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        },
+        "staged": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.1184738955823293,
+          "max_effective_gain": 0.575,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        }
+      },
       "failure_notes": []
     },
     {
       "shift": 3.0,
       "scale": 1.3,
       "ratios": [
-        24.30128622111509,
-        51.8396717530527,
-        2.534353240686107,
-        0.2528912171411215,
-        0.0
+        1.2918518563673296,
+        1.147317090227756,
+        1.07357185224467,
+        0.906690066143784
       ],
       "stages": [
         "幼儿期",
         "学前期",
         "学龄期",
-        "青春期",
+        "青春期（未成年段）",
+        "青春期（成年段）",
+        "成年早期"
+      ],
+      "ratio_stages": [
+        "幼儿期",
+        "学前期",
+        "学龄期",
+        "青春期（未成年段）"
+      ],
+      "structural_zero_stages": [
+        "青春期（成年段）",
         "成年早期"
       ],
       "age_ranges": [
@@ -1322,6 +2190,10 @@
         ],
         [
           15.0,
+          18.0
+        ],
+        [
+          18.0,
           21.0
         ],
         [
@@ -1331,277 +2203,468 @@
       ],
       "stage_shift_years": 3.0,
       "openness": [
-        0.99,
-        0.9572337962962969,
-        0.6556455399061027,
-        0.37885502283104927,
-        0.36399999999999993
+        1.0,
+        0.9520254629629635,
+        0.6515105633802811,
+        0.3898194444444428,
+        0.349155405405406,
+        0.1998411458333337
       ],
-      "p2_decreasing": false,
+      "p2_decreasing": true,
       "p3_weaker_below_half": true,
-      "failure_notes": [
-        "P2: ratios not monotonically decreasing"
-      ]
+      "unstable": false,
+      "diagnostics": {
+        "gain_threshold": 1.0,
+        "clamp_limit": 0.01,
+        "constant": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.12048192771084339,
+          "max_effective_gain": 0.5,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        },
+        "staged": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.14658634538152612,
+          "max_effective_gain": 0.65,
+          "unstable_fraction": 0.0,
+          "gain_unstable": false,
+          "clamping_unstable": false,
+          "stable": true
+        }
+      },
+      "failure_notes": []
     }
   ],
-  "p2_failures": [
-    {
-      "shift": 0.0,
-      "scale": 1.15,
-      "ratios": [
-        2.7990302621875833,
-        4.358271030292717,
-        0.07683433752453754,
-        0.00875843201101721
-      ]
-    },
-    {
-      "shift": 2.0,
-      "scale": 1.3,
-      "ratios": [
-        10.696524400774296,
-        40.21164238167523,
-        3.4569503451912085,
-        0.19296235301803222,
-        0.0
-      ]
-    },
-    {
-      "shift": 3.0,
-      "scale": 1.3,
-      "ratios": [
-        24.30128622111509,
-        51.8396717530527,
-        2.534353240686107,
-        0.2528912171411215,
-        0.0
-      ]
-    }
-  ],
+  "p2_failures": [],
   "p3_failures": [],
+  "p2_unstable": [],
+  "p3_unstable": [],
   "p4": [
     {
       "shift": -3.0,
       "scale": 0.7,
+      "arm": "staged",
+      "applicability": "staged susceptibility arm only; strengths >= 4 are boundary-clamping stress tests, not a credible dose-response range",
+      "boundary_test_strengths": [
+        4.0,
+        8.0,
+        16.0
+      ],
+      "best_snr_scope": "clean (unclamped) points only",
       "monotone": true,
       "clean_upper_bound": 8.0,
-      "best_snr": 4.9600068697537205,
-      "first_clamped_strength": null,
+      "best_snr": 5.1627455616118585,
+      "first_clamped_strength": 16.0,
       "passed": true
     },
     {
       "shift": -3.0,
       "scale": 0.85,
+      "arm": "staged",
+      "applicability": "staged susceptibility arm only; strengths >= 4 are boundary-clamping stress tests, not a credible dose-response range",
+      "boundary_test_strengths": [
+        4.0,
+        8.0,
+        16.0
+      ],
+      "best_snr_scope": "clean (unclamped) points only",
       "monotone": true,
       "clean_upper_bound": 8.0,
-      "best_snr": 4.886105861170105,
-      "first_clamped_strength": null,
+      "best_snr": 5.082638089559736,
+      "first_clamped_strength": 16.0,
       "passed": true
     },
     {
       "shift": -3.0,
       "scale": 1.0,
+      "arm": "staged",
+      "applicability": "staged susceptibility arm only; strengths >= 4 are boundary-clamping stress tests, not a credible dose-response range",
+      "boundary_test_strengths": [
+        4.0,
+        8.0,
+        16.0
+      ],
+      "best_snr_scope": "clean (unclamped) points only",
       "monotone": true,
       "clean_upper_bound": 4.0,
-      "best_snr": 4.822919729190312,
+      "best_snr": 5.014708407455087,
       "first_clamped_strength": 8.0,
       "passed": true
     },
     {
       "shift": -3.0,
       "scale": 1.15,
+      "arm": "staged",
+      "applicability": "staged susceptibility arm only; strengths >= 4 are boundary-clamping stress tests, not a credible dose-response range",
+      "boundary_test_strengths": [
+        4.0,
+        8.0,
+        16.0
+      ],
+      "best_snr_scope": "clean (unclamped) points only",
       "monotone": true,
       "clean_upper_bound": 4.0,
-      "best_snr": 4.768273116756845,
+      "best_snr": 4.956226738890404,
       "first_clamped_strength": 8.0,
       "passed": true
     },
     {
       "shift": -3.0,
       "scale": 1.3,
+      "arm": "staged",
+      "applicability": "staged susceptibility arm only; strengths >= 4 are boundary-clamping stress tests, not a credible dose-response range",
+      "boundary_test_strengths": [
+        4.0,
+        8.0,
+        16.0
+      ],
+      "best_snr_scope": "clean (unclamped) points only",
       "monotone": true,
       "clean_upper_bound": 4.0,
-      "best_snr": 4.720516529361403,
+      "best_snr": 4.9052261496058085,
       "first_clamped_strength": 8.0,
       "passed": true
     },
     {
       "shift": -2.0,
       "scale": 0.7,
+      "arm": "staged",
+      "applicability": "staged susceptibility arm only; strengths >= 4 are boundary-clamping stress tests, not a credible dose-response range",
+      "boundary_test_strengths": [
+        4.0,
+        8.0,
+        16.0
+      ],
+      "best_snr_scope": "clean (unclamped) points only",
       "monotone": true,
       "clean_upper_bound": 8.0,
-      "best_snr": 4.871646683726842,
-      "first_clamped_strength": null,
+      "best_snr": 5.082782228796266,
+      "first_clamped_strength": 16.0,
       "passed": true
     },
     {
       "shift": -2.0,
       "scale": 0.85,
+      "arm": "staged",
+      "applicability": "staged susceptibility arm only; strengths >= 4 are boundary-clamping stress tests, not a credible dose-response range",
+      "boundary_test_strengths": [
+        4.0,
+        8.0,
+        16.0
+      ],
+      "best_snr_scope": "clean (unclamped) points only",
       "monotone": true,
       "clean_upper_bound": 8.0,
-      "best_snr": 4.796247080647283,
-      "first_clamped_strength": null,
+      "best_snr": 5.000275048215918,
+      "first_clamped_strength": 16.0,
       "passed": true
     },
     {
       "shift": -2.0,
       "scale": 1.0,
+      "arm": "staged",
+      "applicability": "staged susceptibility arm only; strengths >= 4 are boundary-clamping stress tests, not a credible dose-response range",
+      "boundary_test_strengths": [
+        4.0,
+        8.0,
+        16.0
+      ],
+      "best_snr_scope": "clean (unclamped) points only",
       "monotone": true,
       "clean_upper_bound": 4.0,
-      "best_snr": 4.733197347211282,
+      "best_snr": 4.931652758704775,
       "first_clamped_strength": 8.0,
       "passed": true
     },
     {
       "shift": -2.0,
       "scale": 1.15,
+      "arm": "staged",
+      "applicability": "staged susceptibility arm only; strengths >= 4 are boundary-clamping stress tests, not a credible dose-response range",
+      "boundary_test_strengths": [
+        4.0,
+        8.0,
+        16.0
+      ],
+      "best_snr_scope": "clean (unclamped) points only",
       "monotone": true,
       "clean_upper_bound": 4.0,
-      "best_snr": 4.679650413064389,
+      "best_snr": 4.873505885730604,
       "first_clamped_strength": 8.0,
       "passed": true
     },
     {
       "shift": -2.0,
       "scale": 1.3,
+      "arm": "staged",
+      "applicability": "staged susceptibility arm only; strengths >= 4 are boundary-clamping stress tests, not a credible dose-response range",
+      "boundary_test_strengths": [
+        4.0,
+        8.0,
+        16.0
+      ],
+      "best_snr_scope": "clean (unclamped) points only",
       "monotone": true,
       "clean_upper_bound": 4.0,
-      "best_snr": 4.633564175607689,
+      "best_snr": 4.82348117303216,
       "first_clamped_strength": 8.0,
       "passed": true
     },
     {
       "shift": 0.0,
       "scale": 0.7,
+      "arm": "staged",
+      "applicability": "staged susceptibility arm only; strengths >= 4 are boundary-clamping stress tests, not a credible dose-response range",
+      "boundary_test_strengths": [
+        4.0,
+        8.0,
+        16.0
+      ],
+      "best_snr_scope": "clean (unclamped) points only",
       "monotone": true,
       "clean_upper_bound": 4.0,
-      "best_snr": 4.725270976629599,
+      "best_snr": 4.923689669329723,
       "first_clamped_strength": 8.0,
       "passed": true
     },
     {
       "shift": 0.0,
       "scale": 0.85,
+      "arm": "staged",
+      "applicability": "staged susceptibility arm only; strengths >= 4 are boundary-clamping stress tests, not a credible dose-response range",
+      "boundary_test_strengths": [
+        4.0,
+        8.0,
+        16.0
+      ],
+      "best_snr_scope": "clean (unclamped) points only",
       "monotone": true,
       "clean_upper_bound": 4.0,
-      "best_snr": 4.660664196194647,
+      "best_snr": 4.852237801062445,
       "first_clamped_strength": 8.0,
       "passed": true
     },
     {
       "shift": 0.0,
       "scale": 1.0,
+      "arm": "staged",
+      "applicability": "staged susceptibility arm only; strengths >= 4 are boundary-clamping stress tests, not a credible dose-response range",
+      "boundary_test_strengths": [
+        4.0,
+        8.0,
+        16.0
+      ],
+      "best_snr_scope": "clean (unclamped) points only",
       "monotone": true,
       "clean_upper_bound": 4.0,
-      "best_snr": 4.60656713878319,
+      "best_snr": 4.7926386873611335,
       "first_clamped_strength": 8.0,
       "passed": true
     },
     {
       "shift": 0.0,
       "scale": 1.15,
+      "arm": "staged",
+      "applicability": "staged susceptibility arm only; strengths >= 4 are boundary-clamping stress tests, not a credible dose-response range",
+      "boundary_test_strengths": [
+        4.0,
+        8.0,
+        16.0
+      ],
+      "best_snr_scope": "clean (unclamped) points only",
       "monotone": true,
       "clean_upper_bound": 2.0,
-      "best_snr": 4.560596254360622,
+      "best_snr": 4.742078898972131,
       "first_clamped_strength": 4.0,
       "passed": true
     },
     {
       "shift": 0.0,
       "scale": 1.3,
+      "arm": "staged",
+      "applicability": "staged susceptibility arm only; strengths >= 4 are boundary-clamping stress tests, not a credible dose-response range",
+      "boundary_test_strengths": [
+        4.0,
+        8.0,
+        16.0
+      ],
+      "best_snr_scope": "clean (unclamped) points only",
       "monotone": true,
       "clean_upper_bound": 2.0,
-      "best_snr": 4.521058249644537,
+      "best_snr": 4.698608879755349,
       "first_clamped_strength": 4.0,
       "passed": true
     },
     {
       "shift": 2.0,
       "scale": 0.7,
+      "arm": "staged",
+      "applicability": "staged susceptibility arm only; strengths >= 4 are boundary-clamping stress tests, not a credible dose-response range",
+      "boundary_test_strengths": [
+        4.0,
+        8.0,
+        16.0
+      ],
+      "best_snr_scope": "clean (unclamped) points only",
       "monotone": true,
       "clean_upper_bound": 4.0,
-      "best_snr": 4.68324560671863,
+      "best_snr": 4.8745464541919725,
       "first_clamped_strength": 8.0,
       "passed": true
     },
     {
       "shift": 2.0,
       "scale": 0.85,
+      "arm": "staged",
+      "applicability": "staged susceptibility arm only; strengths >= 4 are boundary-clamping stress tests, not a credible dose-response range",
+      "boundary_test_strengths": [
+        4.0,
+        8.0,
+        16.0
+      ],
+      "best_snr_scope": "clean (unclamped) points only",
       "monotone": true,
       "clean_upper_bound": 4.0,
-      "best_snr": 4.620538585820589,
+      "best_snr": 4.804848333705742,
       "first_clamped_strength": 8.0,
       "passed": true
     },
     {
       "shift": 2.0,
       "scale": 1.0,
+      "arm": "staged",
+      "applicability": "staged susceptibility arm only; strengths >= 4 are boundary-clamping stress tests, not a credible dose-response range",
+      "boundary_test_strengths": [
+        4.0,
+        8.0,
+        16.0
+      ],
+      "best_snr_scope": "clean (unclamped) points only",
       "monotone": true,
       "clean_upper_bound": 4.0,
-      "best_snr": 4.568646719392179,
+      "best_snr": 4.747382677218074,
       "first_clamped_strength": 8.0,
       "passed": true
     },
     {
       "shift": 2.0,
       "scale": 1.15,
+      "arm": "staged",
+      "applicability": "staged susceptibility arm only; strengths >= 4 are boundary-clamping stress tests, not a credible dose-response range",
+      "boundary_test_strengths": [
+        4.0,
+        8.0,
+        16.0
+      ],
+      "best_snr_scope": "clean (unclamped) points only",
       "monotone": true,
       "clean_upper_bound": 2.0,
-      "best_snr": 4.524927410556001,
+      "best_snr": 4.699049554311109,
       "first_clamped_strength": 4.0,
       "passed": true
     },
     {
       "shift": 2.0,
       "scale": 1.3,
+      "arm": "staged",
+      "applicability": "staged susceptibility arm only; strengths >= 4 are boundary-clamping stress tests, not a credible dose-response range",
+      "boundary_test_strengths": [
+        4.0,
+        8.0,
+        16.0
+      ],
+      "best_snr_scope": "clean (unclamped) points only",
       "monotone": true,
       "clean_upper_bound": 2.0,
-      "best_snr": 4.505111349389026,
+      "best_snr": 4.675568415876101,
       "first_clamped_strength": 4.0,
       "passed": true
     },
     {
       "shift": 3.0,
       "scale": 0.7,
+      "arm": "staged",
+      "applicability": "staged susceptibility arm only; strengths >= 4 are boundary-clamping stress tests, not a credible dose-response range",
+      "boundary_test_strengths": [
+        4.0,
+        8.0,
+        16.0
+      ],
+      "best_snr_scope": "clean (unclamped) points only",
       "monotone": true,
       "clean_upper_bound": 4.0,
-      "best_snr": 4.698544096165921,
+      "best_snr": 4.8893063196433015,
       "first_clamped_strength": 8.0,
       "passed": true
     },
     {
       "shift": 3.0,
       "scale": 0.85,
+      "arm": "staged",
+      "applicability": "staged susceptibility arm only; strengths >= 4 are boundary-clamping stress tests, not a credible dose-response range",
+      "boundary_test_strengths": [
+        4.0,
+        8.0,
+        16.0
+      ],
+      "best_snr_scope": "clean (unclamped) points only",
       "monotone": true,
       "clean_upper_bound": 4.0,
-      "best_snr": 4.628475253618176,
+      "best_snr": 4.812941379929474,
       "first_clamped_strength": 8.0,
       "passed": true
     },
     {
       "shift": 3.0,
       "scale": 1.0,
+      "arm": "staged",
+      "applicability": "staged susceptibility arm only; strengths >= 4 are boundary-clamping stress tests, not a credible dose-response range",
+      "boundary_test_strengths": [
+        4.0,
+        8.0,
+        16.0
+      ],
+      "best_snr_scope": "clean (unclamped) points only",
       "monotone": true,
       "clean_upper_bound": 2.0,
-      "best_snr": 4.5714121011012905,
+      "best_snr": 4.750765641628151,
       "first_clamped_strength": 4.0,
       "passed": true
     },
     {
       "shift": 3.0,
       "scale": 1.15,
+      "arm": "staged",
+      "applicability": "staged susceptibility arm only; strengths >= 4 are boundary-clamping stress tests, not a credible dose-response range",
+      "boundary_test_strengths": [
+        4.0,
+        8.0,
+        16.0
+      ],
+      "best_snr_scope": "clean (unclamped) points only",
       "monotone": true,
       "clean_upper_bound": 2.0,
-      "best_snr": 4.529051714925776,
+      "best_snr": 4.7034667511165456,
       "first_clamped_strength": 4.0,
       "passed": true
     },
     {
       "shift": 3.0,
       "scale": 1.3,
+      "arm": "staged",
+      "applicability": "staged susceptibility arm only; strengths >= 4 are boundary-clamping stress tests, not a credible dose-response range",
+      "boundary_test_strengths": [
+        4.0,
+        8.0,
+        16.0
+      ],
+      "best_snr_scope": "clean (unclamped) points only",
       "monotone": true,
       "clean_upper_bound": 2.0,
-      "best_snr": 4.510931622701165,
+      "best_snr": 4.683319385016938,
       "first_clamped_strength": 4.0,
       "passed": true
     }
@@ -1611,1041 +2674,2830 @@
       "shift": -3.0,
       "scale": 0.7,
       "strength": 1.0,
-      "childhood_snr": 4.779715014757597,
-      "adulthood_snr": 3.366549176352016,
-      "adulthood_mean_deviation": 0.004389377160561454,
-      "adulthood_paired_noise": 0.0013038208951154462,
-      "decay_ratio": 0.05896823478788283,
+      "childhood_snr": 4.952543599500472,
+      "adulthood_snr": 3.57806253993152,
+      "adulthood_mean_deviation": 0.004113484157475023,
+      "adulthood_paired_noise": 0.0011496400947630587,
+      "decay_ratio": 0.054821511828515926,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.030120481927710843,
+        "max_effective_gain": 0.196,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": -3.0,
       "scale": 0.7,
       "strength": 2.0,
-      "childhood_snr": 4.5415986922886145,
-      "adulthood_snr": 3.0768643649714615,
-      "adulthood_mean_deviation": 0.00551911046811031,
-      "adulthood_paired_noise": 0.001793745129275954,
-      "decay_ratio": 0.061215698023715466,
+      "childhood_snr": 4.704378707000529,
+      "adulthood_snr": 3.170820554806707,
+      "adulthood_mean_deviation": 0.0051598503944442105,
+      "adulthood_paired_noise": 0.0016272918335357373,
+      "decay_ratio": 0.05678746625261925,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.09036144578313253,
+        "max_effective_gain": 0.392,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": -3.0,
       "scale": 0.7,
       "strength": 4.0,
-      "childhood_snr": 4.3439382883907935,
-      "adulthood_snr": 2.9858105100883736,
-      "adulthood_mean_deviation": 0.00643766756062482,
-      "adulthood_paired_noise": 0.002156087112317881,
-      "decay_ratio": 0.06372893294501779,
+      "childhood_snr": 4.499580429729335,
+      "adulthood_snr": 2.9595402259104344,
+      "adulthood_mean_deviation": 0.0060247985556342734,
+      "adulthood_paired_noise": 0.0020357211241421405,
+      "decay_ratio": 0.05919447336579389,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.20281124497991967,
+        "max_effective_gain": 0.784,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": -3.0,
       "scale": 0.85,
       "strength": 1.0,
-      "childhood_snr": 4.70946962086113,
-      "adulthood_snr": 3.2734032390525343,
-      "adulthood_mean_deviation": 0.004726000191007673,
-      "adulthood_paired_noise": 0.0014437574126600987,
-      "decay_ratio": 0.05960042215371284,
+      "childhood_snr": 4.87902404340547,
+      "adulthood_snr": 3.4545781749022346,
+      "adulthood_mean_deviation": 0.004427133047666632,
+      "adulthood_paired_noise": 0.001281526375587642,
+      "decay_ratio": 0.05538971851967913,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.0321285140562249,
+        "max_effective_gain": 0.23800000000000002,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": -3.0,
       "scale": 0.85,
       "strength": 2.0,
-      "childhood_snr": 4.482373554412517,
-      "adulthood_snr": 3.0260378680887277,
-      "adulthood_mean_deviation": 0.005797746105065666,
-      "adulthood_paired_noise": 0.0019159529251785517,
-      "decay_ratio": 0.06188205956711105,
+      "childhood_snr": 4.643027176028355,
+      "adulthood_snr": 3.0841209531815195,
+      "adulthood_mean_deviation": 0.0054163141304364336,
+      "adulthood_paired_noise": 0.0017561938110271158,
+      "decay_ratio": 0.057366973874859506,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.10240963855421686,
+        "max_effective_gain": 0.47600000000000003,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": -3.0,
       "scale": 0.85,
       "strength": 4.0,
-      "childhood_snr": 4.291576562943947,
-      "adulthood_snr": 3.0055094257655584,
-      "adulthood_mean_deviation": 0.006648773261001953,
-      "adulthood_paired_noise": 0.002212195112084331,
-      "decay_ratio": 0.06439801526295037,
+      "childhood_snr": 4.444576319343414,
+      "adulthood_snr": 2.956356118410475,
+      "adulthood_mean_deviation": 0.006244718634566236,
+      "adulthood_paired_noise": 0.0021123025726426333,
+      "decay_ratio": 0.06003397196762097,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.26907630522088355,
+        "max_effective_gain": 0.9520000000000001,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": -3.0,
       "scale": 1.0,
       "strength": 1.0,
-      "childhood_snr": 4.652514627760424,
-      "adulthood_snr": 3.2012041121950854,
-      "adulthood_mean_deviation": 0.004996493873712411,
-      "adulthood_paired_noise": 0.001560817023406322,
-      "decay_ratio": 0.060122376597796116,
+      "childhood_snr": 4.819621262664745,
+      "adulthood_snr": 3.355283679078816,
+      "adulthood_mean_deviation": 0.004678050226419759,
+      "adulthood_paired_noise": 0.0013942338931246807,
+      "decay_ratio": 0.05584809718871661,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.04417670682730923,
+        "max_effective_gain": 0.28,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": -3.0,
       "scale": 1.0,
       "strength": 2.0,
-      "childhood_snr": 4.4354250171491065,
-      "adulthood_snr": 2.9979979808110215,
-      "adulthood_mean_deviation": 0.006018670660167972,
-      "adulthood_paired_noise": 0.0020075632801259576,
-      "decay_ratio": 0.06246960654658807,
+      "childhood_snr": 4.594425647973258,
+      "adulthood_snr": 3.0265237256381545,
+      "adulthood_mean_deviation": 0.005621336278753085,
+      "adulthood_paired_noise": 0.001857357413435708,
+      "decay_ratio": 0.057901107118577454,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.12248995983935744,
+        "max_effective_gain": 0.56,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": -3.0,
       "scale": 1.0,
       "strength": 4.0,
-      "childhood_snr": 4.243456474874164,
-      "adulthood_snr": 3.0333301828593604,
-      "adulthood_mean_deviation": 0.006801454036666613,
-      "adulthood_paired_noise": 0.0022422399233357577,
-      "decay_ratio": 0.06485341698872159,
+      "childhood_snr": 4.392355070739033,
+      "adulthood_snr": 2.974318884904811,
+      "adulthood_mean_deviation": 0.006417570833474182,
+      "adulthood_paired_noise": 0.002157660655030796,
+      "decay_ratio": 0.060739002436599084,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.3333333333333333,
+        "max_effective_gain": 1.12,
+        "unstable_fraction": 0.6130952380952381,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": -3.0,
       "scale": 1.15,
       "strength": 1.0,
-      "childhood_snr": 4.6052117468261775,
-      "adulthood_snr": 3.144798230540145,
-      "adulthood_mean_deviation": 0.005219818602950403,
-      "adulthood_paired_noise": 0.0016598262337656736,
-      "decay_ratio": 0.06057125071622191,
+      "childhood_snr": 4.770407350424958,
+      "adulthood_snr": 3.274451927323785,
+      "adulthood_mean_deviation": 0.0048843618932604095,
+      "adulthood_paired_noise": 0.0014916578412719,
+      "decay_ratio": 0.05623559359265406,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.05823293172690763,
+        "max_effective_gain": 0.322,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": -3.0,
       "scale": 1.15,
       "strength": 2.0,
-      "childhood_snr": 4.396710602929018,
-      "adulthood_snr": 2.9853612408869448,
-      "adulthood_mean_deviation": 0.006199511848761126,
-      "adulthood_paired_noise": 0.002076637079578103,
-      "decay_ratio": 0.06299238551428277,
+      "childhood_snr": 4.554331441182915,
+      "adulthood_snr": 2.9896342610820863,
+      "adulthood_mean_deviation": 0.005792057692005693,
+      "adulthood_paired_noise": 0.001937380022501241,
+      "decay_ratio": 0.05840701620321971,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.1606425702811245,
+        "max_effective_gain": 0.644,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": -3.0,
       "scale": 1.15,
       "strength": 4.0,
-      "childhood_snr": 4.191727519243557,
-      "adulthood_snr": 3.061532940559506,
-      "adulthood_mean_deviation": 0.006911618096283347,
-      "adulthood_paired_noise": 0.0022575677709416463,
-      "decay_ratio": 0.06513175429545165,
+      "childhood_snr": 4.336707643743447,
+      "adulthood_snr": 3.0042768572938834,
+      "adulthood_mean_deviation": 0.006553547938051528,
+      "adulthood_paired_noise": 0.0021814061251181315,
+      "decay_ratio": 0.06130007770266117,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.39357429718875503,
+        "max_effective_gain": 1.288,
+        "unstable_fraction": 0.6904761904761905,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": -3.0,
       "scale": 1.3,
       "strength": 1.0,
-      "childhood_snr": 4.5651415922599226,
-      "adulthood_snr": 3.100697285187523,
-      "adulthood_mean_deviation": 0.005408407897928838,
-      "adulthood_paired_noise": 0.0017442553724175461,
-      "decay_ratio": 0.06097017014747598,
+      "childhood_snr": 4.728796673374341,
+      "adulthood_snr": 3.208238934834748,
+      "adulthood_mean_deviation": 0.005058045335574214,
+      "adulthood_paired_noise": 0.0015765799986573465,
+      "decay_ratio": 0.05657714703169482,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.08433734939759036,
+        "max_effective_gain": 0.36400000000000005,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": -3.0,
       "scale": 1.3,
       "strength": 2.0,
-      "childhood_snr": 4.3636795337074155,
-      "adulthood_snr": 2.9831846135784152,
-      "adulthood_mean_deviation": 0.0063504389560630845,
-      "adulthood_paired_noise": 0.002128744874574005,
-      "decay_ratio": 0.06345426509054933,
+      "childhood_snr": 4.5200867190184955,
+      "adulthood_snr": 2.9677707389387487,
+      "adulthood_mean_deviation": 0.005938146675934572,
+      "adulthood_paired_noise": 0.0020008778299559645,
+      "decay_ratio": 0.058888182492922464,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.18473895582329317,
+        "max_effective_gain": 0.7280000000000001,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": -3.0,
       "scale": 1.3,
       "strength": 4.0,
-      "childhood_snr": 4.126915876070315,
-      "adulthood_snr": 3.0855668402540943,
-      "adulthood_mean_deviation": 0.006990990975971442,
-      "adulthood_paired_noise": 0.0022657071902534897,
-      "decay_ratio": 0.0652771587645566,
+      "childhood_snr": 4.26954371839607,
+      "adulthood_snr": 3.040296019820602,
+      "adulthood_mean_deviation": 0.006658986527093377,
+      "adulthood_paired_noise": 0.002190242819673297,
+      "decay_ratio": 0.06171676870118199,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.46987951807228917,
+        "max_effective_gain": 1.4560000000000002,
+        "unstable_fraction": 0.75,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": -2.0,
       "scale": 0.7,
       "strength": 1.0,
-      "childhood_snr": 4.684532054633478,
-      "adulthood_snr": 3.3708326280090106,
-      "adulthood_mean_deviation": 0.004414994122543453,
-      "adulthood_paired_noise": 0.0013097636725888638,
-      "decay_ratio": 0.057609849110180245,
+      "childhood_snr": 4.8634446711678505,
+      "adulthood_snr": 3.5837339626321745,
+      "adulthood_mean_deviation": 0.004137165779092656,
+      "adulthood_paired_noise": 0.0011544288226277817,
+      "decay_ratio": 0.053573282302392736,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.0321285140562249,
+        "max_effective_gain": 0.27299999999999996,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": -2.0,
       "scale": 0.7,
       "strength": 2.0,
-      "childhood_snr": 4.468228123079565,
-      "adulthood_snr": 3.0772826708379433,
-      "adulthood_mean_deviation": 0.005522030955313136,
-      "adulthood_paired_noise": 0.0017944503466135883,
-      "decay_ratio": 0.060167907039693914,
+      "childhood_snr": 4.633103199826496,
+      "adulthood_snr": 3.171219357176476,
+      "adulthood_mean_deviation": 0.00516263627318353,
+      "adulthood_paired_noise": 0.0016279656787224362,
+      "decay_ratio": 0.05583079902829166,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.09437751004016065,
+        "max_effective_gain": 0.5459999999999999,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": -2.0,
       "scale": 0.7,
       "strength": 4.0,
-      "childhood_snr": 4.295164455038408,
-      "adulthood_snr": 2.985816861777605,
-      "adulthood_mean_deviation": 0.006437685077574034,
-      "adulthood_paired_noise": 0.002156088392421148,
-      "decay_ratio": 0.0630872915814792,
+      "childhood_snr": 4.450481559026937,
+      "adulthood_snr": 2.9595456918075755,
+      "adulthood_mean_deviation": 0.006024817739412891,
+      "adulthood_paired_noise": 0.002035723846430351,
+      "decay_ratio": 0.058607899429224924,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.22891566265060237,
+        "max_effective_gain": 1.0919999999999999,
+        "unstable_fraction": 0.023809523809523808,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": -2.0,
       "scale": 0.85,
       "strength": 1.0,
-      "childhood_snr": 4.618988364959144,
-      "adulthood_snr": 3.275776754111865,
-      "adulthood_mean_deviation": 0.004742361514900696,
-      "adulthood_paired_noise": 0.0014477059552205213,
-      "decay_ratio": 0.05829442962731621,
+      "childhood_snr": 4.793401010884929,
+      "adulthood_snr": 3.457593885890083,
+      "adulthood_mean_deviation": 0.004442320290268966,
+      "adulthood_paired_noise": 0.001284801060181591,
+      "decay_ratio": 0.054192065658209256,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.040160642570281124,
+        "max_effective_gain": 0.3315,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": -2.0,
       "scale": 0.85,
       "strength": 2.0,
-      "childhood_snr": 4.416578680262849,
-      "adulthood_snr": 3.0262242309027148,
-      "adulthood_mean_deviation": 0.005798826521754657,
-      "adulthood_paired_noise": 0.0019161919538344594,
-      "decay_ratio": 0.060955107332161446,
+      "childhood_snr": 4.578446602020102,
+      "adulthood_snr": 3.084278430422231,
+      "adulthood_mean_deviation": 0.0054173669764570505,
+      "adulthood_paired_noise": 0.001756445502138218,
+      "decay_ratio": 0.056521534179158,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.11847389558232933,
+        "max_effective_gain": 0.663,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": -2.0,
       "scale": 0.85,
       "strength": 4.0,
-      "childhood_snr": 4.245840892932049,
-      "adulthood_snr": 3.005510012472552,
-      "adulthood_mean_deviation": 0.006648774490711128,
-      "adulthood_paired_noise": 0.002212195089392286,
-      "decay_ratio": 0.0638490924028721,
+      "childhood_snr": 4.398445015756224,
+      "adulthood_snr": 2.956356677763142,
+      "adulthood_mean_deviation": 0.006244720097987072,
+      "adulthood_paired_noise": 0.0021123026679960664,
+      "decay_ratio": 0.05952993044178301,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.2991967871485944,
+        "max_effective_gain": 1.326,
+        "unstable_fraction": 0.08928571428571429,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": -2.0,
       "scale": 1.0,
       "strength": 1.0,
-      "childhood_snr": 4.566966309181995,
-      "adulthood_snr": 3.202600808831839,
-      "adulthood_mean_deviation": 0.005006839530078346,
-      "adulthood_paired_noise": 0.0015633667225309325,
-      "decay_ratio": 0.05888521003396698,
+      "childhood_snr": 4.737953046534167,
+      "adulthood_snr": 3.356947308279771,
+      "adulthood_mean_deviation": 0.004687707467853295,
+      "adulthood_paired_noise": 0.0013964197341707627,
+      "decay_ratio": 0.054715360250803424,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.05823293172690763,
+        "max_effective_gain": 0.39,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": -2.0,
       "scale": 1.0,
       "strength": 2.0,
-      "childhood_snr": 4.375852328459446,
-      "adulthood_snr": 2.998079980496915,
-      "adulthood_mean_deviation": 0.0060190517631091445,
-      "adulthood_paired_noise": 0.002007635487466722,
-      "decay_ratio": 0.06164190395490622,
+      "childhood_snr": 4.5354187877713095,
+      "adulthood_snr": 3.0265898693190176,
+      "adulthood_mean_deviation": 0.0056217171263159265,
+      "adulthood_paired_noise": 0.001857442656272689,
+      "decay_ratio": 0.05714641727326283,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.14658634538152612,
+        "max_effective_gain": 0.78,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": -2.0,
       "scale": 1.0,
       "strength": 4.0,
-      "childhood_snr": 4.195884208613057,
-      "adulthood_snr": 3.033330229646608,
-      "adulthood_mean_deviation": 0.0068014541283136064,
-      "adulthood_paired_noise": 0.002242239918963916,
-      "decay_ratio": 0.06437417731012302,
+      "childhood_snr": 4.344746993629388,
+      "adulthood_snr": 2.9743189275861273,
+      "adulthood_mean_deviation": 0.0064175709327773936,
+      "adulthood_paired_noise": 0.0021576606574553563,
+      "decay_ratio": 0.060296606923478775,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.3815261044176707,
+        "max_effective_gain": 1.56,
+        "unstable_fraction": 0.7559523809523809,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": -2.0,
       "scale": 1.15,
       "strength": 1.0,
-      "childhood_snr": 4.524472329597577,
-      "adulthood_snr": 3.1456611788747355,
-      "adulthood_mean_deviation": 0.005226304517643561,
-      "adulthood_paired_noise": 0.0016614327546595825,
-      "decay_ratio": 0.059407089344242825,
+      "childhood_snr": 4.692764563939641,
+      "adulthood_snr": 3.2753995368484063,
+      "adulthood_mean_deviation": 0.004890459191600832,
+      "adulthood_paired_noise": 0.0014930878314486295,
+      "decay_ratio": 0.05517104515627059,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.07028112449799197,
+        "max_effective_gain": 0.44849999999999995,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": -2.0,
       "scale": 1.15,
       "strength": 2.0,
-      "childhood_snr": 4.34212123846226,
-      "adulthood_snr": 2.9853951200494264,
-      "adulthood_mean_deviation": 0.006199638920925203,
-      "adulthood_paired_noise": 0.0020766560778804253,
-      "decay_ratio": 0.062245724712847804,
+      "childhood_snr": 4.499845923360438,
+      "adulthood_snr": 2.9896617129061243,
+      "adulthood_mean_deviation": 0.005792188495830378,
+      "adulthood_paired_noise": 0.0019374059850403727,
+      "decay_ratio": 0.05772592862162215,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.18273092369477908,
+        "max_effective_gain": 0.8969999999999999,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": -2.0,
       "scale": 1.15,
       "strength": 4.0,
-      "childhood_snr": 4.133631365237773,
-      "adulthood_snr": 3.0615329496654433,
-      "adulthood_mean_deviation": 0.006911618115756719,
-      "adulthood_paired_noise": 0.0022575677705876083,
-      "decay_ratio": 0.06470699213096429,
+      "childhood_snr": 4.2787994641870535,
+      "adulthood_snr": 3.0042768626281413,
+      "adulthood_mean_deviation": 0.0065535479540159616,
+      "adulthood_paired_noise": 0.002181406126558828,
+      "decay_ratio": 0.060905977733491753,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.4578313253012048,
+        "max_effective_gain": 1.7939999999999998,
+        "unstable_fraction": 0.8333333333333334,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": -2.0,
       "scale": 1.3,
       "strength": 1.0,
-      "childhood_snr": 4.488934417198957,
-      "adulthood_snr": 3.101251059364793,
-      "adulthood_mean_deviation": 0.005412438837039886,
-      "adulthood_paired_noise": 0.0017452436882515654,
-      "decay_ratio": 0.059877259210208214,
+      "childhood_snr": 4.655048261772177,
+      "adulthood_snr": 3.208796531146172,
+      "adulthood_mean_deviation": 0.005061866629972544,
+      "adulthood_paired_noise": 0.0015774969153823104,
+      "decay_ratio": 0.05557874880405792,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.09036144578313253,
+        "max_effective_gain": 0.507,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": -2.0,
       "scale": 1.3,
       "strength": 2.0,
-      "childhood_snr": 4.31293831271836,
-      "adulthood_snr": 2.9831974377211514,
-      "adulthood_mean_deviation": 0.006350478626219758,
-      "adulthood_paired_noise": 0.0021287490214093423,
-      "decay_ratio": 0.06277437352865553,
+      "childhood_snr": 4.469146821061807,
+      "adulthood_snr": 2.967781459089679,
+      "adulthood_mean_deviation": 0.005938188971272365,
+      "adulthood_paired_noise": 0.00200088485393187,
+      "decay_ratio": 0.058267310895807174,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.20883534136546186,
+        "max_effective_gain": 1.014,
+        "unstable_fraction": 0.005952380952380952,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": -2.0,
       "scale": 1.3,
       "strength": 4.0,
-      "childhood_snr": 4.023451428118656,
-      "adulthood_snr": 3.0855668432610726,
-      "adulthood_mean_deviation": 0.006990990982202842,
-      "adulthood_paired_noise": 0.002265707190065021,
-      "decay_ratio": 0.06489613519602225,
+      "childhood_snr": 4.160796778916105,
+      "adulthood_snr": 3.040296021150157,
+      "adulthood_mean_deviation": 0.0066589865319627095,
+      "adulthood_paired_noise": 0.002190242820317078,
+      "decay_ratio": 0.06136183584434074,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.5220883534136546,
+        "max_effective_gain": 2.028,
+        "unstable_fraction": 0.8869047619047619,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": 0.0,
       "scale": 0.7,
       "strength": 1.0,
-      "childhood_snr": 4.594930121938787,
-      "adulthood_snr": 3.1631275464174617,
-      "adulthood_mean_deviation": 0.005143628755193863,
-      "adulthood_paired_noise": 0.0016261211979957952,
-      "decay_ratio": 0.0633900587223183,
+      "childhood_snr": 4.7639374399664085,
+      "adulthood_snr": 3.3136132435276213,
+      "adulthood_mean_deviation": 0.004815967253471936,
+      "adulthood_paired_noise": 0.001453388461335618,
+      "decay_ratio": 0.05887520249740321,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.04618473895582329,
+        "max_effective_gain": 0.35,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": 0.0,
       "scale": 0.7,
       "strength": 2.0,
-      "childhood_snr": 4.405064957288696,
-      "adulthood_snr": 2.9792206906051555,
-      "adulthood_mean_deviation": 0.006094122815423086,
-      "adulthood_paired_noise": 0.002045542592611766,
-      "decay_ratio": 0.0641031017139947,
+      "childhood_snr": 4.564069243784727,
+      "adulthood_snr": 3.000245108354014,
+      "adulthood_mean_deviation": 0.005687890080242004,
+      "adulthood_paired_noise": 0.0018958084672496902,
+      "decay_ratio": 0.059369806071775034,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.13052208835341364,
+        "max_effective_gain": 0.7,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": 0.0,
       "scale": 0.7,
       "strength": 4.0,
-      "childhood_snr": 4.235132759532372,
-      "adulthood_snr": 3.0382306643532138,
-      "adulthood_mean_deviation": 0.006836116996381667,
-      "adulthood_paired_noise": 0.0022500322561377862,
-      "decay_ratio": 0.06564608716858245,
+      "childhood_snr": 4.387812202379922,
+      "adulthood_snr": 2.9763006589649845,
+      "adulthood_mean_deviation": 0.00645579251391672,
+      "adulthood_paired_noise": 0.0021690659827901045,
+      "decay_ratio": 0.061531025776611646,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.3152610441767068,
+        "max_effective_gain": 1.4,
+        "unstable_fraction": 0.2619047619047619,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": 0.0,
       "scale": 0.85,
       "strength": 1.0,
-      "childhood_snr": 4.538015365784087,
-      "adulthood_snr": 3.089530582717616,
-      "adulthood_mean_deviation": 0.005426347944777841,
-      "adulthood_paired_noise": 0.0017563664768790576,
-      "decay_ratio": 0.06342946062076062,
+      "childhood_snr": 4.703685268293856,
+      "adulthood_snr": 3.2043099048156347,
+      "adulthood_mean_deviation": 0.005075015968608898,
+      "adulthood_paired_noise": 0.0015838093440905484,
+      "decay_ratio": 0.058851987437134434,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.06224899598393574,
+        "max_effective_gain": 0.425,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": 0.0,
       "scale": 0.85,
       "strength": 2.0,
-      "childhood_snr": 4.358162873063706,
-      "adulthood_snr": 2.972635573790669,
-      "adulthood_mean_deviation": 0.006331076983085042,
-      "adulthood_paired_noise": 0.002129785782995165,
-      "decay_ratio": 0.06455961537419766,
+      "childhood_snr": 4.515049718404103,
+      "adulthood_snr": 2.960577627388988,
+      "adulthood_mean_deviation": 0.005913816394535095,
+      "adulthood_paired_noise": 0.0019975211390591526,
+      "decay_ratio": 0.05984591564127295,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.16265060240963855,
+        "max_effective_gain": 0.85,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": 0.0,
       "scale": 0.85,
       "strength": 4.0,
-      "childhood_snr": 4.153572716108329,
-      "adulthood_snr": 3.078709430199312,
-      "adulthood_mean_deviation": 0.006971315961261711,
-      "adulthood_paired_noise": 0.0022643630778791607,
-      "decay_ratio": 0.06580509631367462,
+      "childhood_snr": 4.299454697310804,
+      "adulthood_snr": 3.026938002643338,
+      "adulthood_mean_deviation": 0.006631491383134997,
+      "adulthood_paired_noise": 0.0021908249780285905,
+      "decay_ratio": 0.062130992473064105,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.3975903614457832,
+        "max_effective_gain": 1.7,
+        "unstable_fraction": 0.375,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": 0.0,
       "scale": 1.0,
       "strength": 1.0,
-      "childhood_snr": 4.492529557186364,
-      "adulthood_snr": 3.0398290156401817,
-      "adulthood_mean_deviation": 0.005652600803246836,
-      "adulthood_paired_noise": 0.0018595127469879782,
-      "decay_ratio": 0.06355516131633068,
+      "childhood_snr": 4.655793417234547,
+      "adulthood_snr": 3.1238055328023653,
+      "adulthood_mean_deviation": 0.005281533722024919,
+      "adulthood_paired_noise": 0.0016907370406271276,
+      "decay_ratio": 0.05891669950620309,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.07228915662650603,
+        "max_effective_gain": 0.5,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": 0.0,
       "scale": 1.0,
       "strength": 2.0,
-      "childhood_snr": 4.3199616888440895,
-      "adulthood_snr": 2.982640520454261,
-      "adulthood_mean_deviation": 0.006515544010019025,
-      "adulthood_paired_noise": 0.002184488531332196,
-      "decay_ratio": 0.06496746546616157,
+      "childhood_snr": 4.47533215626129,
+      "adulthood_snr": 2.946878020851064,
+      "adulthood_mean_deviation": 0.006098460148412227,
+      "adulthood_paired_noise": 0.00206946473700699,
+      "decay_ratio": 0.060349701518019334,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.20883534136546186,
+        "max_effective_gain": 1.0,
+        "unstable_fraction": 0.07142857142857142,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": 0.0,
       "scale": 1.0,
       "strength": 4.0,
-      "childhood_snr": 3.5952398627228606,
-      "adulthood_snr": 3.1045480337709703,
-      "adulthood_mean_deviation": 0.007055814194584643,
-      "adulthood_paired_noise": 0.002272734748450398,
-      "decay_ratio": 0.06579371511837948,
+      "childhood_snr": 3.628179196033321,
+      "adulthood_snr": 3.0826204666648196,
+      "adulthood_mean_deviation": 0.006747672703183468,
+      "adulthood_paired_noise": 0.0021889404732603943,
+      "decay_ratio": 0.06245174612504931,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.5050200803212851,
+        "max_effective_gain": 2.0,
+        "unstable_fraction": 0.9642857142857143,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": 0.0,
       "scale": 1.15,
       "strength": 1.0,
-      "childhood_snr": 4.455116834405401,
-      "adulthood_snr": 3.007297751166502,
-      "adulthood_mean_deviation": 0.005840313903647774,
-      "adulthood_paired_noise": 0.0019420471090308142,
-      "decay_ratio": 0.06373695694003101,
+      "childhood_snr": 4.616518368557591,
+      "adulthood_snr": 3.064708664002613,
+      "adulthood_mean_deviation": 0.00545315958088278,
+      "adulthood_paired_noise": 0.0017793402827924172,
+      "decay_ratio": 0.05904854726309975,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.09638554216867469,
+        "max_effective_gain": 0.575,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": 0.0,
       "scale": 1.15,
       "strength": 2.0,
-      "childhood_snr": 4.286748459040306,
-      "adulthood_snr": 3.001120582964074,
-      "adulthood_mean_deviation": 0.006660406902853821,
-      "adulthood_paired_noise": 0.002219306661872157,
-      "decay_ratio": 0.06529447165555462,
+      "childhood_snr": 4.441003032105296,
+      "adulthood_snr": 2.949661844035395,
+      "adulthood_mean_deviation": 0.006252343934933135,
+      "adulthood_paired_noise": 0.0021196815992911857,
+      "decay_ratio": 0.060834009244050205,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.25301204819277107,
+        "max_effective_gain": 1.15,
+        "unstable_fraction": 0.11904761904761904,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": 0.0,
       "scale": 1.15,
       "strength": 4.0,
-      "childhood_snr": 1.4751067574501964,
-      "adulthood_snr": 3.1109269072156835,
-      "adulthood_mean_deviation": 0.0071157291006419005,
-      "adulthood_paired_noise": 0.002287334068870992,
-      "decay_ratio": 0.06475083231068336,
+      "childhood_snr": 1.5024422465755498,
+      "adulthood_snr": 3.1293783784989873,
+      "adulthood_mean_deviation": 0.006811431460733105,
+      "adulthood_paired_noise": 0.00217660846241298,
+      "decay_ratio": 0.0615816137567451,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.026578073089700997,
+        "oscillation_fraction": 0.6144578313253012,
+        "max_effective_gain": 2.3,
+        "unstable_fraction": 1.0,
+        "gain_unstable": true,
+        "clamping_unstable": true,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": 0.0,
       "scale": 1.3,
       "strength": 1.0,
-      "childhood_snr": 4.42358202864208,
-      "adulthood_snr": 2.9872856822375566,
-      "adulthood_mean_deviation": 0.005999969005700793,
-      "adulthood_paired_noise": 0.0020085019124138994,
-      "decay_ratio": 0.06395124703090191,
+      "childhood_snr": 4.583462361875761,
+      "adulthood_snr": 3.021790223930833,
+      "adulthood_mean_deviation": 0.005600236456260132,
+      "adulthood_paired_noise": 0.001853284325268344,
+      "decay_ratio": 0.05922948061150308,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.12048192771084337,
+        "max_effective_gain": 0.65,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": 0.0,
       "scale": 1.3,
       "strength": 2.0,
-      "childhood_snr": 4.255796649441137,
-      "adulthood_snr": 3.02315690172158,
-      "adulthood_mean_deviation": 0.006774230967053744,
-      "adulthood_paired_noise": 0.0022407804779156723,
-      "decay_ratio": 0.06553321380614714,
+      "childhood_snr": 4.409123372943936,
+      "adulthood_snr": 2.96319141190925,
+      "adulthood_mean_deviation": 0.00638146621784244,
+      "adulthood_paired_noise": 0.002153578804323923,
+      "decay_ratio": 0.061271972691148625,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.29317269076305225,
+        "max_effective_gain": 1.3,
+        "unstable_fraction": 0.1488095238095238,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": 0.0,
       "scale": 1.3,
       "strength": 4.0,
-      "childhood_snr": 1.1201283321196573,
-      "adulthood_snr": 3.0986016446182396,
-      "adulthood_mean_deviation": 0.007175397327150962,
-      "adulthood_paired_noise": 0.0023156888655285666,
-      "decay_ratio": 0.06207414562487822,
+      "childhood_snr": 1.0568235056594397,
+      "adulthood_snr": 3.1532631773354245,
+      "adulthood_mean_deviation": 0.006821889547258884,
+      "adulthood_paired_noise": 0.0021634380524569877,
+      "decay_ratio": 0.060056339148544975,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.058693244739756366,
+        "oscillation_fraction": 0.7158634538152611,
+        "max_effective_gain": 2.6,
+        "unstable_fraction": 1.0,
+        "gain_unstable": true,
+        "clamping_unstable": true,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": 2.0,
       "scale": 0.7,
       "strength": 1.0,
-      "childhood_snr": 4.567198056371442,
-      "adulthood_snr": 3.0989428931734926,
-      "adulthood_mean_deviation": 0.005416043180196242,
-      "adulthood_paired_noise": 0.0017477066751139477,
-      "decay_ratio": 0.06378099681379495,
+      "childhood_snr": 4.73212960550339,
+      "adulthood_snr": 3.205552952326856,
+      "adulthood_mean_deviation": 0.005065068282682126,
+      "adulthood_paired_noise": 0.0015800919086379401,
+      "decay_ratio": 0.05916986946157294,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.060240963855421686,
+        "max_effective_gain": 0.35,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": 2.0,
       "scale": 0.7,
       "strength": 2.0,
-      "childhood_snr": 4.383337001121872,
-      "adulthood_snr": 2.983272187483695,
-      "adulthood_mean_deviation": 0.006356562369117801,
-      "adulthood_paired_noise": 0.0021307349680618247,
-      "decay_ratio": 0.06509957039204195,
+      "childhood_snr": 4.540279866788953,
+      "adulthood_snr": 2.9670802810799275,
+      "adulthood_mean_deviation": 0.005944168721543429,
+      "adulthood_paired_noise": 0.002003373066595937,
+      "decay_ratio": 0.06040999300922348,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.1506024096385542,
+        "max_effective_gain": 0.7,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": 2.0,
       "scale": 0.7,
       "strength": 4.0,
-      "childhood_snr": 4.195146389985527,
-      "adulthood_snr": 3.0864894181961064,
-      "adulthood_mean_deviation": 0.006993957916970562,
-      "adulthood_paired_noise": 0.002265991218287788,
-      "decay_ratio": 0.06616985717155946,
+      "childhood_snr": 4.343665420397144,
+      "adulthood_snr": 3.041962592526306,
+      "adulthood_mean_deviation": 0.006663036059969648,
+      "adulthood_paired_noise": 0.0021903740947833593,
+      "decay_ratio": 0.06256748148302652,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.38554216867469876,
+        "max_effective_gain": 1.4,
+        "unstable_fraction": 0.5476190476190477,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": 2.0,
       "scale": 0.85,
       "strength": 1.0,
-      "childhood_snr": 4.512911700190441,
-      "adulthood_snr": 3.042046587156734,
-      "adulthood_mean_deviation": 0.005700572336818219,
-      "adulthood_paired_noise": 0.0018739267047669678,
-      "decay_ratio": 0.06405775475870047,
+      "childhood_snr": 4.675042691879164,
+      "adulthood_snr": 3.112875458812139,
+      "adulthood_mean_deviation": 0.0053267506977309215,
+      "adulthood_paired_noise": 0.0017111994258079278,
+      "decay_ratio": 0.059383957216165906,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.08433734939759036,
+        "max_effective_gain": 0.425,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": 2.0,
       "scale": 0.85,
       "strength": 2.0,
-      "childhood_snr": 4.335748669206714,
-      "adulthood_snr": 2.996542149873129,
-      "adulthood_mean_deviation": 0.0065769540306486905,
-      "adulthood_paired_noise": 0.002194847828496974,
-      "decay_ratio": 0.06555463010443514,
+      "childhood_snr": 4.491021285157746,
+      "adulthood_snr": 2.954412016941862,
+      "adulthood_mean_deviation": 0.006167921361794658,
+      "adulthood_paired_noise": 0.00208769844098425,
+      "decay_ratio": 0.06101158944158148,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.19879518072289157,
+        "max_effective_gain": 0.85,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": 2.0,
       "scale": 0.85,
       "strength": 4.0,
-      "childhood_snr": 4.06847007106204,
-      "adulthood_snr": 3.1107270472080777,
-      "adulthood_mean_deviation": 0.007089496599558376,
-      "adulthood_paired_noise": 0.0022790481106085155,
-      "decay_ratio": 0.06608925995308906,
+      "childhood_snr": 4.205087010531632,
+      "adulthood_snr": 3.109693988040817,
+      "adulthood_mean_deviation": 0.006789059365617895,
+      "adulthood_paired_noise": 0.002183192105630679,
+      "decay_ratio": 0.0628153371878481,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.4979919678714859,
+        "max_effective_gain": 1.7,
+        "unstable_fraction": 0.6607142857142857,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": 2.0,
       "scale": 1.0,
       "strength": 1.0,
-      "childhood_snr": 4.469169335173552,
-      "adulthood_snr": 3.0081888288028225,
-      "adulthood_mean_deviation": 0.0059262430057376555,
-      "adulthood_paired_noise": 0.001970036903599612,
-      "decay_ratio": 0.06434821497611935,
+      "childhood_snr": 4.629380951445299,
+      "adulthood_snr": 3.0491434859216824,
+      "adulthood_mean_deviation": 0.005535235142731405,
+      "adulthood_paired_noise": 0.0018153409861780372,
+      "decay_ratio": 0.05963269965194585,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.09839357429718876,
+        "max_effective_gain": 0.5,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": 2.0,
       "scale": 1.0,
       "strength": 2.0,
-      "childhood_snr": 4.295533452117673,
-      "adulthood_snr": 3.0205552577524877,
-      "adulthood_mean_deviation": 0.006739662630001647,
-      "adulthood_paired_noise": 0.002231266126551992,
-      "decay_ratio": 0.0658777965077772,
+      "childhood_snr": 4.449459542751856,
+      "adulthood_snr": 2.964414758866672,
+      "adulthood_mean_deviation": 0.006345783761131648,
+      "adulthood_paired_noise": 0.0021406531397643257,
+      "decay_ratio": 0.0615605663398014,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.2469879518072289,
+        "max_effective_gain": 1.0,
+        "unstable_fraction": 0.21428571428571427,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": 2.0,
       "scale": 1.0,
       "strength": 4.0,
-      "childhood_snr": 1.627586375170774,
-      "adulthood_snr": 3.1033005566172793,
-      "adulthood_mean_deviation": 0.00715965145932811,
-      "adulthood_paired_noise": 0.002307108618293941,
-      "decay_ratio": 0.06455207902753486,
+      "childhood_snr": 1.6542683570480021,
+      "adulthood_snr": 3.154614056638256,
+      "adulthood_mean_deviation": 0.006833086253714436,
+      "adulthood_paired_noise": 0.0021660609288592907,
+      "decay_ratio": 0.060448310476816994,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.007751937984496124,
+        "oscillation_fraction": 0.6506024096385542,
+        "max_effective_gain": 2.0,
+        "unstable_fraction": 1.0,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": 2.0,
       "scale": 1.15,
       "strength": 1.0,
-      "childhood_snr": 4.432799348973772,
-      "adulthood_snr": 2.9902457054607807,
-      "adulthood_mean_deviation": 0.006111339184898443,
-      "adulthood_paired_noise": 0.002043758201454124,
-      "decay_ratio": 0.06464072104140493,
+      "childhood_snr": 4.591574103997881,
+      "adulthood_snr": 3.00630327175677,
+      "adulthood_mean_deviation": 0.005708364246483253,
+      "adulthood_paired_noise": 0.0018987985344364477,
+      "decay_ratio": 0.05991059851996311,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.11044176706827309,
+        "max_effective_gain": 0.575,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": 2.0,
       "scale": 1.15,
       "strength": 2.0,
-      "childhood_snr": 4.258719540626364,
-      "adulthood_snr": 3.0474057913840515,
-      "adulthood_mean_deviation": 0.0068598264935530754,
-      "adulthood_paired_noise": 0.0022510380839164588,
-      "decay_ratio": 0.06607185058806198,
+      "childhood_snr": 4.411235004330899,
+      "adulthood_snr": 2.987881954766805,
+      "adulthood_mean_deviation": 0.006488200898064774,
+      "adulthood_paired_noise": 0.0021715050983569257,
+      "decay_ratio": 0.062023627917220665,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.30522088353413657,
+        "max_effective_gain": 1.15,
+        "unstable_fraction": 0.2619047619047619,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": 2.0,
       "scale": 1.15,
       "strength": 4.0,
-      "childhood_snr": 0.8104238316911021,
-      "adulthood_snr": 3.069723474506668,
-      "adulthood_mean_deviation": 0.007252206315579243,
-      "adulthood_paired_noise": 0.0023624949855604624,
-      "decay_ratio": 0.06146746557817313,
+      "childhood_snr": 0.8044051711763742,
+      "adulthood_snr": 3.1506287557757,
+      "adulthood_mean_deviation": 0.006788437524808341,
+      "adulthood_paired_noise": 0.0021546294568548733,
+      "decay_ratio": 0.05720413004799912,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.0991140642303433,
+        "oscillation_fraction": 0.7600401606425704,
+        "max_effective_gain": 2.3,
+        "unstable_fraction": 1.0,
+        "gain_unstable": true,
+        "clamping_unstable": true,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": 2.0,
       "scale": 1.3,
       "strength": 1.0,
-      "childhood_snr": 4.412600358576826,
-      "adulthood_snr": 2.9833916894133083,
-      "adulthood_mean_deviation": 0.006266456484545561,
-      "adulthood_paired_noise": 0.0021004471209001307,
-      "decay_ratio": 0.06497168502270637,
+      "childhood_snr": 4.570313796818258,
+      "adulthood_snr": 2.978830296411248,
+      "adulthood_mean_deviation": 0.005856347163513469,
+      "adulthood_paired_noise": 0.0019659888549438064,
+      "decay_ratio": 0.06024795352710808,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.13453815261044175,
+        "max_effective_gain": 0.65,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": 2.0,
       "scale": 1.3,
       "strength": 2.0,
-      "childhood_snr": 4.227796759076274,
-      "adulthood_snr": 3.072380588645066,
-      "adulthood_mean_deviation": 0.006948305496827073,
-      "adulthood_paired_noise": 0.0022615380146934557,
-      "decay_ratio": 0.06618672315919454,
+      "childhood_snr": 4.378243056571012,
+      "adulthood_snr": 3.019027887267375,
+      "adulthood_mean_deviation": 0.006601510165327961,
+      "adulthood_paired_noise": 0.0021866343776318054,
+      "decay_ratio": 0.06240987582183029,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.34738955823293177,
+        "max_effective_gain": 1.3,
+        "unstable_fraction": 0.4107142857142857,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": 2.0,
       "scale": 1.3,
       "strength": 4.0,
-      "childhood_snr": 0.8476175821974551,
-      "adulthood_snr": 3.025766827739508,
-      "adulthood_mean_deviation": 0.00742665514607198,
-      "adulthood_paired_noise": 0.0024544704099424245,
-      "decay_ratio": 0.043601366384884224,
+      "childhood_snr": 0.5198518758459986,
+      "adulthood_snr": 3.085579732799647,
+      "adulthood_mean_deviation": 0.006635421442299409,
+      "adulthood_paired_noise": 0.002150461831131771,
+      "decay_ratio": 0.0543703882486994,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.15780730897009967,
+        "oscillation_fraction": 0.8614457831325301,
+        "max_effective_gain": 2.6,
+        "unstable_fraction": 1.0,
+        "gain_unstable": true,
+        "clamping_unstable": true,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": 3.0,
       "scale": 0.7,
       "strength": 1.0,
-      "childhood_snr": 4.559223724064578,
-      "adulthood_snr": 3.0989775079128776,
-      "adulthood_mean_deviation": 0.005416121198635281,
-      "adulthood_paired_noise": 0.0017477123292459682,
-      "decay_ratio": 0.062415383840476686,
+      "childhood_snr": 4.72553683393318,
+      "adulthood_snr": 3.205586119063642,
+      "adulthood_mean_deviation": 0.005065140985381049,
+      "adulthood_paired_noise": 0.0015800982401497881,
+      "decay_ratio": 0.05790931791074684,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.07630522088353413,
+        "max_effective_gain": 0.35,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": 3.0,
       "scale": 0.7,
       "strength": 2.0,
-      "childhood_snr": 4.367728816349637,
-      "adulthood_snr": 2.983272204552885,
-      "adulthood_mean_deviation": 0.0063565623989643525,
-      "adulthood_paired_noise": 0.002130734965875176,
-      "decay_ratio": 0.06429877638908836,
+      "childhood_snr": 4.525463126049992,
+      "adulthood_snr": 2.96708029673279,
+      "adulthood_mean_deviation": 0.005944168748047855,
+      "adulthood_paired_noise": 0.0020033730649599525,
+      "decay_ratio": 0.05967043556063927,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.16465863453815258,
+        "max_effective_gain": 0.7,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": 3.0,
       "scale": 0.7,
       "strength": 4.0,
-      "childhood_snr": 4.160669504679596,
-      "adulthood_snr": 3.0864894181976594,
-      "adulthood_mean_deviation": 0.006993957916973532,
-      "adulthood_paired_noise": 0.0022659912182876104,
-      "decay_ratio": 0.0657307352075423,
+      "childhood_snr": 4.304888077853811,
+      "adulthood_snr": 3.041962592527095,
+      "adulthood_mean_deviation": 0.006663036059971783,
+      "adulthood_paired_noise": 0.002190374094783493,
+      "decay_ratio": 0.06215462870956803,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.4257028112449799,
+        "max_effective_gain": 1.4,
+        "unstable_fraction": 0.6904761904761905,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": 3.0,
       "scale": 0.85,
       "strength": 1.0,
-      "childhood_snr": 4.501735374529432,
-      "adulthood_snr": 3.04205312433052,
-      "adulthood_mean_deviation": 0.005700587225499933,
-      "adulthood_paired_noise": 0.0018739275721078965,
-      "decay_ratio": 0.06287313966149684,
+      "childhood_snr": 4.665258683282452,
+      "adulthood_snr": 3.1128811835547996,
+      "adulthood_mean_deviation": 0.0053267645163670154,
+      "adulthood_paired_noise": 0.001711200718006217,
+      "decay_ratio": 0.05829100623089018,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.09236947791164658,
+        "max_effective_gain": 0.425,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": 3.0,
       "scale": 0.85,
       "strength": 2.0,
-      "childhood_snr": 4.319009336683177,
-      "adulthood_snr": 2.9965421512775263,
-      "adulthood_mean_deviation": 0.006576954033445036,
-      "adulthood_paired_noise": 0.0021948478284014995,
-      "decay_ratio": 0.06487292079021287,
+      "childhood_snr": 4.474539432679726,
+      "adulthood_snr": 2.9544120182844207,
+      "adulthood_mean_deviation": 0.006167921364155491,
+      "adulthood_paired_noise": 0.0020876984408346347,
+      "decay_ratio": 0.0603803135878942,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.21686746987951808,
+        "max_effective_gain": 0.85,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": 3.0,
       "scale": 0.85,
       "strength": 4.0,
-      "childhood_snr": 3.995592590560831,
-      "adulthood_snr": 3.110727047208114,
-      "adulthood_mean_deviation": 0.007089496599558421,
-      "adulthood_paired_noise": 0.0022790481106085034,
-      "decay_ratio": 0.06572304018089925,
+      "childhood_snr": 4.130724233395004,
+      "adulthood_snr": 3.109693988040822,
+      "adulthood_mean_deviation": 0.006789059365617921,
+      "adulthood_paired_noise": 0.002183192105630684,
+      "decay_ratio": 0.06246926948363829,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.5502008032128515,
+        "max_effective_gain": 1.7,
+        "unstable_fraction": 0.8035714285714286,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": 3.0,
       "scale": 1.0,
       "strength": 1.0,
-      "childhood_snr": 4.456049997065726,
-      "adulthood_snr": 3.0081900964959694,
-      "adulthood_mean_deviation": 0.0059262456985284,
-      "adulthood_paired_noise": 0.001970036968551778,
-      "decay_ratio": 0.06330160651849298,
+      "childhood_snr": 4.617531383366131,
+      "adulthood_snr": 3.0491445400652095,
+      "adulthood_mean_deviation": 0.005535237622479945,
+      "adulthood_paired_noise": 0.0018153411718427647,
+      "decay_ratio": 0.05866730351089233,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.10441767068273093,
+        "max_effective_gain": 0.5,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": 3.0,
       "scale": 1.0,
       "strength": 2.0,
-      "childhood_snr": 4.277214362950945,
-      "adulthood_snr": 3.020555257973114,
-      "adulthood_mean_deviation": 0.006739662630464451,
-      "adulthood_paired_noise": 0.002231266126542235,
-      "decay_ratio": 0.06528445860749447,
+      "childhood_snr": 4.429944646985593,
+      "adulthood_snr": 2.9644147590555328,
+      "adulthood_mean_deviation": 0.006345783761506441,
+      "adulthood_paired_noise": 0.002140653139754377,
+      "decay_ratio": 0.06100903885036355,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.2791164658634538,
+        "max_effective_gain": 1.0,
+        "unstable_fraction": 0.2857142857142857,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": 3.0,
       "scale": 1.0,
       "strength": 4.0,
-      "childhood_snr": 1.1583953619838543,
-      "adulthood_snr": 3.1033005566172793,
-      "adulthood_mean_deviation": 0.00715965145932811,
-      "adulthood_paired_noise": 0.002307108618293941,
-      "decay_ratio": 0.061735596207758134,
+      "childhood_snr": 1.2384529692917596,
+      "adulthood_snr": 3.154614056638256,
+      "adulthood_mean_deviation": 0.006833086253714436,
+      "adulthood_paired_noise": 0.0021660609288592907,
+      "decay_ratio": 0.05823714636472006,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.021040974529346623,
+        "oscillation_fraction": 0.7289156626506023,
+        "max_effective_gain": 2.0,
+        "unstable_fraction": 1.0,
+        "gain_unstable": true,
+        "clamping_unstable": true,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": 3.0,
       "scale": 1.15,
       "strength": 1.0,
-      "childhood_snr": 4.42199015473111,
-      "adulthood_snr": 2.9902459511335637,
-      "adulthood_mean_deviation": 0.0061113396559990965,
-      "adulthood_paired_noise": 0.0020437581910887183,
-      "decay_ratio": 0.06370717653309876,
+      "childhood_snr": 4.581480646822503,
+      "adulthood_snr": 3.00630347666095,
+      "adulthood_mean_deviation": 0.005708364675923463,
+      "adulthood_paired_noise": 0.0018987985478643844,
+      "decay_ratio": 0.05904812043310841,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.1184738955823293,
+        "max_effective_gain": 0.575,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": 3.0,
       "scale": 1.15,
       "strength": 2.0,
-      "childhood_snr": 4.239324306708197,
-      "adulthood_snr": 3.047405791420626,
-      "adulthood_mean_deviation": 0.006859826493628728,
-      "adulthood_paired_noise": 0.0022510380839142674,
-      "decay_ratio": 0.06555008903465553,
+      "childhood_snr": 4.387970135080788,
+      "adulthood_snr": 2.987881954793418,
+      "adulthood_mean_deviation": 0.006488200898123505,
+      "adulthood_paired_noise": 0.0021715050983572405,
+      "decay_ratio": 0.06153572389103486,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.3232931726907631,
+        "max_effective_gain": 1.15,
+        "unstable_fraction": 0.38095238095238093,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": 3.0,
       "scale": 1.15,
       "strength": 4.0,
-      "childhood_snr": 0.6493189346571322,
-      "adulthood_snr": 3.069723474500604,
-      "adulthood_mean_deviation": 0.007252206315576725,
-      "adulthood_paired_noise": 0.002362494985564309,
-      "decay_ratio": 0.0571417364943667,
+      "childhood_snr": 0.610646658458063,
+      "adulthood_snr": 3.1506287557849233,
+      "adulthood_mean_deviation": 0.006788437524809457,
+      "adulthood_paired_noise": 0.0021546294568489197,
+      "decay_ratio": 0.05510988103351784,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.1378737541528239,
+        "oscillation_fraction": 0.8483935742971888,
+        "max_effective_gain": 2.3,
+        "unstable_fraction": 1.0,
+        "gain_unstable": true,
+        "clamping_unstable": true,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": 3.0,
       "scale": 1.3,
       "strength": 1.0,
-      "childhood_snr": 4.403398616406336,
-      "adulthood_snr": 2.9833917375865084,
-      "adulthood_mean_deviation": 0.006266456569793423,
-      "adulthood_paired_noise": 0.002100447115558091,
-      "decay_ratio": 0.06420620348470428,
+      "childhood_snr": 4.562458226484919,
+      "adulthood_snr": 2.9788303386348085,
+      "adulthood_mean_deviation": 0.005856347240188719,
+      "adulthood_paired_noise": 0.0019659888528168645,
+      "decay_ratio": 0.05953958691957845,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.14658634538152612,
+        "max_effective_gain": 0.65,
+        "unstable_fraction": 0.0,
+        "gain_unstable": false,
+        "clamping_unstable": false,
+        "stable": true,
+        "arm": "staged"
+      },
+      "unstable": false,
       "passed": true
     },
     {
       "shift": 3.0,
       "scale": 1.3,
       "strength": 2.0,
-      "childhood_snr": 4.204297438638752,
-      "adulthood_snr": 3.0723805886507436,
-      "adulthood_mean_deviation": 0.006948305496838329,
-      "adulthood_paired_noise": 0.00226153801469294,
-      "decay_ratio": 0.0657645383080169,
+      "childhood_snr": 4.350039127485408,
+      "adulthood_snr": 3.0190278872707434,
+      "adulthood_mean_deviation": 0.006601510165336304,
+      "adulthood_paired_noise": 0.0021866343776321294,
+      "decay_ratio": 0.062013031870167656,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.3775100401606426,
+        "max_effective_gain": 1.3,
+        "unstable_fraction": 0.5535714285714286,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
     },
     {
       "shift": 3.0,
       "scale": 1.3,
       "strength": 4.0,
-      "childhood_snr": 0.45113378274114496,
-      "adulthood_snr": 3.0257661738512254,
-      "adulthood_mean_deviation": 0.007426654696355297,
-      "adulthood_paired_noise": 0.002454470791740849,
-      "decay_ratio": 0.054904941097113615,
+      "childhood_snr": 0.40701893067809053,
+      "adulthood_snr": 3.0855809639457203,
+      "adulthood_mean_deviation": 0.0066354214985820115,
+      "adulthood_paired_noise": 0.0021504609913385302,
+      "decay_ratio": 0.0526018868017178,
       "snr_threshold": 2.0,
       "strict_snr_threshold": 3.0,
-      "passed": true
+      "diagnostics": {
+        "clamped_fraction": 0.22591362126245848,
+        "oscillation_fraction": 0.9257028112449799,
+        "max_effective_gain": 2.6,
+        "unstable_fraction": 1.0,
+        "gain_unstable": true,
+        "clamping_unstable": true,
+        "stable": false,
+        "arm": "staged"
+      },
+      "unstable": true,
+      "passed": false
+    }
+  ],
+  "p5_unstable": [
+    {
+      "shift": -3.0,
+      "scale": 1.0,
+      "strength": 4.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.3333333333333333,
+        "max_effective_gain": 1.12,
+        "unstable_fraction": 0.6130952380952381,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": -3.0,
+      "scale": 1.15,
+      "strength": 4.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.39357429718875503,
+        "max_effective_gain": 1.288,
+        "unstable_fraction": 0.6904761904761905,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": -3.0,
+      "scale": 1.3,
+      "strength": 4.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.46987951807228917,
+        "max_effective_gain": 1.4560000000000002,
+        "unstable_fraction": 0.75,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": -2.0,
+      "scale": 0.7,
+      "strength": 4.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.22891566265060237,
+        "max_effective_gain": 1.0919999999999999,
+        "unstable_fraction": 0.023809523809523808,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": -2.0,
+      "scale": 0.85,
+      "strength": 4.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.2991967871485944,
+        "max_effective_gain": 1.326,
+        "unstable_fraction": 0.08928571428571429,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": -2.0,
+      "scale": 1.0,
+      "strength": 4.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.3815261044176707,
+        "max_effective_gain": 1.56,
+        "unstable_fraction": 0.7559523809523809,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": -2.0,
+      "scale": 1.15,
+      "strength": 4.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.4578313253012048,
+        "max_effective_gain": 1.7939999999999998,
+        "unstable_fraction": 0.8333333333333334,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": -2.0,
+      "scale": 1.3,
+      "strength": 2.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.20883534136546186,
+        "max_effective_gain": 1.014,
+        "unstable_fraction": 0.005952380952380952,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": -2.0,
+      "scale": 1.3,
+      "strength": 4.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.5220883534136546,
+        "max_effective_gain": 2.028,
+        "unstable_fraction": 0.8869047619047619,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": 0.0,
+      "scale": 0.7,
+      "strength": 4.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.3152610441767068,
+        "max_effective_gain": 1.4,
+        "unstable_fraction": 0.2619047619047619,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": 0.0,
+      "scale": 0.85,
+      "strength": 4.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.3975903614457832,
+        "max_effective_gain": 1.7,
+        "unstable_fraction": 0.375,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": 0.0,
+      "scale": 1.0,
+      "strength": 2.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.20883534136546186,
+        "max_effective_gain": 1.0,
+        "unstable_fraction": 0.07142857142857142,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": 0.0,
+      "scale": 1.0,
+      "strength": 4.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.5050200803212851,
+        "max_effective_gain": 2.0,
+        "unstable_fraction": 0.9642857142857143,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": 0.0,
+      "scale": 1.15,
+      "strength": 2.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.25301204819277107,
+        "max_effective_gain": 1.15,
+        "unstable_fraction": 0.11904761904761904,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": 0.0,
+      "scale": 1.15,
+      "strength": 4.0,
+      "diagnostics": {
+        "clamped_fraction": 0.026578073089700997,
+        "oscillation_fraction": 0.6144578313253012,
+        "max_effective_gain": 2.3,
+        "unstable_fraction": 1.0,
+        "gain_unstable": true,
+        "clamping_unstable": true,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": 0.0,
+      "scale": 1.3,
+      "strength": 2.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.29317269076305225,
+        "max_effective_gain": 1.3,
+        "unstable_fraction": 0.1488095238095238,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": 0.0,
+      "scale": 1.3,
+      "strength": 4.0,
+      "diagnostics": {
+        "clamped_fraction": 0.058693244739756366,
+        "oscillation_fraction": 0.7158634538152611,
+        "max_effective_gain": 2.6,
+        "unstable_fraction": 1.0,
+        "gain_unstable": true,
+        "clamping_unstable": true,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": 2.0,
+      "scale": 0.7,
+      "strength": 4.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.38554216867469876,
+        "max_effective_gain": 1.4,
+        "unstable_fraction": 0.5476190476190477,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": 2.0,
+      "scale": 0.85,
+      "strength": 4.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.4979919678714859,
+        "max_effective_gain": 1.7,
+        "unstable_fraction": 0.6607142857142857,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": 2.0,
+      "scale": 1.0,
+      "strength": 2.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.2469879518072289,
+        "max_effective_gain": 1.0,
+        "unstable_fraction": 0.21428571428571427,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": 2.0,
+      "scale": 1.0,
+      "strength": 4.0,
+      "diagnostics": {
+        "clamped_fraction": 0.007751937984496124,
+        "oscillation_fraction": 0.6506024096385542,
+        "max_effective_gain": 2.0,
+        "unstable_fraction": 1.0,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": 2.0,
+      "scale": 1.15,
+      "strength": 2.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.30522088353413657,
+        "max_effective_gain": 1.15,
+        "unstable_fraction": 0.2619047619047619,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": 2.0,
+      "scale": 1.15,
+      "strength": 4.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0991140642303433,
+        "oscillation_fraction": 0.7600401606425704,
+        "max_effective_gain": 2.3,
+        "unstable_fraction": 1.0,
+        "gain_unstable": true,
+        "clamping_unstable": true,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": 2.0,
+      "scale": 1.3,
+      "strength": 2.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.34738955823293177,
+        "max_effective_gain": 1.3,
+        "unstable_fraction": 0.4107142857142857,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": 2.0,
+      "scale": 1.3,
+      "strength": 4.0,
+      "diagnostics": {
+        "clamped_fraction": 0.15780730897009967,
+        "oscillation_fraction": 0.8614457831325301,
+        "max_effective_gain": 2.6,
+        "unstable_fraction": 1.0,
+        "gain_unstable": true,
+        "clamping_unstable": true,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": 3.0,
+      "scale": 0.7,
+      "strength": 4.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.4257028112449799,
+        "max_effective_gain": 1.4,
+        "unstable_fraction": 0.6904761904761905,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": 3.0,
+      "scale": 0.85,
+      "strength": 4.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.5502008032128515,
+        "max_effective_gain": 1.7,
+        "unstable_fraction": 0.8035714285714286,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": 3.0,
+      "scale": 1.0,
+      "strength": 2.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.2791164658634538,
+        "max_effective_gain": 1.0,
+        "unstable_fraction": 0.2857142857142857,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": 3.0,
+      "scale": 1.0,
+      "strength": 4.0,
+      "diagnostics": {
+        "clamped_fraction": 0.021040974529346623,
+        "oscillation_fraction": 0.7289156626506023,
+        "max_effective_gain": 2.0,
+        "unstable_fraction": 1.0,
+        "gain_unstable": true,
+        "clamping_unstable": true,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": 3.0,
+      "scale": 1.15,
+      "strength": 2.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.3232931726907631,
+        "max_effective_gain": 1.15,
+        "unstable_fraction": 0.38095238095238093,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": 3.0,
+      "scale": 1.15,
+      "strength": 4.0,
+      "diagnostics": {
+        "clamped_fraction": 0.1378737541528239,
+        "oscillation_fraction": 0.8483935742971888,
+        "max_effective_gain": 2.3,
+        "unstable_fraction": 1.0,
+        "gain_unstable": true,
+        "clamping_unstable": true,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": 3.0,
+      "scale": 1.3,
+      "strength": 2.0,
+      "diagnostics": {
+        "clamped_fraction": 0.0,
+        "oscillation_fraction": 0.3775100401606426,
+        "max_effective_gain": 1.3,
+        "unstable_fraction": 0.5535714285714286,
+        "gain_unstable": true,
+        "clamping_unstable": false,
+        "stable": false,
+        "arm": "staged"
+      }
+    },
+    {
+      "shift": 3.0,
+      "scale": 1.3,
+      "strength": 4.0,
+      "diagnostics": {
+        "clamped_fraction": 0.22591362126245848,
+        "oscillation_fraction": 0.9257028112449799,
+        "max_effective_gain": 2.6,
+        "unstable_fraction": 1.0,
+        "gain_unstable": true,
+        "clamping_unstable": true,
+        "stable": false,
+        "arm": "staged"
+      }
     }
   ],
   "summary": {
     "robustness": {
       "p1_all_pass": true,
-      "p2_all_pass": false,
+      "p2_all_pass": true,
       "p3_all_pass": true,
       "p4_all_pass": true,
       "p5_pass_rate": 1.0
     },
     "tallies": {
       "P1 易感性阶梯单调且连续": "25/25",
-      "P2 效力比随阶段单调递减": "22/25",
+      "P2 效力比随阶段单调递减": "25/25",
       "P3 易感性<0.5 阶段影响更弱": "25/25",
       "P4 剂量-反应单调且信噪比>2": "25/25",
-      "P5 成年后留痕（成年 SNR>2）": "75/75"
+      "P5 成年后留痕（成年 SNR>2）": "42/42"
     },
+    "e2_strength": 1.0,
     "clean_upper_bound_range": [
       2.0,
       4.0,
       8.0
     ],
-    "p2_failures": [
+    "p2_failures": [],
+    "p3_failures": [],
+    "p2_unstable": [],
+    "p3_unstable": [],
+    "p5_unstable": [
+      {
+        "shift": -3.0,
+        "scale": 1.0,
+        "strength": 4.0,
+        "diagnostics": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.3333333333333333,
+          "max_effective_gain": 1.12,
+          "unstable_fraction": 0.6130952380952381,
+          "gain_unstable": true,
+          "clamping_unstable": false,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": -3.0,
+        "scale": 1.15,
+        "strength": 4.0,
+        "diagnostics": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.39357429718875503,
+          "max_effective_gain": 1.288,
+          "unstable_fraction": 0.6904761904761905,
+          "gain_unstable": true,
+          "clamping_unstable": false,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": -3.0,
+        "scale": 1.3,
+        "strength": 4.0,
+        "diagnostics": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.46987951807228917,
+          "max_effective_gain": 1.4560000000000002,
+          "unstable_fraction": 0.75,
+          "gain_unstable": true,
+          "clamping_unstable": false,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": -2.0,
+        "scale": 0.7,
+        "strength": 4.0,
+        "diagnostics": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.22891566265060237,
+          "max_effective_gain": 1.0919999999999999,
+          "unstable_fraction": 0.023809523809523808,
+          "gain_unstable": true,
+          "clamping_unstable": false,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": -2.0,
+        "scale": 0.85,
+        "strength": 4.0,
+        "diagnostics": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.2991967871485944,
+          "max_effective_gain": 1.326,
+          "unstable_fraction": 0.08928571428571429,
+          "gain_unstable": true,
+          "clamping_unstable": false,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": -2.0,
+        "scale": 1.0,
+        "strength": 4.0,
+        "diagnostics": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.3815261044176707,
+          "max_effective_gain": 1.56,
+          "unstable_fraction": 0.7559523809523809,
+          "gain_unstable": true,
+          "clamping_unstable": false,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": -2.0,
+        "scale": 1.15,
+        "strength": 4.0,
+        "diagnostics": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.4578313253012048,
+          "max_effective_gain": 1.7939999999999998,
+          "unstable_fraction": 0.8333333333333334,
+          "gain_unstable": true,
+          "clamping_unstable": false,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": -2.0,
+        "scale": 1.3,
+        "strength": 2.0,
+        "diagnostics": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.20883534136546186,
+          "max_effective_gain": 1.014,
+          "unstable_fraction": 0.005952380952380952,
+          "gain_unstable": true,
+          "clamping_unstable": false,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": -2.0,
+        "scale": 1.3,
+        "strength": 4.0,
+        "diagnostics": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.5220883534136546,
+          "max_effective_gain": 2.028,
+          "unstable_fraction": 0.8869047619047619,
+          "gain_unstable": true,
+          "clamping_unstable": false,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": 0.0,
+        "scale": 0.7,
+        "strength": 4.0,
+        "diagnostics": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.3152610441767068,
+          "max_effective_gain": 1.4,
+          "unstable_fraction": 0.2619047619047619,
+          "gain_unstable": true,
+          "clamping_unstable": false,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": 0.0,
+        "scale": 0.85,
+        "strength": 4.0,
+        "diagnostics": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.3975903614457832,
+          "max_effective_gain": 1.7,
+          "unstable_fraction": 0.375,
+          "gain_unstable": true,
+          "clamping_unstable": false,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": 0.0,
+        "scale": 1.0,
+        "strength": 2.0,
+        "diagnostics": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.20883534136546186,
+          "max_effective_gain": 1.0,
+          "unstable_fraction": 0.07142857142857142,
+          "gain_unstable": true,
+          "clamping_unstable": false,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": 0.0,
+        "scale": 1.0,
+        "strength": 4.0,
+        "diagnostics": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.5050200803212851,
+          "max_effective_gain": 2.0,
+          "unstable_fraction": 0.9642857142857143,
+          "gain_unstable": true,
+          "clamping_unstable": false,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
       {
         "shift": 0.0,
         "scale": 1.15,
-        "ratios": [
-          2.7990302621875833,
-          4.358271030292717,
-          0.07683433752453754,
-          0.00875843201101721
-        ]
+        "strength": 2.0,
+        "diagnostics": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.25301204819277107,
+          "max_effective_gain": 1.15,
+          "unstable_fraction": 0.11904761904761904,
+          "gain_unstable": true,
+          "clamping_unstable": false,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": 0.0,
+        "scale": 1.15,
+        "strength": 4.0,
+        "diagnostics": {
+          "clamped_fraction": 0.026578073089700997,
+          "oscillation_fraction": 0.6144578313253012,
+          "max_effective_gain": 2.3,
+          "unstable_fraction": 1.0,
+          "gain_unstable": true,
+          "clamping_unstable": true,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": 0.0,
+        "scale": 1.3,
+        "strength": 2.0,
+        "diagnostics": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.29317269076305225,
+          "max_effective_gain": 1.3,
+          "unstable_fraction": 0.1488095238095238,
+          "gain_unstable": true,
+          "clamping_unstable": false,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": 0.0,
+        "scale": 1.3,
+        "strength": 4.0,
+        "diagnostics": {
+          "clamped_fraction": 0.058693244739756366,
+          "oscillation_fraction": 0.7158634538152611,
+          "max_effective_gain": 2.6,
+          "unstable_fraction": 1.0,
+          "gain_unstable": true,
+          "clamping_unstable": true,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": 2.0,
+        "scale": 0.7,
+        "strength": 4.0,
+        "diagnostics": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.38554216867469876,
+          "max_effective_gain": 1.4,
+          "unstable_fraction": 0.5476190476190477,
+          "gain_unstable": true,
+          "clamping_unstable": false,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": 2.0,
+        "scale": 0.85,
+        "strength": 4.0,
+        "diagnostics": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.4979919678714859,
+          "max_effective_gain": 1.7,
+          "unstable_fraction": 0.6607142857142857,
+          "gain_unstable": true,
+          "clamping_unstable": false,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": 2.0,
+        "scale": 1.0,
+        "strength": 2.0,
+        "diagnostics": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.2469879518072289,
+          "max_effective_gain": 1.0,
+          "unstable_fraction": 0.21428571428571427,
+          "gain_unstable": true,
+          "clamping_unstable": false,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": 2.0,
+        "scale": 1.0,
+        "strength": 4.0,
+        "diagnostics": {
+          "clamped_fraction": 0.007751937984496124,
+          "oscillation_fraction": 0.6506024096385542,
+          "max_effective_gain": 2.0,
+          "unstable_fraction": 1.0,
+          "gain_unstable": true,
+          "clamping_unstable": false,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": 2.0,
+        "scale": 1.15,
+        "strength": 2.0,
+        "diagnostics": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.30522088353413657,
+          "max_effective_gain": 1.15,
+          "unstable_fraction": 0.2619047619047619,
+          "gain_unstable": true,
+          "clamping_unstable": false,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": 2.0,
+        "scale": 1.15,
+        "strength": 4.0,
+        "diagnostics": {
+          "clamped_fraction": 0.0991140642303433,
+          "oscillation_fraction": 0.7600401606425704,
+          "max_effective_gain": 2.3,
+          "unstable_fraction": 1.0,
+          "gain_unstable": true,
+          "clamping_unstable": true,
+          "stable": false,
+          "arm": "staged"
+        }
       },
       {
         "shift": 2.0,
         "scale": 1.3,
-        "ratios": [
-          10.696524400774296,
-          40.21164238167523,
-          3.4569503451912085,
-          0.19296235301803222,
-          0.0
-        ]
+        "strength": 2.0,
+        "diagnostics": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.34738955823293177,
+          "max_effective_gain": 1.3,
+          "unstable_fraction": 0.4107142857142857,
+          "gain_unstable": true,
+          "clamping_unstable": false,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": 2.0,
+        "scale": 1.3,
+        "strength": 4.0,
+        "diagnostics": {
+          "clamped_fraction": 0.15780730897009967,
+          "oscillation_fraction": 0.8614457831325301,
+          "max_effective_gain": 2.6,
+          "unstable_fraction": 1.0,
+          "gain_unstable": true,
+          "clamping_unstable": true,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": 3.0,
+        "scale": 0.7,
+        "strength": 4.0,
+        "diagnostics": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.4257028112449799,
+          "max_effective_gain": 1.4,
+          "unstable_fraction": 0.6904761904761905,
+          "gain_unstable": true,
+          "clamping_unstable": false,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": 3.0,
+        "scale": 0.85,
+        "strength": 4.0,
+        "diagnostics": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.5502008032128515,
+          "max_effective_gain": 1.7,
+          "unstable_fraction": 0.8035714285714286,
+          "gain_unstable": true,
+          "clamping_unstable": false,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": 3.0,
+        "scale": 1.0,
+        "strength": 2.0,
+        "diagnostics": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.2791164658634538,
+          "max_effective_gain": 1.0,
+          "unstable_fraction": 0.2857142857142857,
+          "gain_unstable": true,
+          "clamping_unstable": false,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": 3.0,
+        "scale": 1.0,
+        "strength": 4.0,
+        "diagnostics": {
+          "clamped_fraction": 0.021040974529346623,
+          "oscillation_fraction": 0.7289156626506023,
+          "max_effective_gain": 2.0,
+          "unstable_fraction": 1.0,
+          "gain_unstable": true,
+          "clamping_unstable": true,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": 3.0,
+        "scale": 1.15,
+        "strength": 2.0,
+        "diagnostics": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.3232931726907631,
+          "max_effective_gain": 1.15,
+          "unstable_fraction": 0.38095238095238093,
+          "gain_unstable": true,
+          "clamping_unstable": false,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": 3.0,
+        "scale": 1.15,
+        "strength": 4.0,
+        "diagnostics": {
+          "clamped_fraction": 0.1378737541528239,
+          "oscillation_fraction": 0.8483935742971888,
+          "max_effective_gain": 2.3,
+          "unstable_fraction": 1.0,
+          "gain_unstable": true,
+          "clamping_unstable": true,
+          "stable": false,
+          "arm": "staged"
+        }
       },
       {
         "shift": 3.0,
         "scale": 1.3,
-        "ratios": [
-          24.30128622111509,
-          51.8396717530527,
-          2.534353240686107,
-          0.2528912171411215,
-          0.0
-        ]
+        "strength": 2.0,
+        "diagnostics": {
+          "clamped_fraction": 0.0,
+          "oscillation_fraction": 0.3775100401606426,
+          "max_effective_gain": 1.3,
+          "unstable_fraction": 0.5535714285714286,
+          "gain_unstable": true,
+          "clamping_unstable": false,
+          "stable": false,
+          "arm": "staged"
+        }
+      },
+      {
+        "shift": 3.0,
+        "scale": 1.3,
+        "strength": 4.0,
+        "diagnostics": {
+          "clamped_fraction": 0.22591362126245848,
+          "oscillation_fraction": 0.9257028112449799,
+          "max_effective_gain": 2.6,
+          "unstable_fraction": 1.0,
+          "gain_unstable": true,
+          "clamping_unstable": true,
+          "stable": false,
+          "arm": "staged"
+        }
       }
     ],
-    "p3_failures": [],
     "p5_snr_threshold": 2.0,
     "p5_strict_snr_threshold": 3.0,
     "p5_adult_snr": {
-      "min": 2.972635573790669,
-      "median": 3.042046587156734,
-      "max": 3.3708326280090106
+      "min": 2.954412016941862,
+      "median": 3.074414808592066,
+      "max": 3.5837339626321745
     },
-    "p5_strict_pass_rate": 0.7333333333333333
+    "p5_strict_pass_rate": 0.7142857142857143
   },
   "verdicts": [
     {
@@ -2653,11 +5505,11 @@
       "robust": true
     },
     {
-      "claim": "P2 在全部 25 个参数组合下成立",
-      "robust": false
+      "claim": "P2 在全部 25 个稳定参数组合下成立",
+      "robust": true
     },
     {
-      "claim": "P3 在全部 25 个参数组合下成立",
+      "claim": "P3 在全部 25 个稳定参数组合下成立",
       "robust": true
     },
     {
@@ -2665,7 +5517,7 @@
       "robust": true
     },
     {
-      "claim": "P5（成年 SNR>2）在 100% 的参数组合下成立",
+      "claim": "P5（成年 SNR>2）在 100% 的稳定参数组合下成立",
       "robust": true
     }
   ]

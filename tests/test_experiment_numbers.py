@@ -74,28 +74,34 @@ def _derived_e2_table() -> tuple[list[str], list[list[str]]]:
 
 
 def test_e2_table_columns_preserve_constant_and_ratio_semantics() -> None:
-    """E2 表必须把 0.50（恒定易感性）与 1.445（易感性之比）分列。
-
-    回归：派生表曾把 openness_ratio 标成“恒定易感性”，读者会误以为
-    恒定值随阶段变化。这里校验列名与首行数值的对应关系，而不仅是
-    派生文件逐字一致。
-    """
+    """E2 表必须把 0.50（恒定易感性）与易感性之比分列，并标明进入比值链与稳定性诊断。"""
     data = _load("mechanism_validation")
     header, rows = _derived_e2_table()
-    assert header[:6] == [
-        "阶段", "阶段化易感性", "恒定易感性", "易感性之比", "效力比", "效力比 SD",
+    assert header == [
+        "阶段", "进入比值链", "阶段化易感性", "恒定易感性", "易感性之比", "效力比",
+        "效力比 SD", "原始效力比", "易感性比/效力比", "阶段触界", "恒定触界",
+        "阶段振荡", "恒定振荡",
     ]
-    assert header[6] == "易感性比/效力比", "末列不能退回误导性的“放大倍数”"
     assert "放大倍数" not in header
 
     first = data["e2"]["per_stage"][0]
     row = rows[0]
     assert row[0] == first["stage"]
-    assert row[2] == _render(first["constant_openness"], 4)
-    assert row[3] == _render(first["openness_ratio"], 4)
-    assert row[4] == f"**{_render(first['observed_ratio'], 3)}**"
-    assert row[5] == _render(first["observed_ratio_sd"], 3)
-    assert row[2] != row[3], "恒定易感性与易感性之比不能是同一个数"
+    assert row[1] == "是"
+    assert row[3] == _render(first["constant_openness"], 4)
+    assert row[4] == _render(first["openness_ratio"], 4)
+    assert row[5] == f"**{_render(first['observed_ratio'], 3)}**"
+    assert row[6] == _render(first["observed_ratio_sd"], 3)
+    assert row[7] == _render(first["raw_observed_ratio"], 3)
+    assert row[3] != row[4], "恒定易感性与易感性之比不能是同一个数"
+
+    adult = next(
+        (row for row in rows if row[0] == "成年早期"),
+        None,
+    )
+    if adult is not None:
+        assert adult[1] == "否（结构性 0）"
+        assert adult[5] == "**0.000**"
 
 
 # ── 2. README 引用的数字必须存在于结果 JSON ──────────────────────────────
@@ -128,7 +134,10 @@ def test_readme_cites_current_e2_ratios() -> None:
     data = _load("mechanism_validation")
     readme = _readme_numbers("实验结果")
     ratios = data["e2"]["ratios"]
-    assert len(ratios) >= 4, "E2 阶段数少于 4"
+    assert len(ratios) >= 3, "E2 未成年阶段数少于 3（成年阶段应已排除）"
+    assert "成年早期" not in data["e2"].get("ratio_chain_stages", []), (
+        "成年阶段不应进入 E2 比值链"
+    )
     for index, value in enumerate(ratios, start=1):
         _assert_cited(readme, value, f"E2 第 {index} 阶段效力比", digits=3)
 
@@ -141,7 +150,8 @@ def test_readme_cites_current_e3_bound_and_snr() -> None:
     assert f"上限为 {bound:g}" in readme or f"上限：{bound:g}" in readme, (
         f"README 未声明 E3 的可信强度上限 {bound:g}"
     )
-    clean = [p for p in data["e3"]["points"] if p["clamped_fraction"] == 0.0 and p["strength"] > 0]
+    clamp_limit = data["e3"].get("clamp_limit", 0.01)
+    clean = [p for p in data["e3"]["points"] if p["clamped_fraction"] < clamp_limit and p["strength"] > 0]
     assert clean, "E3 没有无钳位的强度点"
     for point in (clean[0], clean[-1]):
         _assert_cited(readme, point["snr"], f"E3 强度 {point['strength']:g} 的信噪比", digits=2)
@@ -217,3 +227,28 @@ def test_readme_declares_result_baseline() -> None:
         f"README 未声明机制验证用了 {n_seeds} 个种子（结果 baseline 的一部分）"
     )
     assert str(data["steps"]) in readme, f"README 未声明步数 {data['steps']}"
+
+
+def test_reducibility_table_includes_influence_variation_semantics() -> None:
+    """可约性派生表必须展示拆分后的时间变异/截面变异指标，而非旧 std_openness。"""
+    data = _load("life_stage_reducibility")
+    text = DERIVED.read_text(encoding="utf-8")
+    overall = {
+        code: cond.get("influence", {}).get("overall", {})
+        for code, cond in data["conditions"].items()
+    }
+    if not any(isinstance(values.get("temporal_std"), (int, float))
+               for values in overall.values()):
+        pytest.skip("当前结果文件尚未包含新的 temporal_std 字段（需 I-21 重跑）")
+    header = "| 条件 | 平均易感性 | 成员内时间 std | 成员间截面 std | 平均 |received| |"
+    assert header in text
+    assert "temporal_std" in text and "cross_sectional_std" in text
+    for code, values in overall.items():
+        if not isinstance(values.get("temporal_std"), (int, float)):
+            continue
+        assert (
+            f"| {code} | {_render(values['mean_openness'], 4)} "
+            f"| {_render(values['temporal_std'], 4)} "
+            f"| {_render(values['cross_sectional_std'], 4)} "
+            f"| {_render(values['mean_received'], 4)} |"
+        ) in text
