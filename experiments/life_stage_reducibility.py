@@ -203,17 +203,57 @@ def dispersion(df) -> list[dict]:
 
 
 def influence_intensity(df, low=0, high=None) -> dict:
-    """影响系数（强度 × 易感性）的平均水平——"系数是否随时间变化"的直接度量。"""
+    """影响系数（强度 × 易感性）的强度与变异，区分时间变异与截面变异。
+
+    只统计数据帧 ``time > 0``（排除记录初始帧 t=0）：初始帧的易感性是成员构造值，
+    尚未经历任何一步更新，把它混入时间变异会把初始帧差异误读为"随时间变化"。
+
+    字段语义（均基于过滤后的成员行）：
+    - ``temporal_std``：先对每个 agent 求其时间序列的 std（ddof=1），再对 agent 取均值；
+      度量同一成员在时间上的变化（I-19 后年龄驱动的易感性刷新会体现为该值）。
+    - ``cross_sectional_std``：先对每个时间点求跨 agent 的 std（ddof=1），再对
+      时间点取均值；度量同一时刻成员之间的差异，而不是时间变化。
+    - ``mean_openness`` / ``mean_received``：过滤后所有成员行的均值（received 取绝对值）。
+    - 窗口内没有过滤后的行时返回 None，并保留计数与 ``initial_frame_excluded=True``。
+    """
     members = df[df["agent_type"] == "FamilyMember"]
+    members = members[members["time"] > 0]
     members = members[members["time"] >= low]
     if high is not None:
         members = members[members["time"] < high]
+    if members.empty:
+        return {
+            "mean_openness": None,
+            "temporal_std": None,
+            "cross_sectional_std": None,
+            "mean_received": None,
+            "n_agents": 0,
+            "n_timepoints": 0,
+            "n_rows": 0,
+            "initial_frame_excluded": True,
+        }
+
     openness = members["state_susceptibility"].astype(float)
     received = members["state_influence_received"].abs().astype(float)
+    per_agent_std = (
+        members.groupby("agent_id")["state_susceptibility"]
+        .std(ddof=1)
+        .fillna(0.0)
+    )
+    per_time_std = (
+        members.groupby("time")["state_susceptibility"]
+        .std(ddof=1)
+        .dropna()
+    )
     return {
         "mean_openness": float(openness.mean()),
-        "std_openness": float(openness.std()),
+        "temporal_std": float(per_agent_std.mean()) if len(per_agent_std) else 0.0,
+        "cross_sectional_std": float(per_time_std.mean()) if len(per_time_std) else 0.0,
         "mean_received": float(received.mean()),
+        "n_agents": int(members["agent_id"].nunique()),
+        "n_timepoints": int(members["time"].nunique()),
+        "n_rows": len(members),
+        "initial_frame_excluded": True,
     }
 
 
@@ -364,9 +404,11 @@ def summarize_deviation(per_seed: list[dict]) -> dict:
 def _median_metrics(entries: list[dict]) -> dict:
     if not entries:
         return {}
+    metric_keys = ("mean_openness", "temporal_std", "cross_sectional_std", "mean_received")
     return {
         key: _summarize_values([entry.get(key) for entry in entries])["median"]
-        for key in entries[0]
+        for key in metric_keys
+        if key in entries[0]
     }
 
 
@@ -520,6 +562,13 @@ def main(argv=None) -> int:
     results: dict = {
         "steps": args.steps,
         "seeds": seeds,
+        "influence_metric": {
+            "initial_frame": "excluded (time > 0)",
+            "temporal_std": "mean within-agent temporal std over time (ddof=1)",
+            "cross_sectional_std": "mean between-agent std per time point (ddof=1)",
+            "mean_openness": "mean state_susceptibility over filtered member rows",
+            "mean_received": "mean absolute state_influence_received over filtered member rows",
+        },
         "fit_settings": {
             "model": "wellbeing",
             "state_mapping": {"happiness": "happiness", "stress": "stress"},
@@ -626,7 +675,7 @@ def main(argv=None) -> int:
     print(f"\n{'=' * 76}")
     print("汇总（中位数）")
     print("=" * 76)
-    header = (f"{'条件':<30}{'轨迹偏离':>10}{'易感性σ':>10}{'全窗口R²':>11}"
+    header = (f"{'条件':<30}{'轨迹偏离':>10}{'时间σ':>10}{'截面σ':>10}{'全窗口R²':>11}"
               + "".join(f"{lab[:6]:>10}" for lab, _, _ in STAGE_WINDOWS))
     print(header)
     print("-" * len(header))
@@ -636,7 +685,8 @@ def main(argv=None) -> int:
         stages = entry["reducibility"]["stages"]
         row = (f"{key + ' ' + label:<30}"
                f"{_fmt(entry['deviation']['mean_abs']):>10}"
-               f"{_fmt(influence['std_openness']):>10}"
+               f"{_fmt(influence['temporal_std']):>10}"
+               f"{_fmt(influence['cross_sectional_std']):>10}"
                f"{_fmt(entry['reducibility']['full'].get('r_squared')):>11}")
         for stage, _, _ in STAGE_WINDOWS:
             row += f"{_fmt(stages.get(stage, {}).get('r_squared')):>10}"
@@ -691,7 +741,7 @@ def _fmt(value) -> str:
 
 
 def _plot(results: dict, path: Path) -> None:
-    """三张图：轨迹偏离、分段 R²、易感性的时间变异。
+    """三张图：轨迹偏离、分段 R²、易感性的成员内时间变异与成员间截面变异。
 
     图表标签一律用英文：中文字形依赖系统字体（DejaVu Sans 无 CJK 字形，
     中文会渲染成方块），而实验图常被单独取出放进幻灯片，不应带上字体依赖。
@@ -743,11 +793,25 @@ def _plot(results: dict, path: Path) -> None:
     axes[1].set_ylim(min(-0.05, min(all_values, default=0.0) - 0.05), 1)
     axes[1].legend(fontsize=8)
 
-    axes[2].bar(labels, [results["conditions"][k]["influence"]["overall"]["std_openness"] for k in keys],
-                color="#dd8452")
-    axes[2].set_title("Temporal variation of susceptibility")
-    axes[2].set_ylabel("Susceptibility std")
-    axes[2].tick_params(axis="x", labelsize=8)
+    temporal = [
+        results["conditions"][k]["influence"]["overall"].get("temporal_std") or 0.0
+        for k in keys
+    ]
+    cross_sectional = [
+        results["conditions"][k]["influence"]["overall"].get("cross_sectional_std") or 0.0
+        for k in keys
+    ]
+    positions = np.arange(len(keys))
+    bar_width = 0.38
+    axes[2].bar(positions - bar_width / 2, temporal, bar_width,
+                label="temporal (within-agent)", color="#dd8452")
+    axes[2].bar(positions + bar_width / 2, cross_sectional, bar_width,
+                label="cross-sectional (between-agent)", color="#8172b3")
+    axes[2].set_xticks(positions)
+    axes[2].set_xticklabels(labels, fontsize=8)
+    axes[2].set_title("Susceptibility variation: temporal vs cross-sectional")
+    axes[2].set_ylabel("Mean susceptibility std")
+    axes[2].legend(fontsize=8)
 
     fig.tight_layout()
     fig.savefig(path, dpi=130)
