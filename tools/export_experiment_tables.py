@@ -43,27 +43,33 @@ def _fmt(value: float, digits: int = 4) -> str:
     return f"{value:.{digits}f}"
 
 
-def _e2_rows(e2: dict) -> list[tuple[str, float, float, float, float, float, float | None]]:
-    """把 E2 的 per_stage 与 amplification 按阶段连接起来。
+def _e2_rows(e2: dict) -> list[dict]:
+    """把 E2 的 per_stage 与 amplification 按阶段连接成带语义字段的行。
 
-    返回 ``(stage, staged_openness, constant_openness, openness_ratio,
-    observed_ratio, observed_ratio_sd, ratio_gap)``。最后一列是
-    “易感性之比 / 效力比”，可以小于 1，不能标成“放大倍数”；恒定易感性
-    是固定值 0.50，不能把 openness_ratio 放进该列。
+    保持 ``staged_openness``（阶段臂）与 ``constant_openness``（恒定臂 0.50）
+    分列，避免把 openness_ratio 误标为恒定易感性；同时携带进入比值链标记、
+    raw ratio 以及两臂触界/振荡诊断，供派生表展示完整口径。
     """
     amp_by_stage = {a["stage"]: a.get("amplification_factor") for a in e2.get("amplification", [])}
     rows = []
     for stage in e2["per_stage"]:
         amp = amp_by_stage.get(stage["stage"])
-        rows.append((
-            stage["stage"],
-            stage["staged_openness"],
-            stage["constant_openness"],
-            stage["openness_ratio"],
-            stage["observed_ratio"],
-            stage.get("observed_ratio_sd", 0.0),
-            amp if isinstance(amp, (int, float)) else None,
-        ))
+        rows.append({
+            "stage": stage["stage"],
+            "included": bool(stage.get("ratio_included", not stage.get("structural_zero", False))),
+            "structural_zero": bool(stage.get("structural_zero", False)),
+            "staged_openness": stage["staged_openness"],
+            "constant_openness": stage["constant_openness"],
+            "openness_ratio": stage["openness_ratio"],
+            "observed_ratio": stage["observed_ratio"],
+            "observed_ratio_sd": stage.get("observed_ratio_sd", 0.0),
+            "raw_observed_ratio": stage.get("raw_observed_ratio", stage["observed_ratio"]),
+            "ratio_gap": amp if isinstance(amp, (int, float)) else None,
+            "staged_clamped": stage.get("staged_clamped_fraction", 0.0),
+            "constant_clamped": stage.get("constant_clamped_fraction", 0.0),
+            "staged_oscillation": stage.get("staged_oscillation_fraction", 0.0),
+            "constant_oscillation": stage.get("constant_oscillation_fraction", 0.0),
+        })
     return rows
 
 
@@ -90,29 +96,64 @@ def mechanism_section(data: dict) -> str:
 
     # E2
     lines.append("### E2 效力随发展阶段递减\n")
-    lines.append("| 阶段 | 阶段化易感性 | 恒定易感性 | 易感性之比 | 效力比 | 效力比 SD | 易感性比/效力比 |")
-    lines.append("|---|---|---|---|---|---|---|")
-    for stage, staged, constant, openness_ratio, ratio, ratio_sd, amp in _e2_rows(e2):
-        amp_text = _fmt(amp, 2) if amp is not None else "—"
+    lines.append(f"- 稳定强度：**{e2.get('strength', '—')}**；"
+                 f"成年阶段结构性 0（不进入比值链）："
+                 f"{', '.join(e2.get('structural_zero_stages', [])) or '无'}")
+    diagnostics = e2.get("diagnostics") or {}
+    for arm_key, arm_label in (("staged", "阶段臂"), ("constant", "恒定臂")):
+        diag = diagnostics.get(arm_key)
+        if not diag:
+            continue
         lines.append(
-            f"| {stage} | {_fmt(staged)} | {_fmt(constant)} | {_fmt(openness_ratio)} "
-            f"| **{_fmt(ratio, 3)}** | {_fmt(ratio_sd, 3)} | {amp_text} |"
+            f"- {arm_label}诊断：触界比例 {diag.get('clamped_fraction', 0.0):.2%}，"
+            f"振荡比例 {diag.get('oscillation_fraction', 0.0):.1%}，"
+            f"最大有效增益 {_fmt(diag.get('max_effective_gain', 0.0), 3)}，"
+            f"失稳帧占比 {diag.get('unstable_fraction', 0.0):.1%}，"
+            f"稳定={'是' if diag.get('stable') else '否'}"
+        )
+    lines.append("")
+    lines.append(
+        "| 阶段 | 进入比值链 | 阶段化易感性 | 恒定易感性 | 易感性之比 | 效力比 | 效力比 SD "
+        "| 原始效力比 | 易感性比/效力比 | 阶段触界 | 恒定触界 | 阶段振荡 | 恒定振荡 |"
+    )
+    lines.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    for row in _e2_rows(e2):
+        amp_text = _fmt(row["ratio_gap"], 2) if row["ratio_gap"] is not None else "—"
+        included = "是" if row["included"] else "否（结构性 0）"
+        lines.append(
+            f"| {row['stage']} | {included} | {_fmt(row['staged_openness'])} "
+            f"| {_fmt(row['constant_openness'])} | {_fmt(row['openness_ratio'])} "
+            f"| **{_fmt(row['observed_ratio'], 3)}** | {_fmt(row['observed_ratio_sd'], 3)} "
+            f"| {_fmt(row['raw_observed_ratio'], 3)} | {amp_text} "
+            f"| {row['staged_clamped']:.2%} | {row['constant_clamped']:.2%} "
+            f"| {row['staged_oscillation']:.1%} | {row['constant_oscillation']:.1%} |"
         )
     lines.append("")
     lines.append("- 效力比为每个 seed 内先求阶段比值、再对 seed 求均值；"
                  "SD 为 seed 间标准差。")
-    lines.append("- 末列 = 易感性之比 / 效力比：<1 表示实测效力高于系数比，>1 表示低于。")
+    lines.append("- 进入比值链=否 的阶段为实际年龄 >= 18 的结构性 0，不参与单调性判定；"
+                 "跨成年阈值的平移阶段会拆成未成年段/成年段两行。")
+    lines.append("- 末列语义：易感性之比 / 效力比：<1 表示实测效力高于系数比，>1 表示低于。")
     ratios = " → ".join(_fmt(r, 3) for r in e2["ratios"])
+    chain_stages = e2.get("ratio_chain_stages") or [
+        row["stage"] for row in _e2_rows(e2) if row["included"]
+    ]
     if e2.get("n_seeds"):
         lines.append(f"- 估计口径：每个 seed 内先求阶段比值再平均（n={e2['n_seeds']}）")
+    lines.append(f"- 比值链阶段：{' → '.join(chain_stages)}")
     lines.append(f"- 效力比序列：**{ratios}**")
     lines.append(f"- 单调递减：{e2['ratio_decreasing']}；易感性低于基准的阶段影响更弱："
                  f"{e2['weaker_when_openness_below_half']}")
-    lines.append("- 解读限定：成年早期行可能主要反映阶段边界帧，不代表持续成年期效力；"
-                 "见 R0 D4。\n")
+    lines.append("- 解读限定：成年阶段按结构性 0 处理并排除出比值链；"
+                 "不稳定强度/参数组合的比值不作为机制反转证据。\n")
 
     # E3
     lines.append("### E3 剂量—反应与适用边界\n")
+    lines.append(f"- 测试臂：{e3.get('arm', 'staged')}（仅阶段易感性臂；"
+                 f"边界压力测试强度：{e3.get('boundary_test_strengths', [])}）")
+    if e3.get("applicability"):
+        lines.append(f"- 适用范围：{e3['applicability']}")
+    lines.append("")
     lines.append("| 影响强度 | 均值偏离 | 配对噪声 | 信噪比 | 触界比例 |")
     lines.append("|---|---|---|---|---|")
     for p in e3["points"]:
@@ -133,8 +174,11 @@ def mechanism_section(data: dict) -> str:
         + (f"（首个钳位强度 {first_clamped:g}，阈值 {e3.get('clamp_limit', 0.01):.2f}）"
            if first_clamped is not None else "")
     )
-    lines.append(f"- **可信强度上限：{e3['clean_upper_bound']}**（超过后状态大量触及取值边界，"
-                 f"剂量—反应不再可信）\n")
+    clean_bound = e3.get("clean_upper_bound")
+    lines.append(
+        f"- **可信强度上限：{clean_bound if clean_bound is not None else '—'}**"
+        "（仅阶段臂；超过后状态大量触及取值边界，剂量—反应不再可信）\n"
+    )
 
     # E4
     lines.append("### E4 成年后的滞后效应\n")
@@ -147,8 +191,18 @@ def mechanism_section(data: dict) -> str:
             f"| **{_fmt(w['snr'], 2)}** |"
         )
     lines.append("")
-    lines.append(f"- 成年后仍可分辨：{e4['persists_into_adulthood']}")
-    lines.append(f"- 效应衰减比（成年后/童年期）：**{e4['decay_ratio']:.1%}**\n")
+    threshold = e4.get("persistence_snr_threshold", 1.0)
+    lines.append(f"- 成年后仍可分辨（SNR>{threshold:g}）：{e4['persists_into_adulthood']}")
+    lines.append(f"- 效应衰减比（成年后/童年期）：**{e4['decay_ratio']:.1%}**")
+    e4_diag = e4.get("diagnostics") or {}
+    if e4_diag:
+        lines.append(
+            f"- 阶段臂稳定性：触界比例 {e4_diag.get('clamped_fraction', 0.0):.2%}，"
+            f"振荡比例 {e4_diag.get('oscillation_fraction', 0.0):.1%}，"
+            f"最大有效增益 {_fmt(e4_diag.get('max_effective_gain', 0.0), 3)}，"
+            f"稳定={'是' if e4_diag.get('stable') else '否'}"
+        )
+    lines.append("")
 
     lines.append("### 判定\n")
     lines.append("| 检验 | 结果 |")
@@ -173,11 +227,21 @@ def sensitivity_section(data: dict) -> str:
               else robustness.get("p5_pass_rate") == 1.0)
         lines.append(f"| {claim} | {tally} | {'稳健' if ok else '**不稳健**'} |")
     lines.append("")
+    if summary.get("e2_strength") is not None:
+        lines.append(f"- E2/P2 稳定强度：{summary['e2_strength']:g}")
     rng = summary.get("clean_upper_bound_range") or []
     if rng:
         lines.append(f"- 可信强度上限随参数取值在 **{rng[0]} – {rng[-1]}** 之间移动")
     lines.append(f"- 强度网格：{sorted({p['strength'] for p in data['p5']})}")
-    lines.append("- P2/P3 阶段分箱随 `stage_shift_years` 平移（按实际阶段边界）")
+    lines.append("- P2/P3 阶段分箱随 `stage_shift_years` 平移（按实际阶段边界，并按实际 18 岁阈值拆分未成年/成年段）")
+    p2_unstable = summary.get("p2_unstable") or []
+    p5_unstable = summary.get("p5_unstable") or []
+    if p2_unstable:
+        lines.append("- P2/P3 失稳组合（有效增益/触界越界，已排除出判定）：")
+        for item in p2_unstable:
+            lines.append(f"  - shift={item['shift']:+.1f}、scale={item['scale']:.2f}")
+    if p5_unstable:
+        lines.append(f"- P5 失稳组合（已排除出判定，共 {len(p5_unstable)} 组）")
     for code, label in (("p2_failures", "P2"), ("p3_failures", "P3")):
         failures = summary.get(code) or []
         if not failures:
@@ -259,7 +323,29 @@ def reducibility_section(data: dict) -> str:
         lines.append("- 描述性弱拟合窗口（中位 R² < 0.5）：" + "；".join(
             f"{item['condition']} {item['window']}={_fmt(item['r_squared'])}" for item in weak
         ))
-    lines.append("")
+    influence = {
+        code: cond.get("influence", {}).get("overall", {})
+        for code, cond in data["conditions"].items()
+    }
+    if any("temporal_std" in values for values in influence.values()):
+        lines.append("")
+        lines.append("易感性变异（排除 t=0 初始帧；temporal_std 为成员内时间 std 均值，"
+                     "cross_sectional_std 为同一时刻成员间 std 均值）：")
+        lines.append("")
+        lines.append("| 条件 | 平均易感性 | 成员内时间 std | 成员间截面 std | 平均 |received| |")
+        lines.append("|---|---|---|---|---|")
+        for code, values in influence.items():
+            if not values:
+                continue
+            lines.append(
+                f"| {code} | {_fmt(values.get('mean_openness'))} "
+                f"| {_fmt(values.get('temporal_std'))} "
+                f"| {_fmt(values.get('cross_sectional_std'))} "
+                f"| {_fmt(values.get('mean_received'))} |"
+            )
+        lines.append("")
+    else:
+        lines.append("")
     return "\n".join(lines)
 
 

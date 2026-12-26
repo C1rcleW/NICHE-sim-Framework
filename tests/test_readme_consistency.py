@@ -118,40 +118,55 @@ def test_readme_python_api_example_imports_resolve(readme_text: str) -> None:
     assert not missing, f"README 示例导入了不存在的名字：{missing}"
 
 
+def _readme_python_example(readme_text: str) -> str:
+    blocks = re.findall(r"```python\n(.*?)```", readme_text, re.DOTALL)
+    for block in blocks:
+        if "from family_abm import (" in block and "fitter.fit_robust(df)" in block:
+            return block.strip() + "\n"
+    pytest.fail("README 中找不到包含 make_fitter/fit_robust 的 Python 示例代码块")
+
+
 def test_readme_python_api_example_runs() -> None:
-    """README 的 Python 示例必须真能跑通（防止文档里的 API 用法失效）。"""
-    import random
+    """README 的 Python 示例按原文顺序执行，并断言同 seed 可复现。"""
+    import matplotlib.pyplot as plt
 
-    import numpy as np
-
-    from family_abm import (
-        Environment,
-        FamilyMember,
-        Household,
-        Scheduler,
-        Simulation,
-        StateRecorder,
-        make_fitter,
+    readme_text = README.read_text(encoding="utf-8")
+    source = _readme_python_example(readme_text)
+    assert source.index("sim = Simulation(") < source.index("hh = Household("), (
+        "README 示例必须保持「先注入 RNG（Simulation seed），再构造智能体」的原文顺序"
     )
 
-    random.seed(7)
-    np.random.seed(7)
-
-    env = Environment()
-    hh = Household(name="张")
-    env.add_agent(hh)
-    hh.add_member(FamilyMember(name="父亲", age=35, role_name="parent"))
-    hh.add_member(FamilyMember(name="儿子", age=8, role_name="child"))
-
-    recorder = StateRecorder(record_agents=True)
-    sim = Simulation(env, scheduler=Scheduler("sequential"))
-    sim.add_recorder(recorder)
-    sim.run(60)
-
-    df = recorder.to_dataframe()
+    namespace: dict = {}
+    exec(compile(source, "README.md python example", "exec"), namespace)
+    df = namespace["df"]
     assert not df.empty
+    assert "R^2:" in namespace["fitter"].summary()
+    plt.close("all")
 
-    fitter = make_fitter("wellbeing")
-    fitter.fit_robust(df)
-    assert "R^2:" in fitter.summary()
+    # 同一 seed 的构造/运行前缀（取自 README 原文）必须逐点复现。
+    prefix = source.split("df = recorder.to_dataframe()", 1)[0] + "df = recorder.to_dataframe()\n"
+    second: dict = {}
+    exec(compile(prefix, "README.md python example prefix", "exec"), second)
+    pd = pytest.importorskip("pandas")
+    pd.testing.assert_frame_equal(df.reset_index(drop=True), second["df"].reset_index(drop=True))
+    plt.close("all")
 
+
+def test_readme_documents_r0_semantics_and_ranges(readme_text: str) -> None:
+    """README 必须同步 0.3.0 R0 口径、自动映射限制与静态状态列说明。"""
+    assert "python -X utf8 tools/baseline.py --check baseline/default_seed42.json" in readme_text
+    assert "不会静默提交" in readme_text or "人工确认" in readme_text, (
+        "README 未说明 auto 候选映射不会自动提交"
+    )
+    for phrase in (
+        "结构性 0",
+        "步前预计算",
+        "每步刷新",
+        "展示映射",
+        "固定静态集合",
+        "dt_months",
+        "单成员约 0.60–0.89",
+    ):
+        assert phrase in readme_text, f"README 缺少 0.3.0 口径/限制说明：{phrase}"
+    assert "0.76–0.87" not in readme_text, "README 仍保留过期的单成员 R² 区间"
+    assert "自动填入候选映射" not in readme_text, "README 仍声称自动填入并提交候选映射"
